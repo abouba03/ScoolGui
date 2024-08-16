@@ -6,10 +6,12 @@ import { CirclePlay } from 'lucide-react';
 import { Partenair } from "./_components/partenaire";
 import { Features } from "./_components/card-features";
 import { Menu, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 
 export default function Home() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const router = useRouter();
 
   return (
     <>
@@ -23,7 +25,7 @@ export default function Home() {
             <li><a href="#services">Services</a></li>
             <li><a href="#about">About</a></li>
           </ul>
-          <Button> Mon compte</Button>
+          <Button onClick={() => router.push("/edu-group-formation")}> Mon compte</Button>
         </nav>
 
         {/* Menu burger for small screens */}
