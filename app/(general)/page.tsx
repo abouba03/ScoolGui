@@ -42,7 +42,7 @@ export default function Home() {
             <li><a href="#infos" onClick={() => setIsMenuOpen(false)}>Infos</a></li>
             <li><a href="#services" onClick={() => setIsMenuOpen(false)}>Services</a></li>
             <li><a href="#about" onClick={() => setIsMenuOpen(false)}>About</a></li>
-            <Button onClick={() => setIsMenuOpen(false)}>Mon compte</Button>
+            <Button  onClick={() => router.push("/edu-group-formation")}>Mon compte</Button>
           </ul>
         </nav>
       )}
@@ -82,7 +82,6 @@ export default function Home() {
             />
           </div>
         </div>
-
 
         <Partenair />
         <Features />
