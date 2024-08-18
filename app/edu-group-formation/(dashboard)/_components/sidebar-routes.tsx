@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart, Compass, Layout, List } from "lucide-react"
+import { BarChart, ClipboardList, Compass, Layout, LibraryBig, List, Medal, Trophy } from "lucide-react"
 import { SidebarItem } from "./sidebar-item";
 import { usePathname } from "next/navigation";
 
@@ -8,15 +8,26 @@ import { usePathname } from "next/navigation";
 const guestRoutes = [
     {
         icon: Layout,
-        label: "Dashboard",
-        href:"/edu-group-formation"
+        label: "Accueil",
+        href:"/edu-group-formation/accueil"
     },
     {
-        icon: Compass,
-        label: "Browser",
-        href:"/edu-group-formation/search"
+        icon: LibraryBig,
+        label: "Mes cours",
+        href:"/edu-group-formation/my-courses"
+    },
+    {
+        icon: Trophy,
+        label: "Tableau de Scores",
+        href:"/edu-group-formation/ranking"
+    },
+    {
+        icon: ClipboardList,
+        label: "Tests",
+        href:"/edu-group-formation/tests"
     }
 ];
+
 
 const teacherRoutes = [
     {

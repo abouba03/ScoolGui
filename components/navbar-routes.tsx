@@ -2,8 +2,18 @@
 
 import { UserButton } from "@clerk/nextjs";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, LogOutIcon, Pencil, Settings } from "lucide-react";
 import Link from "next/link";
+
+//menu configuration
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 import { Button } from "@/components/ui/button";
 
@@ -23,21 +33,41 @@ export const NavbarRoutes = () => {
           <SearchInput />
         </div>
       )} */}
-      <div className="flex gap-x-2 ml-auto">
+      <div className="flex gap-x-2 ml-auto items-center ">
         {isTeacherPage || isCoursePage ? (
-          <Link href="/edu-group-formation">
+          <Link href="/edu-group-formation/accueil">
             <Button size="sm" variant="ghost">
               <LogOut className="h-4 w-4 mr-2" />
               Exit
             </Button>
           </Link>
-        ) :  (
-          <Link href="/edu-group-formation/teacher/analytics">
+        ) : (
+          <Link href="/edu-group-formation/teacher/courses">
             <Button size="sm" variant="ghost">
               Teacher mode
             </Button>
           </Link>
         )}
+        <div>
+          <DropdownMenu>
+            <DropdownMenuTrigger className=" mt-1"> <Settings /></DropdownMenuTrigger>
+            <DropdownMenuContent className="m-2">
+              <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <Link href="/edu-group-formation/settings">
+                <DropdownMenuItem className="flex gap-1"> <Pencil className="w-4" />Personnaliser mes infos</DropdownMenuItem>
+              </Link>
+              {/* <div className="flex mt-3">
+                <DropdownMenuItem className="flex gap-1 mx-auto  bg-red-600 p-2">
+                  <LogOutIcon className="w-4"/>
+                  Sortir
+                </DropdownMenuItem>
+              </div>
+              DropdownMenuItem>Team</DropdownMenuItem>
+              <DropdownMenuItem>Subscription</DropdownMenuItem> */}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         <UserButton
           afterSignOutUrl="/"
         />
