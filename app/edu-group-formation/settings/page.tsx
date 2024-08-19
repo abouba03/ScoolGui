@@ -4,14 +4,14 @@ import { Input } from "@/components/ui/input";
 
 export default function FormationPage() {
     return (
-        <div className="flex justify-center items-center min-h-screen bg-gray-100">
-            <Card className="w-full max-w-5xl h-[90vh] mx-auto bg-white shadow-lg rounded-lg">
-                <CardHeader className="px-6 py-4 border-b border-gray-200">
-                    <h2 className="text-3xl font-bold text-gray-800">Paramétrage du Compte</h2>
-                    <p className="text-gray-600 mt-1">Mettez à jour vos informations personnelles pour une expérience personnalisée.</p>
+        <div className="flex justify-center items-center min-h-screen bg-gray-100 px-4 sm:px-6 lg:px-8">
+            <Card className="w-full max-w-4xl h-[90vh] mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
+                <CardHeader className="px-6 py-4 bg-gradient-to-r from-indigo-600 to-blue-500 text-white">
+                    <h2 className="text-2xl sm:text-3xl font-bold">Paramétrage du Compte</h2>
+                    <p className="text-indigo-200 mt-1">Mettez à jour vos informations personnelles pour une expérience personnalisée.</p>
                 </CardHeader>
 
-                <CardContent className="overflow-y-auto px-6 py-4">
+                <CardContent className="overflow-y-auto px-6 py-4 bg-gray-50">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         {/* Prénom */}
                         <div>
@@ -70,13 +70,19 @@ export default function FormationPage() {
                         {/* Objectifs Académiques */}
                         <div className="col-span-2">
                             <label htmlFor="academic-goals" className="block text-sm font-medium text-gray-700">Objectifs Académiques</label>
-                            <textarea id="academic-goals" placeholder="Décrivez vos objectifs académiques" className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                            <textarea 
+                                id="academic-goals" 
+                                placeholder="Décrivez vos objectifs académiques" 
+                                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
                         </div>
                     </div>
                 </CardContent>
 
                 <CardFooter className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end">
-                    <Button className="bg-indigo-600 hover:bg-indigo-500">Sauvegarder les Modifications</Button>
+                    <Button className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-md transition duration-200 ease-in-out">
+                        Sauvegarder les Modifications
+                    </Button>
                 </CardFooter>
             </Card>
         </div>
