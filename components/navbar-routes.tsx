@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import { Button } from "@/components/ui/button";
+import { logout } from "@/app/(auth)/logout/actions";
 
 // import { SearchInput } from "./search-input";
 
@@ -68,9 +69,11 @@ export const NavbarRoutes = () => {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <UserButton
-          afterSignOutUrl="/"
-        />
+        <form action={logout}>
+          <button type="submit">
+            LogOut
+          </button>
+        </form>
       </div>
     </>
   )
