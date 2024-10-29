@@ -51,29 +51,28 @@ export const NavbarRoutes = () => {
         )}
         <div>
           <DropdownMenu>
-            <DropdownMenuTrigger className=" mt-1"> <Settings /></DropdownMenuTrigger>
-            <DropdownMenuContent className="m-2">
-              <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+            <DropdownMenuTrigger className="flex items-center">
+              <Settings className="h-6 w-6 hover:text-green-500 transition" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="m-2 bg-gray-800 rounded-md shadow-lg">
+              <DropdownMenuLabel className="text-gray-300">Mon compte</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <Link href="/edu-group-formation/settings">
-                <DropdownMenuItem className="flex gap-1"> <Pencil className="w-4" />Personnaliser mes infos</DropdownMenuItem>
-              </Link>
-              {/* <div className="flex mt-3">
-                <DropdownMenuItem className="flex gap-1 mx-auto  bg-red-600 p-2">
-                  <LogOutIcon className="w-4"/>
-                  Sortir
+                <DropdownMenuItem className="flex gap-1 text-gray-200 hover:bg-gray-700 rounded-md p-2">
+                  <Pencil className="w-4" />
+                  Personnaliser mes infos
                 </DropdownMenuItem>
-              </div>
-              DropdownMenuItem>Team</DropdownMenuItem>
-              <DropdownMenuItem>Subscription</DropdownMenuItem> */}
+              </Link>
+              <DropdownMenuItem
+                className="flex gap-1 text-red-500 hover:bg-red-600 rounded-md p-2"
+                onClick={logout}
+              >
+                <LogOut className="w-4" />
+                Log Out
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <form action={logout}>
-          <button type="submit">
-            LogOut
-          </button>
-        </form>
       </div>
     </>
   )
