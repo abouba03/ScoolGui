@@ -1,7 +1,7 @@
 
 const AuthLayout = ({children}: {children: React.ReactNode}) => {
     return ( 
-        <div className="min-h-full flex items-center border justify-center">
+        <div className="h-full flex items-center justify-center">
             {children}
         </div>
      );

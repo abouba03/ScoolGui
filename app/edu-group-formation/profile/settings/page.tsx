@@ -3,9 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useState } from 'react';
+import { useAuth } from "@clerk/nextjs";
+import { useEffect, useState } from 'react';
 
-export default function FormationPage() {
+export default function SettingPage() {
+    const { userId } = useAuth(); // Utiliser userId pour récupérer l'ID de l'utilisateur authentifié
     const [form, setForm] = useState({
         firstName: '',
         lastName: '',
@@ -17,7 +19,27 @@ export default function FormationPage() {
         dateOfBirth: '',
     });
 
-    // Fonction pour mettre à jour les valeurs de formulaire
+    // Charger les informations de l'utilisateur connecté
+    useEffect(() => {
+        const fetchUserData = async () => {
+            const res = await fetch(`/api/settings?userId=${userId}`);
+            if (res.ok) {
+                const { user } = await res.json();
+                setForm({
+                    firstName: user.firstName || '',
+                    lastName: user.lastName || '',
+                    email: user.email || '',
+                    phone: user.phone || '',
+                    city: user.city || '',
+                    school: user.school || '',
+                    academicLevel: user.academicLevel || '',
+                    dateOfBirth: user.dateOfBirth || '',
+                });
+            }
+        };
+        fetchUserData();
+    }, [userId]);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
         setForm((prev) => ({
@@ -26,23 +48,15 @@ export default function FormationPage() {
         }));
     };
 
-    // Fonction pour gérer la soumission du formulaire
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
         try {
             const res = await fetch('/api/settings', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(form),
             });
-
-            if (!res.ok) {
-                throw new Error('Erreur lors de la sauvegarde des informations');
-            }
-
+            if (!res.ok) throw new Error('Erreur lors de la sauvegarde des informations');
             alert('Informations sauvegardées avec succès');
         } catch (error) {
             console.error(error);
