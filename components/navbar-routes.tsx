@@ -22,7 +22,7 @@ export const NavbarRoutes = () => {
   const { signOut } = useAuth(); // Utilisez useAuth pour accéder à signOut
   const router = useRouter(); // Initialisez useRouter
 
-  const isTeacherPage = pathname?.startsWith("/edu-group-formation/teacher");
+  const isTeacherPage = pathname?.startsWith("/scoolgui/teacher");
   const isCoursePage = pathname?.includes("/courses");
   const isSearchPage = pathname === "/search";
 
@@ -35,14 +35,14 @@ export const NavbarRoutes = () => {
     <>
       <div className="flex gap-x-2 ml-auto items-center">
         {isTeacherPage || isCoursePage ? (
-          <Link href="/edu-group-formation/accueil">
+          <Link href="/scoolgui/accueil">
             <Button size="sm" variant="ghost">
               <LogOut className="h-4 w-4 mr-2" />
               Exit
             </Button>
           </Link>
         ) : (
-          <Link href="/edu-group-formation/teacher/courses">
+          <Link href="/scoolgui/teacher/courses">
             <Button size="sm" variant="ghost">
               Teacher mode
             </Button>
@@ -56,7 +56,7 @@ export const NavbarRoutes = () => {
             <DropdownMenuContent className="m-2 bg-gray-800 rounded-md shadow-lg">
               <DropdownMenuLabel className="text-gray-300 text-center">Parametres</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <Link href="/edu-group-formation/profile">
+              <Link href="/scoolgui/profile">
                 <DropdownMenuItem className="flex gap-1 text-gray-200 hover:bg-gray-700 rounded-md p-2">
                   <User className="w-4" />
                   Mon Profile

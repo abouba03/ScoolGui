@@ -15,17 +15,17 @@ export const Features = () => {
         {
             icon: <User size={40} className="text-blue-500" />,
             title: "Suivi des élèves et de la clientèle",
-            description: "Automatisez et suivez les communications par email. Le système intégré de EduGroup aide à organiser votre établissement efficacement.",
+            description: "Automatisez et suivez les communications par email. Le système intégré de ScoolGui aide à organiser votre établissement efficacement.",
         },
     ];
 
     return (
         <div className="text-center py-12 bg-gray-50">
             <h2 className="text-3xl font-bold text-gray-800">
-                Une gestion complète avec <span className="text-green-700">EduGroup</span>
+                Une gestion complète avec <span className="text-green-700">ScoolGui</span>
             </h2>
             <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto px-4 sm:px-6">
-                EduGroup est une plateforme en ligne qui regroupe tous les outils essentiels pour gérer efficacement votre école et assurer un parcours académique fluide.
+                ScoolGui est une plateforme en ligne qui regroupe tous les outils essentiels pour gérer efficacement votre école et assurer un parcours académique fluide.
             </p>
 
             <div className="flex flex-col lg:flex-row lg:justify-center items-center gap-8 py-10 px-4 sm:px-6 lg:px-0">

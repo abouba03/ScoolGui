@@ -44,7 +44,7 @@ export default function UserProfile() {
 
     const handleEdit = () => {
         // Redirigez vers la page d'édition
-        window.location.href = "/edu-group-formation/profile/settings"; // Remplacez par la page d'édition appropriée
+        window.location.href = "/scoolgui/profile/settings"; // Remplacez par la page d'édition appropriée
     };
 
     if (error) return <div>Error: {error}</div>;

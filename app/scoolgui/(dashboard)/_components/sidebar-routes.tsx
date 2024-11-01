@@ -9,22 +9,22 @@ const guestRoutes = [
     {
         icon: Layout,
         label: "Accueil",
-        href:"/edu-group-formation/accueil"
+        href:"/scoolgui/accueil"
     },
     {
         icon: LibraryBig,
         label: "Mes cours",
-        href:"/edu-group-formation/my-courses"
+        href:"/scoolgui/my-courses"
     },
     {
         icon: Trophy,
         label: "Tableau de Scores",
-        href:"/edu-group-formation/ranking"
+        href:"/scoolgui/ranking"
     },
     {
         icon: ClipboardList,
         label: "Tests",
-        href:"/edu-group-formation/tests"
+        href:"/scoolgui/tests"
     }
 ];
 
@@ -33,19 +33,19 @@ const teacherRoutes = [
     {
         icon: List,
         label: "Courses",
-        href:"/edu-group-formation/teacher/courses"
+        href:"/scoolgui/teacher/courses"
     },
     {
         icon: BarChart,
         label: "Analytics",
-        href:"/edu-group-formation/teacher/analytics"
+        href:"/scoolgui/teacher/analytics"
     }
 ]
 
 export const SidebarRoutes = () => {
     const pathname = usePathname();
 
-    const isTeacherPage = pathname?.includes("/edu-group-formation/teacher")
+    const isTeacherPage = pathname?.includes("/scoolgui/teacher")
 
     const routes = isTeacherPage ? teacherRoutes : guestRoutes;
     return (

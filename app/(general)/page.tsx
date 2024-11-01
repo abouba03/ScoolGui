@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <header className="flex justify-between px-5 py-4 items-center bg-white shadow-md">
-        <Image src="/logo.svg" width={100} height={100} alt="EduGroup Logo" />
+        <Image src="/logo.svg" width={100} height={100} alt="ScoolGui Logo" />
 
         <nav className="hidden md:flex items-center gap-8">
           <ul className="flex gap-8 text-gray-800 font-semibold">
@@ -24,7 +24,7 @@ export default function Home() {
             <li><a href="#services">Services</a></li>
             <li><a href="#about">À propos</a></li>
           </ul>
-          <Button onClick={() => router.push("/edu-group-formation")}>Mon compte</Button>
+          <Button onClick={() => router.push("/scoolgui")}>Mon compte</Button>
         </nav>
 
         {/* Menu burger pour petits écrans */}
@@ -41,7 +41,7 @@ export default function Home() {
             <li><a href="#infos" onClick={() => setIsMenuOpen(false)}>Infos</a></li>
             <li><a href="#services" onClick={() => setIsMenuOpen(false)}>Services</a></li>
             <li><a href="#about" onClick={() => setIsMenuOpen(false)}>À propos</a></li>
-            <Button onClick={() => router.push("/edu-group-formation")}>Mon compte</Button>
+            <Button onClick={() => router.push("/scoolgui")}>Mon compte</Button>
           </ul>
         </nav>
       )}
@@ -53,7 +53,7 @@ export default function Home() {
               Étudiez en ligne avec une flexibilité sans compromis
             </h1>
             <p className="mt-4 text-lg text-gray-700">
-              EduGroup vous offre un apprentissage interactif et stimulant, où que vous soyez.
+              ScoolGui vous offre un apprentissage interactif et stimulant, où que vous soyez.
             </p>
             <ul className="mt-4 text-md text-gray-600 space-y-2 list-disc list-inside">
               <li>Accès à des cours variés</li>
@@ -88,10 +88,10 @@ export default function Home() {
         <section className="flex flex-col lg:flex-row items-center gap-16 py-10 px-5">
           <div className="lg:w-1/2 text-center lg:text-left">
             <h2 className="text-2xl lg:text-4xl font-bold text-gray-800 leading-tight">
-              Redécouvrez la salle de classe avec <span className="text-green-700">EduGroup</span>
+              Redécouvrez la salle de classe avec <span className="text-green-700">ScoolGui</span>
             </h2>
             <p className="mt-4 text-lg text-gray-600 max-w-xl mx-auto lg:mx-0">
-              EduGroup simplifie la gestion des cours, des paiements, et de la planification en un seul système intuitif et sécurisé.
+              ScoolGui simplifie la gestion des cours, des paiements, et de la planification en un seul système intuitif et sécurisé.
             </p>
           </div>
 
@@ -110,11 +110,11 @@ export default function Home() {
       <footer className="bg-gray-800 text-gray-200 py-12">
     <div className="container mx-auto px-6 lg:px-20">
         <div className="flex flex-col md:flex-row md:flex-wrap justify-center lg:justify-between gap-10 text-center md:text-left">
-            {/* Section EduGroup */}
+            {/* Section ScoolGui */}
             <div className="md:w-1/2 lg:w-1/4">
-                <h3 className="text-lg font-bold mb-4">EduGroup</h3>
+                <h3 className="text-lg font-bold mb-4">ScoolGui</h3>
                 <p className="text-sm leading-relaxed">
-                    EduGroup est votre partenaire éducatif en ligne, offrant des solutions modernes pour un apprentissage efficace.
+                    ScoolGui est votre partenaire éducatif en ligne, offrant des solutions modernes pour un apprentissage efficace.
                 </p>
             </div>
 
@@ -133,7 +133,7 @@ export default function Home() {
             <div className="md:w-1/2 lg:w-1/4">
                 <h3 className="text-lg font-bold mb-4">Contactez-nous</h3>
                 <ul className="text-sm space-y-2">
-                    <li>Email: support@edugroup.com</li>
+                    <li>Email: support@ScoolGui.com</li>
                     <li>Téléphone: +123 456 789</li>
                     <li>Adresse: Conakry, Guinée</li>
                 </ul>
@@ -151,7 +151,7 @@ export default function Home() {
         </div>
 
         <div className="border-t border-gray-700 mt-10 pt-6 text-center text-sm">
-            <p>&copy; 2024 EduGroup. Tous droits réservés.</p>
+            <p>&copy; 2024 ScoolGui. Tous droits réservés.</p>
         </div>
     </div>
 </footer>
