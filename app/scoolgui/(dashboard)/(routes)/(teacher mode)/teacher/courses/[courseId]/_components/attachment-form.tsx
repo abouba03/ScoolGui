@@ -1,16 +1,16 @@
 "use client"
 
 import * as z from "zod";
-import axios from "axios";
+// import axios from "axios";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { File, ImageIcon, Loader2, Pencil, PlusCircle, X } from "lucide-react";
+import { File, Loader2, PlusCircle, X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";  
 import { Attachment, Course } from "@prisma/client";
-import Image from "next/image";
 import { FileUpload } from "@/components/file-upload";
+import axios from "axios";
 
 
 interface AttachmentFormProps {
@@ -22,7 +22,7 @@ const formSchema = z.object({
     url: z.string().min(1),
 });
 
-export const AttachmentForm = ({initialData, courseId}: AttachmentFormProps) => {
+export const AttachmentForm = ({ initialData, courseId }: AttachmentFormProps) => {
 
     const [isEditing, setIsEditing] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -30,9 +30,8 @@ export const AttachmentForm = ({initialData, courseId}: AttachmentFormProps) => 
     const toggleEdit = () => setIsEditing((current) => !current);
     const router = useRouter();
 
-
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        try{
+        try {
             await axios.post(`/api/courses/${courseId}/attachments`, values);
             toast.success("Course updated");
             toggleEdit();
@@ -43,7 +42,7 @@ export const AttachmentForm = ({initialData, courseId}: AttachmentFormProps) => 
     };
 
     const onDelete = async (id: string) => {
-        try{
+        try {
             setDeletingId(id);
             await axios.delete(`/api/courses/${courseId}/attachments/${id}`);
             toast.success("Attachment deleted");
@@ -51,31 +50,30 @@ export const AttachmentForm = ({initialData, courseId}: AttachmentFormProps) => 
         } catch {
             toast.error("Something went wrong");
         } finally {
-            setDeletingId(null)
+            setDeletingId(null);
         }
     };
 
     return (
         <div className="mt-6 border bg-slate-100 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
-                Course Attachments
+            Pièces jointes au cours
                 <Button onClick={toggleEdit} variant="ghost">
-                    {isEditing && (
-                        <> Cancel</>
-                    )}
-                    {!isEditing && (
+                    {isEditing ? (
+                        <> Annuler</>
+                    ) : (
                         <>
                             <PlusCircle className="h-4 w-4 mr-2" />
-                            Add a file 
+                            Ajouter un fichier
                         </>
                     )}
                 </Button>
             </div>
-            {!isEditing &&(
+            {!isEditing && (
                 <>
                     {initialData.attachments.length === 0 && (
-                        <p className=" text-sm mt-2 text-slate-500 italic">
-                            No attachment yet
+                        <p className="text-sm mt-2 text-slate-500 italic">
+                            Pas encore de pièce jointe
                         </p>
                     )}
                     {initialData.attachments.length > 0 && (
@@ -91,13 +89,11 @@ export const AttachmentForm = ({initialData, courseId}: AttachmentFormProps) => 
                                         {attachment.name}
                                     </p>
 
-                                    {deletingId === attachment.id && (
+                                    {deletingId === attachment.id ? (
                                         <div>
                                             <Loader2 className="h-4 w-4 animate-spin"/>
                                         </div>
-                                    )}
-
-                                    {deletingId !== attachment.id && (
+                                    ) : (
                                         <Button onClick={() => onDelete(attachment.id)} className="ml-auto hover:opacity-75 transition">
                                             <X className="h-4 w-4"/>
                                         </Button>
@@ -109,7 +105,7 @@ export const AttachmentForm = ({initialData, courseId}: AttachmentFormProps) => 
                 </>
             )}
             {isEditing && (
-              <div className="">
+              <div>
                 <FileUpload 
                     endpoint="courseAttachment"
                     onChange={(url) => {
@@ -119,10 +115,10 @@ export const AttachmentForm = ({initialData, courseId}: AttachmentFormProps) => 
                     }}
                 />
                 <div className="text-xs text-muted-foreground mt-4">
-                    Add anything your students might need to complete the course.
+                Ajoutez tout ce dont vos étudiants pourraient avoir besoin pour terminer le cours.
                 </div>
               </div>  
             )}
         </div>
-    )
-}
+    );
+};

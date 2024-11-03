@@ -31,32 +31,32 @@ const onClick = async () => {
 
         if(isPublished) {
             await axios.patch(`/api/courses/${courseId}/chapters/${chapterId}/unpublish`);
-            toast.success("Chapter unpublished")
+            toast.success(`Chapitre dépublié`);
         } else {
             await axios.patch(`/api/courses/${courseId}/chapters/${chapterId}/publish`);
-            toast.success("Chapter published")
+            toast.success(`Chapitre publié`);
         }
         router.refresh();
     } catch {
-        toast.error("somethinh went wrong");
+        toast.error(`Une erreur s'est produite`);
     } finally {
         setIsLoading(false);
     }
 }
 
-const onDelete =async () => {
+const onDelete = async () => {
     try{
         setIsLoading(true);
 
         await axios.delete(`/api/courses/${courseId}/chapters/${chapterId}`);
 
-        toast.success("Chapter deleted");
+        toast.success(`Chapitre supprimé`);
         router.refresh();
         router.push(`/teacher/courses/${courseId}`);
     } catch {
-        toast.error("Something went wrong");
+        toast.error(`Une erreur s'est produite`);
     } finally {
-        setIsLoading(false)
+        setIsLoading(false);
     }
 }
 
@@ -68,7 +68,7 @@ const onDelete =async () => {
               variant="outline"
               size="sm"
             >
-                {isPublished ? "Unpublish" : "Publish"}
+                {isPublished ? `Dépublier` : `Publier`}
             </Button>
             <ConfirmModal onConfirm={onDelete}>
                 <Button size="sm" disabled={isLoading}>

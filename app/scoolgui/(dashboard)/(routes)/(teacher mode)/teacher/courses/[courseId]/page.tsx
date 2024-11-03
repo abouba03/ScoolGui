@@ -1,3 +1,4 @@
+
 import { IconBadge } from "@/components/icon-badge";
 import { db } from "@/lib/db"
 import { auth } from "@clerk/nextjs";
@@ -12,7 +13,8 @@ import { AttachmentForm } from "./_components/attachment-form";
 import { ChaptersForm } from "./_components/chapters-form";
 import { Banner } from "@/components/banner";
 import { Actions } from "./_components/actions";
-import { QuizForm } from "./_components/quiz-form";
+
+// const courseId = "865c5555-bbc2-4d74-9281-68d4f6a99b0d"; // Assurez-vous que cela vient de votre base de données
 
 const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
 
@@ -72,17 +74,17 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
         <>
             {!course.isPublished && (
                 <Banner
-                    label="This course is unpublish. It will not be visible th the students."
+                    label="Ce cours n'est pas publié. Il ne sera pas visible par les étudiants."
                 />
             )}
             <div className="p-6">
                 <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-y-2">
                         <h1 className="text-2xl font-medium">
-                            Course setup
+                        Mise en place du cours
                         </h1>
                         <span className="text-sm text-slate-700">
-                            Complete all fields {completionText}
+                            Remplir tous les champs{completionText}
                         </span>
                     </div>
                     <Actions
@@ -97,7 +99,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                         <div className="flex items-center gap-x-2">
                             <IconBadge icon={LayoutDashboard} />
                             <h2 className="text-xl">
-                                Customize your course
+                            Personnalisez votre cours
                             </h2>
                         </div>
                         <TitleForm
@@ -112,20 +114,17 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                             initialData={course}
                             courseId={course.id}
                         />
-                        <CategoryForm
+                        <CategoryForm 
                             initialData={course}
                             courseId={course.id}
-                            options={categories.map((category) => ({
-                                label: category.name,
-                                value: category.id,
-                            }))}
                         />
+                        
                     </div>
                     <div className="space-y-6">
                         <div className="">
                             <div className="flex items-center gap-x-2">
                                 <IconBadge icon={ListChecks} />
-                                <h2 className="text-xl">Course chapters</h2>
+                                <h2 className="text-xl">Chapitres du cours</h2>
                             </div>
                             <ChaptersForm
                                 initialData={course}
@@ -136,7 +135,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                             <div className="flex items-center gap-x-2">
                                 <IconBadge icon={CircleDollarSign} />
                                 <h2 className="text-xl">
-                                    Sell your course
+                                Vendre votre cours
                                 </h2>
                             </div>
                             <PriceForm
@@ -147,7 +146,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                         <div>
                             <div className="flex items-center gap-x-2">
                                 <IconBadge icon={File} />
-                                <h2 className="text-xl">Ressources & Attachments</h2>
+                                <h2 className="text-xl">Ressources et pièces jointes</h2>
                             </div>
                             <AttachmentForm
                                 initialData={course}
@@ -156,13 +155,6 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                         </div>
                     </div>
 
-                </div>
-                <div>
-                    <div className="flex pt-7 items-center gap-x-2">
-                        <IconBadge icon={ListChecks} />
-                        <h2 className="text-xl">Create a quiz</h2>
-                    </div>
-                    <QuizForm courseId={course.id} />
                 </div>
 
             </div>

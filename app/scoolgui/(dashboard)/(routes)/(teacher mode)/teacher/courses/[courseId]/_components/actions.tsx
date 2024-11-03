@@ -3,11 +3,12 @@
 import { ConfirmModal } from "@/components/modals/confirm-modal";
 import { Button } from "@/components/ui/button";
 import { useConfettiStore } from "@/hooks/use-confetti-store";
-import axios from "axios";
 import { Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import axios from "axios";
+
 
 interface ActionsProps {
     disabled: boolean;
@@ -31,7 +32,7 @@ const onClick = async () => {
 
         if(isPublished) {
             await axios.patch(`/api/courses/${courseId}/unpublish`);
-            toast.success("Course unpublished")
+            toast.success("Course unpublished");
         } else {
             await axios.patch(`/api/courses/${courseId}/publish`);
             toast.success("Course published");
@@ -39,18 +40,17 @@ const onClick = async () => {
         }
         router.refresh();
     } catch {
-        toast.error("somethinh went wrong");
+        toast.error("Something went wrong");
     } finally {
         setIsLoading(false);
     }
 }
 
-const onDelete =async () => {
-    try{
+const onDelete = async () => {
+    try {
         setIsLoading(true);
 
         await axios.delete(`/api/courses/${courseId}`);
-
         toast.success("Course deleted");
         router.refresh();
         router.push(`/teacher/courses`);

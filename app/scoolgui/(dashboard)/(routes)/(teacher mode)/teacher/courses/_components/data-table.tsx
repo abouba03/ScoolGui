@@ -57,19 +57,19 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-        <div className="flex items-center py-4 justify-between">
+        <div className="flex items-center gap-5 py-4 justify-between">
             <Input  
-                placeholder="Filter courses..."
-                value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
+                placeholder="Filtrer les cours..."
+                value={(table.getColumn("titre")?.getFilterValue() as string) ?? ""}
                 onChange={(event) =>
-                    table.getColumn("title")?.setFilterValue(event.target.value)
+                    table.getColumn("titre")?.setFilterValue(event.target.value)
                 }
                 className="max-w-sm"
             />
-            <Link href="/teacher/create">
+            <Link href="./create">
                 <Button>
                     <PlusCircle className="h-4 w-4 mr-2"/>
-                    New Course
+                    Créer cours
                 </Button>
             </Link>
         </div>
@@ -110,7 +110,7 @@ export function DataTable<TData, TValue>({
             ) : (
                 <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                    No results.
+                    Aucun resultat.
                 </TableCell>
                 </TableRow>
             )}
@@ -124,7 +124,7 @@ export function DataTable<TData, TValue>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
             >
-            Previous
+            Precedent
             </Button>
             <Button
             variant="outline"
@@ -132,7 +132,7 @@ export function DataTable<TData, TValue>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
             >
-            Next
+            Suivant
             </Button>
         </div>
     </div>

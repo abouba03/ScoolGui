@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import * as z from "zod";
 import axios from "axios";
@@ -19,21 +19,23 @@ import { Pencil } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-
 interface ChapterTitleFormProps {
     initialData: {
         title: string;
     };
     courseId: string;
     chapterId: string;
-};
+}
 
 const formShema = z.object({
     title: z.string().min(1),
 });
 
-export const ChapterTitleForm = ({initialData, courseId, chapterId}: ChapterTitleFormProps) => {
-
+export const ChapterTitleForm = ({
+    initialData,
+    courseId,
+    chapterId,
+}: ChapterTitleFormProps) => {
     const [isEditing, setIsEditing] = useState(false);
 
     const toggleEdit = () => setIsEditing((current) => !current);
@@ -47,40 +49,43 @@ export const ChapterTitleForm = ({initialData, courseId, chapterId}: ChapterTitl
     const { isSubmitting, isValid } = form.formState;
 
     const onSubmit = async (values: z.infer<typeof formShema>) => {
-        try{
-            await axios.patch(`/api/courses/${courseId}/chapters/${chapterId}`, values);
-            toast.success("Chapter updated");
+        try {
+            await axios.patch(
+                `/api/courses/${courseId}/chapters/${chapterId}`,
+                values
+            );
+            toast.success(`Chapitre mis à jour`);
             toggleEdit();
             router.refresh();
         } catch {
-            toast.error("Something went wrong")
+            toast.error(`Une erreur s'est produite`);
         }
-    }
+    };
 
     return (
         <div className="mt-6 border bg-slate-100 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
-                Chapter Title
+                Titre du chapitre
                 <Button onClick={toggleEdit} variant="ghost">
                     {isEditing ? (
-                        <> Cancel</>
-                    ) :
-                    (
+                        <> Annuler </>
+                    ) : (
                         <>
-                            <Pencil className="h-4 w-4 mr-2" />
-                        Edit title
+                            <Pencil className="h-4 w-4 mr-1" />
+                            Modifier
                         </>
                     )}
                 </Button>
             </div>
-            {!isEditing &&(
-                <p className="text-sm mt-2">
-                    {initialData.title}
-                </p>
+            {!isEditing && (
+                <p className="text-sm mt-2">{initialData.title}</p>
             )}
             {isEditing && (
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
+                    <form
+                        onSubmit={form.handleSubmit(onSubmit)}
+                        className="space-y-4 mt-4"
+                    >
                         <FormField
                             control={form.control}
                             name="title"
@@ -89,27 +94,26 @@ export const ChapterTitleForm = ({initialData, courseId, chapterId}: ChapterTitl
                                     <FormControl>
                                         <Input
                                             disabled={isSubmitting}
-                                            placeholder="e.g. 'Introduction to the course'"
+                                            placeholder={`par exemple, 'Introduction au cours'`}
                                             {...field}
                                         />
                                     </FormControl>
-                                    <FormMessage/>
+                                    <FormMessage />
                                 </FormItem>
                             )}
-                        >
-                        </FormField> 
-                    
-                        <div className="flex items-cenetr gap-x-2">
+                        ></FormField>
+
+                        <div className="flex items-center gap-x-2">
                             <Button
                                 disabled={!isValid || isSubmitting}
                                 type="submit"
                             >
-                                Save
+                                Enregistrer
                             </Button>
                         </div>
                     </form>
                 </Form>
             )}
         </div>
-    )
-}
+    );
+};

@@ -30,7 +30,7 @@ interface DescriptionFormProps {
 
 const formShema = z.object({
     description: z.string().min(1, {
-        message: "Description is required",
+        message: "La description est obligatoire",
     }),
 });
 
@@ -53,26 +53,26 @@ export const DescriptionForm = ({initialData, courseId}: DescriptionFormProps) =
     const onSubmit = async (values: z.infer<typeof formShema>) => {
         try{
             await axios.patch(`/api/courses/${courseId}`, values);
-            toast.success("Course updated");
+            toast.success("Cours mis à jour");
             toggleEdit();
             router.refresh();
         } catch {
-            toast.error("Something went wrong")
+            toast.error("Quelque chose n'a pas fonctionné")
         }
     }
 
     return (
         <div className="mt-6 border bg-slate-100 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
-                Course Description
+                Description du cours
                 <Button onClick={toggleEdit} variant="ghost">
                     {isEditing ? (
-                        <> Cancel</>
+                        <> Annuler</>
                     ) :
                     (
                         <>
                             <Pencil className="h-4 w-4 mr-2" />
-                        Edit description
+                        Modifier
                         </>
                     )}
                 </Button>
@@ -82,7 +82,7 @@ export const DescriptionForm = ({initialData, courseId}: DescriptionFormProps) =
                     "text-sm mt-2",
                     !initialData.description && "text-slate-500 italic"
                 )}>
-                    {initialData.description || "No description"}
+                    {initialData.description || "Aucune description"}
                 </p>
             )}
             {isEditing && (
@@ -111,7 +111,7 @@ export const DescriptionForm = ({initialData, courseId}: DescriptionFormProps) =
                                 disabled={!isValid || isSubmitting}
                                 type="submit"
                             >
-                                Save
+                                Enregistrer
                             </Button>
                         </div>
                     </form>

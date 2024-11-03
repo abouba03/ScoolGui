@@ -50,26 +50,26 @@ export const TitleForm = ({initialData, courseId}: TitleFormProps) => {
     const onSubmit = async (values: z.infer<typeof formShema>) => {
         try{
             await axios.patch(`/api/courses/${courseId}`, values);
-            toast.success("Course updated");
+            toast.success("Cours mis à jour");
             toggleEdit();
             router.refresh();
         } catch {
-            toast.error("Something went wrong")
+            toast.error("Quelque chose n'a pas fonctionné")
         }
     }
 
     return (
         <div className="mt-6 border bg-slate-100 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
-                Course Title
+                Titre du cours
                 <Button onClick={toggleEdit} variant="ghost">
                     {isEditing ? (
-                        <> Cancel</>
+                        <> Annuler</>
                     ) :
                     (
                         <>
                             <Pencil className="h-4 w-4 mr-2" />
-                        Edit title
+                        Modifier
                         </>
                     )}
                 </Button>
@@ -90,7 +90,7 @@ export const TitleForm = ({initialData, courseId}: TitleFormProps) => {
                                     <FormControl>
                                         <Input
                                             disabled={isSubmitting}
-                                            placeholder="e.g. 'Advanced web development'"
+                                            placeholder="par exemple : « Développement web avancé"
                                             {...field}
                                         />
                                     </FormControl>
@@ -105,7 +105,7 @@ export const TitleForm = ({initialData, courseId}: TitleFormProps) => {
                                 disabled={!isValid || isSubmitting}
                                 type="submit"
                             >
-                                Save
+                                Enregistrer
                             </Button>
                         </div>
                     </form>

@@ -82,7 +82,7 @@ export const ChaptersForm = ({initialData, courseId}: ChaptersFormProps) => {
     }
 
     const onEdit = (id: string) => {
-        router.push(`/teacher/courses/${courseId}/chapters/${id}`)
+        router.push(`./${courseId}/chapters/${id}`)
     }
 
     return (
@@ -93,15 +93,15 @@ export const ChaptersForm = ({initialData, courseId}: ChaptersFormProps) => {
                 </div>
             )}
             <div className="font-medium flex items-center justify-between">
-                Course chapters
+            Chapitres du cours
                 <Button onClick={toggleCreating} variant="ghost">
                     {isCreating ? (
-                        <> Cancel</>
+                        <> Annuler</>
                     ) :
                     (
                         <>
                             <PlusCircle className="h-4 w-4 mr-2" />
-                        Add a chapter
+                        Ajouter un chapitre
                         </>
                     )}
                 </Button>
@@ -118,7 +118,7 @@ export const ChaptersForm = ({initialData, courseId}: ChaptersFormProps) => {
                                     <FormControl>
                                         <Input
                                             disabled={isSubmitting}
-                                            placeholder="e.g. 'Introduction to the course'"
+                                            placeholder="par exemple : « Introduction au cours »."
                                             {...field}
                                         />
                                     </FormControl>
@@ -130,7 +130,7 @@ export const ChaptersForm = ({initialData, courseId}: ChaptersFormProps) => {
                             disabled={!isValid || isSubmitting}
                             type="submit"
                         >
-                            Create
+                            Créer
                         </Button>
                     </form>
                 </Form>
@@ -140,7 +140,7 @@ export const ChaptersForm = ({initialData, courseId}: ChaptersFormProps) => {
                     "text-sm mt-2",
                     !initialData.chapters.length && "text-slate-500 italic"
                 )}>
-                    {!initialData.chapters.length && "No chapters"}
+                    {!initialData.chapters.length && "Aucun chapitre"}
                     <ChaptersList
                         onEdit={onEdit}
                         onReorder={onReorder}
@@ -151,7 +151,7 @@ export const ChaptersForm = ({initialData, courseId}: ChaptersFormProps) => {
 
             {!isCreating && (
                 <p className="text-xs text-muted-foreground mt-4">
-                    Drag and drop to reorder the chapters
+                    Glisser et déposer pour réorganiser les chapitres
                 </p>
             )}
         </div>

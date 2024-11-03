@@ -99,7 +99,7 @@ export const ChaptersList = ({
                                         <div className="ml-auto pr-2 flex items-center gap-x-2">
                                                 {chapter.isFree && (
                                                     <Badge>
-                                                        Free
+                                                        Gratuit
                                                     </Badge>
                                                 )}
 
@@ -109,7 +109,7 @@ export const ChaptersList = ({
                                                         chapter.isPublished && "bg-sky-700"
                                                     )}
                                                 >
-                                                    {chapter.isPublished ? "Published" : "Draft"}
+                                                    {chapter.isPublished ? "Publié" : "Brouillon"}
                                                 </Badge>
                                                 <Pencil 
                                                     onClick={() => onEdit(chapter.id)}

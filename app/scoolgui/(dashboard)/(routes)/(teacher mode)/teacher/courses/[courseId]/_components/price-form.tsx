@@ -52,26 +52,26 @@ export const PriceForm = ({initialData, courseId}: PriceFormProps) => {
     const onSubmit = async (values: z.infer<typeof formShema>) => {
         try{
             await axios.patch(`/api/courses/${courseId}`, values);
-            toast.success("Course updated");
+            toast.success("Cours mis à jour");
             toggleEdit();
             router.refresh();
         } catch {
-            toast.error("Something went wrong")
+            toast.error("Quelque chose n'a pas fonctionné")
         }
     }
 
     return (
         <div className="mt-6 border bg-slate-100 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
-                Course Price
+                Prix du cours
                 <Button onClick={toggleEdit} variant="ghost">
                     {isEditing ? (
-                        <> Cancel</>
+                        <> Annuler</>
                     ) :
                     (
                         <>
                             <Pencil className="h-4 w-4 mr-2" />
-                        Edit price
+                        Modifier
                         </>
                     )}
                 </Button>
@@ -83,7 +83,7 @@ export const PriceForm = ({initialData, courseId}: PriceFormProps) => {
                 )}>
                     {initialData.price 
                         ? formatPrice(initialData.price)
-                        : "No price"
+                        : "Aucun prix"
                     }
                 </p>
             )}
@@ -100,7 +100,7 @@ export const PriceForm = ({initialData, courseId}: PriceFormProps) => {
                                             type="number"
                                             step="0.01"
                                             disabled={isSubmitting}
-                                            placeholder="Set a price for your course"
+                                            placeholder="Fixez un prix pour votre cours"
                                             {...field}
                                         />
                                     </FormControl>
@@ -115,7 +115,7 @@ export const PriceForm = ({initialData, courseId}: PriceFormProps) => {
                                 disabled={!isValid || isSubmitting}
                                 type="submit"
                             >
-                                Save
+                                Enregistrer
                             </Button>
                         </div>
                     </form>

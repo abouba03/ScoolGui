@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import * as z from "zod";
 import axios from "axios";
@@ -24,19 +24,21 @@ import { Chapter, Course } from "@prisma/client";
 import { Editor } from "@/components/editor";
 import { Preview } from "@/components/preview";
 
-
 interface ChapterDescriptionFormProps {
-    initialData: Chapter
+    initialData: Chapter;
     courseId: string;
     chapterId: string;
-};
+}
 
 const formShema = z.object({
     description: z.string().min(1),
 });
 
-export const ChapterDescriptionForm = ({initialData, courseId, chapterId}: ChapterDescriptionFormProps) => {
-
+export const ChapterDescriptionForm = ({
+    initialData,
+    courseId,
+    chapterId,
+}: ChapterDescriptionFormProps) => {
     const [isEditing, setIsEditing] = useState(false);
 
     const toggleEdit = () => setIsEditing((current) => !current);
@@ -45,82 +47,84 @@ export const ChapterDescriptionForm = ({initialData, courseId, chapterId}: Chapt
     const form = useForm<z.infer<typeof formShema>>({
         resolver: zodResolver(formShema),
         defaultValues: {
-            description: initialData?.description || ""
+            description: initialData?.description || "",
         },
     });
 
     const { isSubmitting, isValid } = form.formState;
 
     const onSubmit = async (values: z.infer<typeof formShema>) => {
-        try{
-            await axios.patch(`/api/courses/${courseId}/chapters/${chapterId}`, values);
-            toast.success("Chapter updated");
+        try {
+            await axios.patch(
+                `/api/courses/${courseId}/chapters/${chapterId}`,
+                values
+            );
+            toast.success(`Chapitre mis à jour`);
             toggleEdit();
             router.refresh();
         } catch {
-            toast.error("Something went wrong")
+            toast.error(`Une erreur s'est produite`);
         }
-    }
+    };
 
     return (
         <div className="mt-6 border bg-slate-100 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
-                Chapter Description
+                Description du chapitre
                 <Button onClick={toggleEdit} variant="ghost">
                     {isEditing ? (
-                        <> Cancel</>
-                    ) :
-                    (
+                        <> Annuler </>
+                    ) : (
                         <>
-                            <Pencil className="h-4 w-4 mr-2" />
-                        Edit description
+                            <Pencil className="h-4 w-4 mr-1" />
+                            Modifier
                         </>
                     )}
                 </Button>
             </div>
-            {!isEditing &&(
-                <div className={cn(
-                    "text-sm mt-2",
-                    !initialData.description && "text-slate-500 italic"
-                )}>
-                    {!initialData.description && "No description"}
+            {!isEditing && (
+                <div
+                    className={cn(
+                        "text-sm mt-2",
+                        !initialData.description && "text-slate-500 italic"
+                    )}
+                >
+                    {!initialData.description && "Aucune description"}
                     {initialData.description && (
-                        <Preview 
-                          value={initialData.description}
-                        />
+                        <Preview value={initialData.description} />
                     )}
                 </div>
             )}
             {isEditing && (
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
+                    <form
+                        onSubmit={form.handleSubmit(onSubmit)}
+                        className="space-y-4 mt-4"
+                    >
                         <FormField
                             control={form.control}
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormControl>
-                                        <Editor
-                                            {...field}
-                                        />
+                                        <Editor {...field} />
                                     </FormControl>
-                                    <FormMessage/>
+                                    <FormMessage />
                                 </FormItem>
                             )}
-                        >
-                        </FormField> 
-                    
-                        <div className="flex items-cenetr gap-x-2">
+                        ></FormField>
+
+                        <div className="flex items-center gap-x-2">
                             <Button
                                 disabled={!isValid || isSubmitting}
                                 type="submit"
                             >
-                                Save
+                                Enregistrer
                             </Button>
                         </div>
                     </form>
                 </Form>
             )}
         </div>
-    )
-}
+    );
+};
