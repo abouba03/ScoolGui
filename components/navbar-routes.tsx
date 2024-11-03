@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Button } from "@/components/ui/button";
+import { ModeToggle } from "./mode-toggle";
 
 export const NavbarRoutes = () => {
   const pathname = usePathname();
@@ -51,20 +52,26 @@ export const NavbarRoutes = () => {
         <div>
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center">
-              <Settings className="h-6 w-6 hover:text-green-500 transition" />
+              <Settings className="h-6 w-6 transition" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="m-2 bg-gray-800 rounded-md shadow-lg">
-              <DropdownMenuLabel className="text-gray-300 text-center">Parametres</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <Link href="/scoolgui/profile">
-                <DropdownMenuItem className="flex gap-1 text-gray-200 hover:bg-gray-700 rounded-md p-2">
-                  <User className="w-4" />
-                  Mon Profile
-                </DropdownMenuItem>
-              </Link>
+            <DropdownMenuContent align="end" className="mt-4 text-center bg-secondary rounded-md shadow-lg">
+              <DropdownMenuLabel className="cursor-pointer hover:opacity-75">
+                Parametres
+              </DropdownMenuLabel>
+
+              <DropdownMenuSeparator className="bg-primary" />
+
+              <DropdownMenuItem
+                className="flex gap-1 rounded-md p-2 cursor-pointer hover:opacity-75"
+                onClick={() => router.push('/scoolgui/profile')}
+              >
+                <User className="w-4" />
+                Mon Profile
+              </DropdownMenuItem>
+
               <DropdownMenuItem
                 onClick={handleSignOut} // Utilisez la nouvelle fonction pour la déconnexion
-                className="flex gap-1 text-red-500 hover:bg-red-600 rounded-md p-2"
+                className="flex gap-1 text-red-500 rounded-md p-2 cursor-pointer hover:opacity-75"
               >
                 <LogOut className="w-4" />
                 Log Out
