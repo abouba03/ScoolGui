@@ -32,8 +32,8 @@ const onClick = () => {
             onClick={onClick}
             type="button"
             className={cn(
-                "flex items-center gap-x-2 text-slate-500 text-sm font-[500] pl-6 transition-all hover:text-slate-600 hover:bg-slate-300/20",
-                isActive && "text-sky-700 bg-sky-200/20 hover:bg-sky-200/20 hover:"
+                "flex items-center gap-x-2 text-sm font-[500] pl-6 transition-all text-muted-foreground hover:text-primary hover:bg-primary/10",
+                isActive && "text-primary bg-primary/10"
             )}
         >
         <div className="flex items-center gap-x-2 py-4">
