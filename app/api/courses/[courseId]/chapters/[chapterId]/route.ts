@@ -1,12 +1,16 @@
-// import Mux from "@mux/mux-node";
-import { db } from "@/lib/db";
+import Mux from "@mux/mux-node";
+import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
-// const {Video}  = new Mux (
-//     process.env.MUX_TOKEN_ID!,
-//     process.env.MUX_TOKEN_SECRET!,
-// );
+
+const mux = new Mux(
+    process.env.MUX_TOKEN_ID!,
+    process.env.MUX_TOKEN_SECRET!
+);
+
+const { Video } = mux; // Extraction correcte
+
 
 
 export async function DELETE(
@@ -20,10 +24,10 @@ export async function DELETE(
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const ownCourse = await db.course.findUnique({
+        const ownCourse = await prisma.course.findUnique({
             where: {
                 id: params.courseId,
-                userId,
+                clerkId: userId,
             }
         });
 
@@ -31,7 +35,7 @@ export async function DELETE(
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const chapter = await db.chapter.findUnique({
+        const chapter = await prisma.chapter.findUnique({
             where: {
                 id: params.chapterId,
                 courseId: params.courseId,
@@ -42,30 +46,30 @@ export async function DELETE(
             return new NextResponse("Not Found", { status: 404 });
         }
 
-        // if(chapter.videoUrl) {
-        //     const existingMuxData = await db.muxData.findFirst({
-        //         where: {
-        //             chapterId: params.chapterId,
-        //         }
-        //     });
+        if(chapter.videoUrl) {
+            const existingMuxData = await prisma.muxData.findFirst({
+                where: {
+                    chapterId: params.chapterId,
+                }
+            });
 
-        //     if(existingMuxData) {
-        //         await Video.Assets.del(existingMuxData.assetId);
-        //         await db.muxData.delete({
-        //             where: {
-        //                 id: existingMuxData.id
-        //             }
-        //         });
-        //     }
-        // }
+            if(existingMuxData) {
+                await Video.Assets.del(existingMuxData.assetId);
+                await prisma.muxData.delete({
+                    where: {
+                        id: existingMuxData.id
+                    }
+                });
+            }
+        }
 
-        const deletedChapter = await db.chapter.delete({
+        const deletedChapter = await prisma.chapter.delete({
             where: {
                 id: params.chapterId
             }
         });
 
-        const publishedChaptersInCourse = await db.chapter.findMany({
+        const publishedChaptersInCourse = await prisma.chapter.findMany({
             where: {
                 courseId: params.courseId,
                 isPublished:true,
@@ -73,7 +77,7 @@ export async function DELETE(
         });
 
         if(!publishedChaptersInCourse.length) {
-            await db.course.update({
+            await prisma.course.update({
                 where: {
                     id: params.courseId,
                 },
@@ -102,10 +106,10 @@ export async function PATCH(
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const ownCourse = await db.course.findUnique({
+        const ownCourse = await prisma.course.findUnique({
             where: {
                 id: params.courseId,
-                userId
+                clerkId: userId
             }
         });
 
@@ -113,7 +117,7 @@ export async function PATCH(
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const chapter = await db.chapter.update({
+        const chapter = await prisma.chapter.update({
             where: {
                 id: params.chapterId,
                 courseId: params.courseId,
@@ -124,34 +128,34 @@ export async function PATCH(
         });
 
         if (values.videoUrl) {
-            const existingMuxData = await db.muxData.findFirst({
+            const existingMuxData = await prisma.muxData.findFirst({
                 where: {
                     chapterId: params.chapterId,
                 }
             });
             
-            // if (existingMuxData) {
-            //     await Video.Assets.del(existingMuxData.assetId);
-            //     await db.muxData.delete({
-            //         where: {
-            //             id: existingMuxData.id,
-            //         }
-            //     });
-            // }
+            if (existingMuxData) {
+                await Video.Assets.del(existingMuxData.assetId);
+                await prisma.muxData.delete({
+                    where: {
+                        id: existingMuxData.id,
+                    }
+                });
+            }
 
-            // const asset =await Video.Assets.create({
-            //     input: values.videoUrl,
-            //     playback_policy: "public",
-            //     test: false
-            // });
+            const asset =await Video.Assets.create({
+                input: values.videoUrl,
+                playback_policy: "public",
+                test: false
+            });
 
-            // await db.muxData.create({
-            //     data: {
-            //         chapterId: params.chapterId,
-            //         assetId: asset.id,
-            //         playbackId: asset.playback_ids?.[0]?.id,
-            //     }
-            // })
+            await prisma.muxData.create({
+                data: {
+                    chapterId: params.chapterId,
+                    assetId: asset.id,
+                    playbackId: asset.playback_ids?.[0]?.id,
+                }
+            })
         }
 
         return NextResponse.json(chapter);

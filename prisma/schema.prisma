@@ -8,30 +8,32 @@ generator client {
 }
 
 model User {
-  id                String         @id @default(uuid())
-  email             String         @unique
-  password          String
-  firstName         String
-  lastName          String
-  dateOfBirth       DateTime?
-  phone             String?
-  city              String?
-  school            String?
-  academicLevel     String?
-  role              Role
+  id            String    @id @default(cuid())
+  email         String    @unique
+  clerkId       String?   @unique
+  password      String?
+  firstName     String?
+  lastName      String?
+  image         String?
+  dateOfBirth   DateTime?
+  phone         String?
+  city          String?
+  school        String?
+  academicLevel String?
+  role          Role?
 
-  courses           Course[]       @relation("TeacherCourses")
-  purchases         Purchase[]     @relation("UserPurchases")
-  progress          UserProgress[] @relation("UserProgresses")
-  quizResults       UserQuizResult[] @relation("UserQuizResults")
-  userScores        UserScore[]
-  comments          Comment[]
-  likes             Like[]
-  ratings           Rating[]       @relation("UserRatings")
-  stripeCustomer    StripeCustomer? @relation("UserStripeCustomer")
+  courses        Course[]         // Relation sans spécifier un enseignant
+  purchases      Purchase[]      
+  progress       UserProgress[]   @relation("UserProgresses")
+  quizResults    UserQuizResult[] @relation("UserQuizResults")
+  userScores     UserScore[] 
+  comments       Comment[] 
+  likes          Like[] 
+  ratings        Rating[]         @relation("UserRatings")
+  stripeCustomer StripeCustomer?  @relation("UserStripeCustomer")
 
-  createAt          DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 
@@ -41,233 +43,234 @@ enum Role {
 }
 
 model Course {
-  id          String        @id @default(uuid())
-  userId      String
-  title       String        @db.Text
-  description String?       @db.Text
-  imageUrl    String?       @db.Text
+  id      String @id @default(uuid())
+  userId  String
+  clerkId String // Garder ce champ clerkId
+  title       String  @db.Text
+  description String? @db.Text
+  imageUrl    String? @db.Text
   price       Float?
-  isPublished Boolean       @default(false)
+  isPublished Boolean @default(false)
 
-  categoryId  String?
-  category    Category?     @relation(fields: [categoryId], references: [id])
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
 
   chapters    Chapter[]
   attachments Attachment[]
-  purchases   Purchase[]    @relation("CoursePurchases")
+  purchases   Purchase[]   
   quizzes     Quiz[]
   comments    Comment[]
   likes       Like[]
-  ratings     Rating[]      @relation("CourseRatings")
+  ratings     Rating[]     @relation("CourseRatings")
 
-  teacher     User          @relation("TeacherCourses", fields: [userId], references: [id])
+  user        User  @relation(fields: [userId], references: [id], onDelete: Cascade)  // Ajouter cette ligne
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([categoryId])
 }
 
+
 model Category {
-  id      String    @id @default(uuid())
-  name    String    @unique
+  id      String   @id @default(uuid())
+  name    String   @unique
   courses Course[]
 }
 
 model Chapter {
-  id          String        @id @default(uuid())
+  id          String  @id @default(uuid())
   title       String
-  description String?       @db.Text
-  videoUrl    String?       @db.Text
+  description String? @db.Text
+  videoUrl    String? @db.Text
   position    Int
-  isPublished Boolean       @default(false)
-  isFree      Boolean       @default(false)
+  isPublished Boolean @default(false)
+  isFree      Boolean @default(false)
 
-  muxData     MuxData?
+  muxData MuxData?
 
-  courseId    String
-  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   userProgresses UserProgress[]
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([courseId])
 }
 
 model MuxData {
-  id          String   @id @default(uuid())
-  assetId     String
-  playbackId  String?
+  id         String  @id @default(uuid())
+  assetId    String
+  playbackId String?
 
-  chapterId   String   @unique
-  chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  chapterId String  @unique
+  chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 }
 
 model Quiz {
-  id          String        @id @default(uuid())
+  id          String           @id @default(uuid())
   title       String
   description String?
   courseId    String
-  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   questions   Question[]
   userResults UserQuizResult[]
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([courseId])
 }
 
 model Question {
-  id          String        @id @default(uuid())
-  text        String
-  quizId      String
-  quiz        Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  answers     Answer[]
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id        String   @id @default(uuid())
+  text      String
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers   Answer[]
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([quizId])
 }
 
 model Answer {
-  id          String        @id @default(uuid())
-  text        String
-  isCorrect   Boolean
-  questionId  String
-  question    Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id         String   @id @default(uuid())
+  text       String
+  isCorrect  Boolean
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  createAt   DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([questionId])
 }
 
 model UserQuizResult {
-  id          String        @id @default(uuid())
-  userId      String
-  quizId      String
-  user        User          @relation("UserQuizResults", fields: [userId], references: [id], onDelete: Cascade)
-  quiz        Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  score       Float
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id        String   @id @default(uuid())
+  userId    String
+  quizId    String
+  user      User     @relation("UserQuizResults", fields: [userId], references: [id], onDelete: Cascade)
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  score     Float
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([quizId])
   @@index([userId, quizId])
 }
 
 model UserScore {
-  id          String        @id @default(uuid())
-  userId      String
-  points      Int
+  id     String @id @default(uuid())
+  userId String
+  points Int
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @default(now())
+  createAt  DateTime @default(now())
+  updatedAt DateTime @default(now())
 
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
 model Attachment {
-  id          String        @id @default(uuid())
-  name        String
-  url         String        @db.Text
+  id   String @id @default(uuid())
+  name String
+  url  String @db.Text
 
-  courseId    String
-  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([courseId])
 }
+
 
 model Purchase {
-  id          String        @id @default(uuid())
-  userId      String
-  courseId    String
+  id        String   @id @default(uuid())
+  clerkId   String
+  courseId  String
+  createdAt DateTime @default(now())
 
-  user        User          @relation("UserPurchases", fields: [userId], references: [id], onDelete: Cascade)
-  course      Course        @relation("CoursePurchases", fields: [courseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [clerkId], references: [clerkId])
+  course    Course   @relation(fields: [courseId], references: [id])
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-
-  @@unique([userId, courseId])
-  @@index([courseId])
+  @@unique([clerkId, courseId]) // Clé composite
 }
 
+
 model UserProgress {
-  id          String        @id @default(uuid())
-  userId      String
-  chapterId   String
-  user        User          @relation("UserProgresses", fields: [userId], references: [id], onDelete: Cascade)
-  chapter     Chapter       @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  id        String  @id @default(uuid())
+  clerkId    String
+  chapterId String
+  user      User    @relation("UserProgresses", fields: [clerkId], references: [id], onDelete: Cascade)
+  chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 
   isCompleted Boolean
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
+  @@unique([clerkId, chapterId])
   @@index([chapterId])
-  @@unique([userId, chapterId])
 }
 
 model StripeCustomer {
-  id               String        @id @default(uuid())
-  userId           String        @unique
-  stripeCustomerId String        @unique
+  id               String @id @default(uuid())
+  clerkId          String @unique
+  stripeCustomerId String @unique
 
-  user             User          @relation("UserStripeCustomer", fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation("UserStripeCustomer", fields: [clerkId], references: [clerkId], onDelete: Cascade)
 
-  createAt         DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-
 model Comment {
-  id          String        @id @default(uuid())
-  content     String        @db.Text
-  userId      String
-  courseId    String
+  id       String @id @default(uuid())
+  content  String @db.Text
+  userId   String
+  courseId String
 
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([courseId])
 }
 
 model Like {
-  id          String        @id @default(uuid())
-  userId      String
-  courseId    String
+  id       String @id @default(uuid())
+  userId   String
+  courseId String
 
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([userId, courseId])
   @@index([courseId])
 }
 
 model Rating {
-  id          String        @id @default(uuid())
-  value       Int           @default(0)
-  userId      String
-  courseId    String
+  id       String @id @default(uuid())
+  value    Int    @default(0)
+  userId   String
+  courseId String
 
-  user        User          @relation("UserRatings", fields: [userId], references: [id], onDelete: Cascade)
-  course      Course        @relation("CourseRatings", fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation("UserRatings", fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation("CourseRatings", fields: [courseId], references: [id], onDelete: Cascade)
 
-  createAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([userId, courseId])
   @@index([courseId])

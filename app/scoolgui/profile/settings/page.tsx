@@ -1,13 +1,16 @@
 'use client';
 
+import { useRouter } from 'next/navigation'; // Importez le hook useRouter
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@clerk/nextjs";
+import { auth, useAuth } from "@clerk/nextjs";
 import { useEffect, useState } from 'react';
 
 export default function SettingPage() {
-    const { userId } = useAuth(); // Utiliser userId pour récupérer l'ID de l'utilisateur authentifié
+    const { userId } = useAuth();
+    const router = useRouter(); // Initialisez useRouter
+
     const [form, setForm] = useState({
         firstName: '',
         lastName: '',
@@ -58,6 +61,7 @@ export default function SettingPage() {
             });
             if (!res.ok) throw new Error('Erreur lors de la sauvegarde des informations');
             alert('Informations sauvegardées avec succès');
+            router.push('/scoolgui/profile'); // Redirection en cas de succès
         } catch (error) {
             console.error(error);
             alert("Erreur lors de la sauvegarde des informations");

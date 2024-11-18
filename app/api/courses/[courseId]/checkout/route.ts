@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { currentUser } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 
 export async function POST(
@@ -16,20 +16,20 @@ export async function POST(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const course = await db.course.findUnique({
+    const course = await prisma.course.findUnique({
       where: {
         id: params.courseId,
         isPublished: true,
       }
     });
 
-    const purchase = await db.purchase.findUnique({
+    const purchase = await prisma.purchase.findUnique({
       where: {
-        userId_courseId: {
-          userId: user.id,
-          courseId: params.courseId
-        }
-      }
+        clerkId_courseId: {
+          clerkId: user.id, // Utilisation de `clerkId` ici
+          courseId: params.courseId,
+        },
+      },
     });
 
     if (purchase) {
@@ -54,9 +54,9 @@ export async function POST(
       }
     ];
 
-    let stripeCustomer = await db.stripeCustomer.findUnique({
+    let stripeCustomer = await prisma.stripeCustomer.findUnique({
       where: {
-        userId: user.id,
+        clerkId: user.id,
       },
       select: {
         stripeCustomerId: true,
@@ -68,9 +68,9 @@ export async function POST(
         email: user.emailAddresses[0].emailAddress,
       });
 
-      stripeCustomer = await db.stripeCustomer.create({
+      stripeCustomer = await prisma.stripeCustomer.create({
         data: {
-          userId: user.id,
+          clerkId: user.id,
           stripeCustomerId: customer.id,
         }
       });

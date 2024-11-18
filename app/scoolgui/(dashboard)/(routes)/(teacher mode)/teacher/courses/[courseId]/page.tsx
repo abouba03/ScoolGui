@@ -1,6 +1,6 @@
-
+// C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\courses\[courseId]\page.tsx
 import { IconBadge } from "@/components/icon-badge";
-import { db } from "@/lib/db"
+import { prisma } from "@/lib/db"
 import { auth } from "@clerk/nextjs";
 import { CircleDollarSign, File, LayoutDashboard, ListChecks } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -24,10 +24,10 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
         return redirect("/");
     }
 
-    const course = await db.course.findUnique({
+    const course = await prisma.course.findUnique({
         where: {
             id: params.courseId,
-            userId
+            clerkId: userId
 
         },
         include: {
@@ -44,7 +44,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
         },
     });
 
-    const categories = await db.category.findMany({
+    const categories = await prisma.category.findMany({
         orderBy: {
             name: "asc",
         },
@@ -81,7 +81,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                 <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-y-2">
                         <h1 className="text-2xl font-medium">
-                        Mise en place du cours
+                            Mise en place du cours
                         </h1>
                         <span className="text-sm text-slate-700">
                             Remplir tous les champs{completionText}
@@ -99,7 +99,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                         <div className="flex items-center gap-x-2">
                             <IconBadge icon={LayoutDashboard} />
                             <h2 className="text-xl">
-                            Personnalisez votre cours
+                                Personnalisez votre cours
                             </h2>
                         </div>
                         <TitleForm
@@ -114,11 +114,15 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                             initialData={course}
                             courseId={course.id}
                         />
-                        <CategoryForm 
+                        <CategoryForm
                             initialData={course}
                             courseId={course.id}
+                            options={categories.map((category) => ({
+                                label: category.name,
+                                value: category.id,
+                            }))}
                         />
-                        
+
                     </div>
                     <div className="space-y-6">
                         <div className="">
@@ -135,7 +139,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                             <div className="flex items-center gap-x-2">
                                 <IconBadge icon={CircleDollarSign} />
                                 <h2 className="text-xl">
-                                Vendre votre cours
+                                    Vendre votre cours
                                 </h2>
                             </div>
                             <PriceForm

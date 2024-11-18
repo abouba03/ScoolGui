@@ -1,14 +1,14 @@
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import Link from "next/link";
 import { ArrowLeft, Eye, LayoutDashboard, Video } from "lucide-react";
 import { IconBadge } from "@/components/icon-badge";
 import { ChapterTitleForm } from "./_components/chapter-title-form";
 import { ChapterDescriptionForm } from "./_components/chapter-description-form";
 import { ChapterAccessForm } from "./_components/chapter-access-form";
-// import { ChapterVideoForm } from "./_components/chapter-video-form";
+import { ChapterVideoForm } from "./_components/chapter-video-form";
 import { Banner } from "@/components/banner";
 import { ChapterActions } from "./_components/chapter-actions";
 
@@ -23,7 +23,7 @@ const ChapterIdPage = async ({
         return redirect("/");
     }
 
-    const chapter = await db.chapter.findUnique({
+    const chapter = await prisma.chapter.findUnique({
         where: {
             id: params.chapterId,
             courseId: params.courseId
@@ -127,11 +127,11 @@ const ChapterIdPage = async ({
                                 Ajouter une vidéo
                             </h2>
                         </div>
-                        {/* <ChapterVideoForm 
+                        <ChapterVideoForm 
                         initialData={chapter}
                         courseId={params.courseId}
                         chapterId={params.chapterId}
-                        /> */}
+                        />
                     </div>
                 </div>
             </div>

@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
@@ -14,10 +14,10 @@ export async function PATCH(
         }
 
 
-        const ownCourse = await db.course.findUnique({
+        const ownCourse = await prisma.course.findUnique({
             where: {
                 id: params.courseId,
-                userId
+                clerkId: userId
             }
         });
 
@@ -25,7 +25,7 @@ export async function PATCH(
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const unpublishedChapter = await db.chapter.update({
+        const unpublishedChapter = await prisma.chapter.update({
             where: {
                 id: params.chapterId,
                 courseId: params.courseId,
@@ -35,7 +35,7 @@ export async function PATCH(
             }
         });
 
-        const publishedChapterInCourse =await db.chapter.findMany({
+        const publishedChapterInCourse =await prisma.chapter.findMany({
             where: {
                 courseId: params.courseId,
                 isPublished: true,
@@ -43,7 +43,7 @@ export async function PATCH(
         });
 
         if (!publishedChapterInCourse.length) {
-            await db.course.update({
+            await prisma.course.update({
                 where: {
                     id: params.courseId,
                 },

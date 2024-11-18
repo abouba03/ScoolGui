@@ -1,15 +1,15 @@
 // C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\api\courses\[courseId]\route.ts
-// import Mux from "@mux/mux-node"
-import { db } from "@/lib/db";
+import Mux from "@mux/mux-node"
+import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 import { useId } from "react";
 
 
-// const { Video } = new Mux(
-//     process.env.MUX_TOKEN_ID!,
-//     process.env.MUX_TOKEN_SECRET!,
-// );
+const { Video } = new Mux(
+    process.env.MUX_TOKEN_ID!,
+    process.env.MUX_TOKEN_SECRET!,
+);
 
 export async function DELETE(
     req:Request,
@@ -22,15 +22,15 @@ export async function DELETE(
                 return new NextResponse("Unauthorized", { status: 401 });
             }
 
-            const course = await db.course.findUnique({
+            const course = await prisma.course.findUnique({
                 where: {
                     id: params.courseId,
-                    userId: userId,
+                    clerkId: userId,
                 },
                 include: {
                     chapters: {
                         include: {
-                            // muxData: true,
+                            muxData: true,
                         }
                     }
                 }
@@ -40,13 +40,13 @@ export async function DELETE(
                 return new NextResponse("Not found", { status: 401 } );
             }
 
-            // for (const chapter of course.chapters) {
-            //     if ( chapter.muxData?.assetId) {
-            //         await Video.Assets.del(chapter.muxData.assetId);
-            //     }
-            // }
+            for (const chapter of course.chapters) {
+                if ( chapter.muxData?.assetId) {
+                    await Video.Assets.del(chapter.muxData.assetId);
+                }
+            }
 
-            const deletedCourse = await db.course.delete({
+            const deletedCourse = await prisma.course.delete({
                 where: {
                     id: params.courseId,
                 },
@@ -61,7 +61,7 @@ export async function DELETE(
 }
 export async function GET() {
     try {
-        const categories = await db.category.findMany(); // Récupérer toutes les catégories
+        const categories = await prisma.category.findMany(); // Récupérer toutes les catégories
         return NextResponse.json(categories);
     } catch (error) {
         console.log("[CATEGORIES_GET]", error);
@@ -81,10 +81,10 @@ export async function PATCH(
             return new NextResponse("Unauthorized", { status: 401});
         }
 
-        const course =await db.course.update({
+        const course =await prisma.course.update({
             where: {
                 id: courseId,
-                userId
+                clerkId: userId,
             },
             data: {
                 ...values,

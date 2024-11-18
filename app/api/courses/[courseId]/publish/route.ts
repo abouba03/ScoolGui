@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
@@ -14,10 +14,10 @@ export async function PATCH(
                 return new NextResponse("Unauthorized", { status: 401 });
             }
 
-            const course = await db.course.findUnique({
+            const course = await prisma.course.findUnique({
                 where: {
                     id: params.courseId,
-                    userId,
+                    clerkId: userId,
                 },
                 include: {
                     chapters: {
@@ -38,10 +38,10 @@ export async function PATCH(
                 return new NextResponse("Missing required fields", { status: 401 });
             }
 
-            const publishedCourse = await db.course.update({
+            const publishedCourse = await prisma.course.update({
                 where: {
                     id:  params.courseId,
-                    userId,
+                    clerkId: userId,
                 },
                 data: {
                     isPublished: true,

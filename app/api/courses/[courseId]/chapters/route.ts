@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
@@ -14,10 +14,10 @@ export async function POST(
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const courseOwner = await db.course.findUnique({
+        const courseOwner = await prisma.course.findUnique({
             where: {
                 id: params.courseId,
-                userId: userId,
+                clerkId: userId,
             }
         });
 
@@ -25,7 +25,7 @@ export async function POST(
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const lastChapter = await db.chapter.findFirst({
+        const lastChapter = await prisma.chapter.findFirst({
             where:{
                 courseId: params.courseId,
             },
@@ -36,7 +36,7 @@ export async function POST(
 
         const newPosition = lastChapter ? lastChapter.position + 1 : 1;
 
-        const chapter = await db.chapter.create({
+        const chapter = await prisma.chapter.create({
             data: {
                 title,
                 courseId: params.courseId,

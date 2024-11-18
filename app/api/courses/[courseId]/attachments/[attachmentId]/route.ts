@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
@@ -14,10 +14,10 @@ export async function DELETE(
             return new NextResponse("Unauthorized", {status: 401 });
         }
 
-        const courseOwner = await db.course.findUnique({
+        const courseOwner = await prisma.course.findUnique({
             where: {
                 id: params.courseId,
-                userId: userId
+                clerkId: userId
             }
         });
 
@@ -25,7 +25,7 @@ export async function DELETE(
             return new NextResponse("Unauthorized", { status: 401 })
         }
 
-        const attachment = await db.attachment.delete({
+        const attachment = await prisma.attachment.delete({
             where: {
                 courseId: params.courseId,
                 id: params.attachmentId
