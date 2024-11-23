@@ -5,7 +5,7 @@ interface GetChapterProps {
   clerkId: string;
   courseId: string;
   chapterId: string;
-};
+}
 
 export const getChapter = async ({
   clerkId,
@@ -18,8 +18,8 @@ export const getChapter = async ({
         clerkId_courseId: {
           clerkId: clerkId,
           courseId,
-        }
-      }
+        },
+      },
     });
 
     const course = await prisma.course.findUnique({
@@ -29,14 +29,15 @@ export const getChapter = async ({
       },
       select: {
         price: true,
-      }
+        isFree: true, // Inclut le champ `isFree`
+      },
     });
 
     const chapter = await prisma.chapter.findUnique({
       where: {
         id: chapterId,
         isPublished: true,
-      }
+      },
     });
 
     if (!chapter || !course) {
@@ -50,8 +51,8 @@ export const getChapter = async ({
     if (purchase) {
       attachments = await prisma.attachment.findMany({
         where: {
-          courseId: courseId
-        }
+          courseId: courseId,
+        },
       });
     }
 
@@ -59,7 +60,7 @@ export const getChapter = async ({
       muxData = await prisma.muxData.findUnique({
         where: {
           chapterId: chapterId,
-        }
+        },
       });
 
       nextChapter = await prisma.chapter.findFirst({
@@ -68,11 +69,11 @@ export const getChapter = async ({
           isPublished: true,
           position: {
             gt: chapter?.position,
-          }
+          },
         },
         orderBy: {
           position: "asc",
-        }
+        },
       });
     }
 
@@ -81,13 +82,13 @@ export const getChapter = async ({
         clerkId_chapterId: {
           clerkId,
           chapterId,
-        }
-      }
+        },
+      },
     });
 
     return {
       chapter,
-      course,
+      course, // `course` inclut maintenant `isFree`
       muxData,
       attachments,
       nextChapter,
@@ -104,6 +105,6 @@ export const getChapter = async ({
       nextChapter: null,
       userProgress: null,
       purchase: null,
-    }
+    };
   }
-}
+};

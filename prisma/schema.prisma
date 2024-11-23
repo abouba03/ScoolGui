@@ -22,13 +22,13 @@ model User {
   academicLevel String?
   role          Role?
 
-  courses        Course[]         // Relation sans spécifier un enseignant
-  purchases      Purchase[]      
+  courses        Course[] // Relation sans spécifier un enseignant
+  purchases      Purchase[]
   progress       UserProgress[]   @relation("UserProgresses")
   quizResults    UserQuizResult[] @relation("UserQuizResults")
-  userScores     UserScore[] 
-  comments       Comment[] 
-  likes          Like[] 
+  userScores     UserScore[]
+  comments       Comment[]
+  likes          Like[]
   ratings        Rating[]         @relation("UserRatings")
   stripeCustomer StripeCustomer?  @relation("UserStripeCustomer")
 
@@ -36,20 +36,20 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
-
 enum Role {
   STUDENT
   TEACHER
 }
 
 model Course {
-  id      String @id @default(uuid())
-  userId  String
-  clerkId String // Garder ce champ clerkId
+  id          String  @id @default(uuid())
+  userId      String
+  clerkId     String // Garder ce champ clerkId
   title       String  @db.Text
   description String? @db.Text
   imageUrl    String? @db.Text
   price       Float?
+  isFree      Boolean @default(true) // Ajoutez ce champ ici
   isPublished Boolean @default(false)
 
   categoryId String?
@@ -57,20 +57,19 @@ model Course {
 
   chapters    Chapter[]
   attachments Attachment[]
-  purchases   Purchase[]   
+  purchases   Purchase[]
   quizzes     Quiz[]
   comments    Comment[]
   likes       Like[]
   ratings     Rating[]     @relation("CourseRatings")
 
-  user        User  @relation(fields: [userId], references: [id], onDelete: Cascade)  // Ajouter cette ligne
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade) // Ajouter cette ligne
 
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([categoryId])
 }
-
 
 model Category {
   id      String   @id @default(uuid())
@@ -189,23 +188,21 @@ model Attachment {
   @@index([courseId])
 }
 
-
 model Purchase {
   id        String   @id @default(uuid())
   clerkId   String
   courseId  String
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [clerkId], references: [clerkId])
-  course    Course   @relation(fields: [courseId], references: [id])
+  user   User   @relation(fields: [clerkId], references: [clerkId])
+  course Course @relation(fields: [courseId], references: [id])
 
   @@unique([clerkId, courseId]) // Clé composite
 }
 
-
 model UserProgress {
   id        String  @id @default(uuid())
-  clerkId    String
+  clerkId   String
   chapterId String
   user      User    @relation("UserProgresses", fields: [clerkId], references: [id], onDelete: Cascade)
   chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
