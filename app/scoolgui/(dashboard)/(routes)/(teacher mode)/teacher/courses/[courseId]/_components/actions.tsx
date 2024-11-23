@@ -53,7 +53,7 @@ const onDelete = async () => {
         await axios.delete(`/api/courses/${courseId}`);
         toast.success("Course deleted");
         router.refresh();
-        router.push(`/teacher/courses`);
+        router.push(`/scoolgui/teacher/courses`);
     } catch {
         toast.error("Something went wrong");
     } finally {

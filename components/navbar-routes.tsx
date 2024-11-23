@@ -34,18 +34,18 @@ export const NavbarRoutes = () => {
 
   return (
     <>
-      <div className="flex gap-x-2 ml-auto items-center">
+      <div className=" flex gap-x-2 ml-auto items-center z-50">
         {isTeacherPage || isCoursePage ? (
           <Link href="/scoolgui/accueil">
             <Button size="sm" variant="ghost">
               <LogOut className="h-4 w-4 mr-2" />
-              Exit
+              Sortir
             </Button>
           </Link>
         ) : (
           <Link href="/scoolgui/teacher/courses">
             <Button size="sm" variant="ghost">
-              Teacher mode
+            Mode Professeur
             </Button>
           </Link>
         )}

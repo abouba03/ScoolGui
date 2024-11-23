@@ -28,6 +28,7 @@ export const CoursesList = ({
             price={item.price!}
             progress={item.progress}
             category={item?.category?.name!}
+            isFree={item.isFree} // Ajout de la propriété `isFree`
           />
         ))}
       </div>
@@ -37,5 +38,5 @@ export const CoursesList = ({
         </div>
       )}
     </div>
-  )
-}
+  );
+};

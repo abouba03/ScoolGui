@@ -1,126 +1,130 @@
-// C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\courses\[courseId]\_components\price-form.tsx
-"use client"
-import * as z from "zod";
-import axios from "axios";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
+"use client";
 
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormMessage,
-} from "@/components/ui/form";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Pencil } from "lucide-react";
-import { useState } from "react";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { cn } from "@/lib/utils";
-import { Textarea } from "@/components/ui/textarea";
-import { Course } from "@prisma/client";
 import { formatPrice } from "@/lib/format";
 
-
-interface PriceFormProps {
-    initialData: Course
-    courseId: string;
-};
-
-const formShema = z.object({
-    price: z.coerce.number(),
+const formSchema = z.object({
+  price: z
+    .union([z.number(), z.null()])
+    .refine((value) => value === null || value >= 0, {
+      message: "Le prix doit être un nombre positif ou null pour les cours gratuits.",
+    }),
+  isFree: z.boolean(),
 });
 
-export const PriceForm = ({initialData, courseId}: PriceFormProps) => {
-
-    const [isEditing, setIsEditing] = useState(false);
-
-    const toggleEdit = () => setIsEditing((current) => !current);
-    const router = useRouter();
-
-    const form = useForm<z.infer<typeof formShema>>({
-        resolver: zodResolver(formShema),
-        defaultValues: {
-            price: initialData?.price || undefined,
-        },
-    });
-
-    const { isSubmitting, isValid } = form.formState;
-
-    const onSubmit = async (values: z.infer<typeof formShema>) => {
-        try{
-            await axios.patch(`/api/courses/${courseId}`, values);
-            toast.success("Cours mis à jour");
-            toggleEdit();
-            router.refresh();
-        } catch {
-            toast.error("Quelque chose n'a pas fonctionné")
-        }
-    }
-
-    return (
-        <div className="mt-6 border bg-slate-100 rounded-md p-4">
-            <div className="font-medium flex items-center justify-between">
-                Prix du cours
-                <Button onClick={toggleEdit} variant="ghost">
-                    {isEditing ? (
-                        <> Annuler</>
-                    ) :
-                    (
-                        <>
-                            <Pencil className="h-4 w-4 mr-2" />
-                        Modifier
-                        </>
-                    )}
-                </Button>
-            </div>
-            {!isEditing &&(
-                <p className={cn(
-                    "text-sm mt-2",
-                    !initialData.price && "text-slate-500 italic"
-                )}>
-                    {initialData.price 
-                        ? formatPrice(initialData.price)
-                        : "Aucun prix"
-                    }
-                </p>
-            )}
-            {isEditing && (
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
-                        <FormField
-                            control={form.control}
-                            name="price"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormControl>
-                                        <Input
-                                            type="number"
-                                            step="0.01"
-                                            disabled={isSubmitting}
-                                            placeholder="Fixez un prix pour votre cours"
-                                            {...field}
-                                        />
-                                    </FormControl>
-                                    <FormMessage/>
-                                </FormItem>
-                            )}
-                        >
-                        </FormField> 
-                    
-                        <div className="flex items-cenetr gap-x-2">
-                            <Button
-                                disabled={!isValid || isSubmitting}
-                                type="submit"
-                            >
-                                Enregistrer
-                            </Button>
-                        </div>
-                    </form>
-                </Form>
-            )}
-        </div>
-    )
+interface PriceFormProps {
+  initialData: { price: number | null };
+  courseId: string;
 }
+
+export const PriceForm = ({ initialData, courseId }: PriceFormProps) => {
+  const router = useRouter();
+  const [isEditing, setIsEditing] = useState(false); // Affiche le résultat par défaut
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      price: initialData.price ?? null, // Par défaut, cours gratuit si aucune donnée initiale
+      isFree: initialData.price === null,
+    },
+  });
+
+  const handleFreeToggle = (isFree: boolean) => {
+    form.setValue("isFree", isFree);
+    form.setValue("price", isFree ? null : 0); // Définir un prix par défaut si ce n'est plus gratuit
+  };
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    try {
+      await axios.patch(`/api/courses/${courseId}`, values);
+      toast.success("Cours mis à jour avec succès !");
+      router.refresh();
+      setIsEditing(false); // Quitter le mode édition après succès
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour :", error);
+      toast.error("Erreur lors de la mise à jour du cours.");
+    }
+  };
+
+  return (
+    <Form {...form}>
+      {isEditing ? (
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
+          {/* Case à cocher pour rendre le cours gratuit */}
+          <div className="flex items-center gap-x-2">
+            <input
+              type="checkbox"
+              checked={form.watch("isFree")}
+              onChange={(e) => handleFreeToggle(e.target.checked)}
+              id="isFree"
+            />
+            <label htmlFor="isFree" className="text-sm">
+              Rendre ce cours gratuit
+            </label>
+          </div>
+
+          {/* Champ de saisie pour le prix */}
+          {!form.watch("isFree") && (
+            <FormField
+              control={form.control}
+              name="price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="Fixez un prix pour votre cours"
+                      value={field.value === null ? "" : field.value.toString()} // Convertir null en chaîne vide
+                      onChange={(e) =>
+                        field.onChange(e.target.value ? parseFloat(e.target.value) : null) // Convertir chaîne vide en null
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          {/* Boutons d'action */}
+          <div className="flex gap-x-2">
+            <Button type="submit">Enregistrer</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsEditing(false)}
+            >
+              Annuler
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="space-y-2 mt-4">
+          {/* Affichage du prix ou message pour un cours gratuit */}
+          {form.getValues("isFree") ? (
+            <p>Ce cours est actuellement <strong>gratuit</strong>.</p>
+          ) : (
+            <p>
+              Le prix actuel de ce cours est de : <strong>{formatPrice(form.getValues("price") || 0)}</strong>
+            </p>
+          )}
+
+          {/* Bouton pour activer l'édition */}
+          <Button variant="outline" onClick={() => setIsEditing(true)}>
+            Modifier
+          </Button>
+        </div>
+      )}
+    </Form>
+  );
+};

@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\courses\[courseId]\chapters\[chapterId]\page.tsx
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 
