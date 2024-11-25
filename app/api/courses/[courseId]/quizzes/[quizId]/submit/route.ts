@@ -1,51 +1,84 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
 
-const prisma = new PrismaClient();
-
-export async function POST(req: NextRequest, { params }: { params: { courseId: string, quizId: string } }) {
-  const { courseId, quizId } = params;
-  const { questions, userId } = await req.json();
-
-  if (!courseId || !quizId || !userId) {
-    console.error('Paramètres invalides:', { courseId, quizId, userId });
-    return NextResponse.json({ message: 'Invalid parameters' }, { status: 400 });
-  }
-
+export async function POST(req: Request, { params }: { params: { quizId: string } }) {
   try {
-    let score = 0;
-    const correctAnswers = await prisma.question.findMany({
-      where: { quizId },
-      select: {
-        id: true,
-        answers: {
-          where: { isCorrect: true },
-          select: { id: true }
-        }
-      }
+    const { clerkId, questions } = await req.json();
+
+    // Trouvez l'utilisateur via clerkId
+    const user = await prisma.user.findUnique({
+      where: { clerkId },
     });
 
-    questions.forEach((question: any) => {
-      const correctAnswer = correctAnswers.find((q) => q.id === question.id);
-      if (correctAnswer && correctAnswer.answers.some((a) => a.id === question.selectedAnswerId)) {
-        score += 1;
-      }
+    if (!user) {
+      return NextResponse.json({ error: "Utilisateur introuvable." }, { status: 404 });
+    }
+
+    const quiz = await prisma.quiz.findUnique({
+      where: { id: params.quizId },
+      include: {
+        questions: {
+          include: { answers: true },
+        },
+      },
     });
 
-    const totalQuestions = correctAnswers.length;
-    const finalScore = (score / totalQuestions) * 100;
+    if (!quiz) {
+      return NextResponse.json({ error: "Quiz introuvable." }, { status: 404 });
+    }
 
-    const userQuizResult = await prisma.userQuizResult.create({
-      data: {
-        userId,
-        quizId,
-        score: finalScore
+    // Calcul du score
+    let userScore = 0;
+    let maxScore = 0;
+
+    for (const question of quiz.questions) {
+      maxScore += question.points;
+      const userAnswer = questions.find((q: { id: string; selectedAnswerId: string }) => q.id === question.id)?.selectedAnswerId;
+      const correctAnswer = question.answers.find((a: { id: string; isCorrect: boolean }) => a.isCorrect)?.id;
+
+      if (userAnswer && userAnswer === correctAnswer) {
+        userScore += question.points;
       }
+    }
+
+    console.log("Total des points obtenus :", userScore);
+    console.log("Total des points disponibles :", maxScore);
+
+    // Vérifiez si un résultat existe déjà pour cet utilisateur et ce quiz
+    const existingResult = await prisma.userQuizResult.findFirst({
+      where: {
+        clerkId,
+        quizId: params.quizId,
+      },
     });
 
-    return NextResponse.json(userQuizResult, { status: 201 });
+    if (existingResult) {
+      // Mettre à jour le résultat existant
+      const updatedResult = await prisma.userQuizResult.update({
+        where: { id: existingResult.id },
+        data: {
+          score: userScore, // Points obtenus
+          maxScore, // Points totaux
+        },
+      });
+
+      return NextResponse.json(updatedResult);
+    } else {
+      // Créer un nouveau résultat
+      const newResult = await prisma.userQuizResult.create({
+        data: {
+          userId: user.id, // ID de l'utilisateur
+          clerkId, // Gardez trace du `clerkId`
+          quizId: params.quizId,
+          score: userScore,
+          maxScore,
+        },
+      });
+
+      return NextResponse.json(newResult);
+    }
   } catch (error) {
-    console.error('Erreur interne du serveur:', error);
-    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+    console.error("Erreur API :", error);
+    return NextResponse.json({ error: "Erreur lors de la soumission du quiz." }, { status: 500 });
   }
 }

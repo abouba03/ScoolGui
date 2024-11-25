@@ -13,6 +13,7 @@ import { AttachmentForm } from "./_components/attachment-form";
 import { ChaptersForm } from "./_components/chapters-form";
 import { Banner } from "@/components/banner";
 import { Actions } from "./_components/actions";
+import { QuizForm } from "./_components/quiz-form";
 
 // const courseId = "865c5555-bbc2-4d74-9281-68d4f6a99b0d"; // Assurez-vous que cela vient de votre base de données
 
@@ -158,6 +159,13 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                         </div>
                     </div>
 
+                </div>
+                <div>
+                    <div className="flex pt-7 items-center gap-x-2">
+                        <IconBadge icon={ListChecks} />
+                        <h2 className="text-xl">Create a quiz</h2>
+                    </div>
+                    <QuizForm courseId={course.id} />
                 </div>
 
             </div>
