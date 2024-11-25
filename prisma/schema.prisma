@@ -124,13 +124,15 @@ model Quiz {
 }
 
 model Question {
-  id        String   @id @default(uuid())
-  text      String
-  quizId    String
-  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  answers   Answer[]
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid())
+  text         String
+  quizId       String
+  points       Int      @default(1) // Nouveau champ pour les points associés à la question
+  questionType String // Type de question (multiple, trueFalse)
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers      Answer[]
+  createAt     DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([quizId])
 }
@@ -140,6 +142,7 @@ model Answer {
   text       String
   isCorrect  Boolean
   questionId String
+  feedback   String? // Nouveau champ pour les commentaires sur les réponses
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   createAt   DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -148,12 +151,15 @@ model Answer {
 }
 
 model UserQuizResult {
-  id        String   @id @default(uuid())
-  userId    String
-  quizId    String
-  user      User     @relation("UserQuizResults", fields: [userId], references: [id], onDelete: Cascade)
-  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  score     Float
+  id       String @id @default(uuid())
+  userId   String
+  clerkId  String // Garder ce champ clerkId
+  quizId   String
+  user     User   @relation("UserQuizResults", fields: [userId], references: [id], onDelete: Cascade)
+  quiz     Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  score    Float
+  maxScore Float // Stocke le total des points du quiz
+
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
 

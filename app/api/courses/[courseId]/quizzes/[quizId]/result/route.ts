@@ -1,29 +1,26 @@
-// app/api/courses/[courseId]/quizzes/[quizId]/result/route.ts
-import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
 
-const prisma = new PrismaClient();
-
-export async function GET(req: NextRequest, { params }: { params: { courseId: string, quizId: string } }) {
-  const { courseId, quizId } = params;
-  
+export async function GET(req: Request, { params }: { params: { quizId: string } }) {
   try {
+    const { searchParams } = new URL(req.url);
+    const clerkId = searchParams.get("clerkId"); // Récupérez le clerkId depuis la requête
+
+    if (!clerkId) {
+      return NextResponse.json({ error: "Clerk ID manquant." }, { status: 400 });
+    }
+
     const result = await prisma.userQuizResult.findFirst({
-      where: {
-        quizId,
-      },
-      orderBy: {
-        createAt: 'desc', // Assurez-vous de récupérer le dernier résultat
-      },
+      where: { clerkId, quizId: params.quizId },
     });
 
     if (!result) {
-      return NextResponse.json({ message: 'Result not found' }, { status: 404 });
+      return NextResponse.json({ error: "Résultat introuvable." }, { status: 404 });
     }
 
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json(result);
   } catch (error) {
-    console.error('Error fetching quiz result:', error);
-    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+    console.error("Erreur lors de la récupération des résultats :", error);
+    return NextResponse.json({ error: "Erreur lors de la récupération des résultats." }, { status: 500 });
   }
 }

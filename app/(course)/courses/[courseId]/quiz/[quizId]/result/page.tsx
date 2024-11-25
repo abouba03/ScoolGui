@@ -1,45 +1,52 @@
-// app/(course)/courses/[courseId]/quiz/[quizId]/result/page.tsx
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import axios from 'axios';
-import toast from 'react-hot-toast';
+import { useEffect, useState } from "react";
+import { useRouter, useParams } from "next/navigation";
+import axios from "axios";
+import { useUser } from "@clerk/nextjs";
+import toast from "react-hot-toast";
 
 interface UserQuizResult {
-  id: string;
-  score: number;
-  createdAt: string;
+  score: number; // Points obtenus
+  maxScore: number; // Points totaux
 }
 
 export default function QuizResultPage() {
   const { courseId, quizId } = useParams();
+  const { user } = useUser(); // Récupérez l'utilisateur connecté
+  const clerkId = user?.id; // Obtenez le clerkId
   const [result, setResult] = useState<UserQuizResult | null>(null);
   const router = useRouter();
 
   useEffect(() => {
+    if (!clerkId) return; // Vérifiez que le clerkId est disponible
+
     const fetchResult = async () => {
       try {
-        const response = await axios.get(`/api/courses/${courseId}/quizzes/${quizId}/result`);
+        const response = await axios.get(
+          `/api/courses/${courseId}/quizzes/${quizId}/result?clerkId=${clerkId}`
+        );
         setResult(response.data);
       } catch (error) {
-        toast.error('Erreur lors du chargement des résultats du quiz');
+        toast.error("Erreur lors de la récupération des résultats");
       }
     };
+    
 
     fetchResult();
-  }, [courseId, quizId]);
+  }, [courseId, quizId, clerkId]);
 
-  if (!result) return <div className="flex items-center justify-center h-screen">Chargement...</div>;
+  if (!result) return <div>Chargement...</div>;
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
-      <h1 className="text-3xl font-bold mb-4">Résultats du quiz</h1>
-      <p className="text-xl mb-2">Score: {result.score}%</p>
-      <p className="text-xl mb-8">Date: {new Date(result.createAt).toLocaleString()}</p>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold">Résultat du Quiz</h1>
+      <p className="text-lg mt-4">
+        Score : {result.score} / 20
+      </p>
       <button
-        className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
         onClick={() => router.push(`/courses/${courseId}`)}
+        className="mt-4 bg-blue-500 text-white px-4 py-2 rounded"
       >
         Retour au cours
       </button>

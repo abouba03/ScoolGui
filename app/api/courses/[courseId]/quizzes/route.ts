@@ -1,62 +1,70 @@
-// app/api/courses/[courseId]/quizzes/route.ts
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\api\courses\[courseId]\quizzes\route.ts
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
 
-import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
-
-export async function GET(req: NextRequest, { params }: { params: { courseId: string } }) {
-  const { courseId } = params;
-
-  if (!courseId) {
-    return NextResponse.json({ message: 'Invalid courseId' }, { status: 400 });
-  }
-
+export async function POST(req: Request, { params }: { params: { courseId: string } }) {
   try {
-    const quizzes = await prisma.quiz.findMany({
-      where: {
-        courseId,
-      },
-    });
+    const { title, description, questions } = await req.json();
 
-    return NextResponse.json(quizzes, { status: 200 });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
-  }
-}
-
-export async function POST(req: NextRequest, { params }: { params: { courseId: string } }) {
-  const { courseId } = params;
-  const { title, description, questions } = await req.json();
-
-  if (!courseId) {
-    return NextResponse.json({ message: 'Invalid courseId' }, { status: 400 });
-  }
-
-  try {
     const quiz = await prisma.quiz.create({
       data: {
         title,
         description,
-        courseId,
+        courseId: params.courseId,
         questions: {
-          create: questions.map((question: any) => ({
-            text: question.text,
+          create: questions.map((q: any) => ({
+            text: q.text,
+            points: q.points,
+            questionType: q.questionType,
             answers: {
-              create: question.options.map((option: any) => ({
-                text: option.text,
-                isCorrect: option.isCorrect,
-              })),
+              create: q.questionType === "multiple"
+                ? q.options?.map((opt: any) => ({
+                    text: opt.text,
+                    isCorrect: opt.isCorrect,
+                    feedback: opt.feedback,
+                  }))
+                : [
+                    // Gérer le cas True/False
+                    {
+                      text: "Vrai",
+                      isCorrect: q.isTrue === true,
+                      feedback: q.isTrue === true ? "Bonne réponse" : "Faux",
+                    },
+                    {
+                      text: "Faux",
+                      isCorrect: q.isTrue === false,
+                      feedback: q.isTrue === false ? "Bonne réponse" : "Faux",
+                    },
+                  ],
             },
           })),
         },
       },
     });
+    
 
-    return NextResponse.json(quiz, { status: 201 });
+    return NextResponse.json(quiz);
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+    console.error("Erreur API :", error); // Ajoutez ce log pour capturer les erreurs Prisma
+    return NextResponse.json({ error: "Erreur lors de la création du quiz." }, { status: 500 });
   }
 }
+
+export async function GET(req: Request, { params }: { params: { courseId: string } }) {
+  try {
+    const quiz = await prisma.quiz.findFirst({
+      where: { courseId: params.courseId },
+      include: {
+        questions: {
+          include: { answers: true },
+        },
+      },
+    });
+
+    return NextResponse.json(quiz || null);
+  } catch (error) {
+    console.error("Erreur lors de la récupération du quiz :", error);
+    return NextResponse.json({ error: "Erreur lors de la récupération du quiz." }, { status: 500 });
+  }
+}
+
