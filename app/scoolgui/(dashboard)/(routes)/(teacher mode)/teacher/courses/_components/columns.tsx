@@ -111,8 +111,8 @@ export const columns: ColumnDef<Course>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <Link href={`./courses/${id}`}>
-              <DropdownMenuItem>
-                <Pencil />
+              <DropdownMenuItem className="flex gap-1">
+                <Pencil className="w-4 h-4" />
                 Modifier
               </DropdownMenuItem>
             </Link>
