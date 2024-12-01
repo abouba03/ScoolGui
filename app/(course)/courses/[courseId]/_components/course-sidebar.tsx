@@ -71,7 +71,7 @@ export const CourseSidebar = async ({
   const quizIds = await getAllQuizzes(course.id); // Appel de la fonction pour récupérer les IDs des quizzes associés au cours
 
   return (
-    <div className="h-full border-r flex flex-col overflow-y-auto shadow-sm">
+    <div className="h-full bg-primary/10 border-r flex flex-col overflow-y-auto">
       <div className="p-4 flex flex-col justify-center border-b items-center">
         <h1 className="font-semibold  text-center">
           {course.title}

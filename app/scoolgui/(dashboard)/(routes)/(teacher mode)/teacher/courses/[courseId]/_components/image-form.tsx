@@ -44,7 +44,7 @@ export const ImageForm = ({initialData, courseId}: ImageFormProps) => {
     }
 
     return (
-        <div className="mt-6 border bg-slate-100 rounded-md p-4">
+        <div className="mt-6 border bg-primary/10 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
                 {`L'image du cours`}
                 <Button onClick={toggleEdit} variant="ghost">
@@ -67,7 +67,7 @@ export const ImageForm = ({initialData, courseId}: ImageFormProps) => {
             </div>
             {!isEditing &&(
                 !initialData.imageUrl ? (
-                    <div className="flex items-center justify-center h-60 bg-slate-200 rounded-md">
+                    <div className="flex items-center justify-center h-60 bg-primary/10 rounded-md">
                         <ImageIcon className="h-10 w-10 text-slate-500 " />
                     </div>
                 ) : (
