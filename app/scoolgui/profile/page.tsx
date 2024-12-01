@@ -52,7 +52,7 @@ export default function UserProfile() {
 
     return (
         <div className="flex justify-center items-center h-screen">
-            <div className="bg-white shadow-lg rounded-lg p-6 w-full max-w-md">
+             <div className="bg-primary/10 shadow-lg rounded-lg p-6 w-full max-w-md">
                 <h1 className="text-2xl font-bold mb-4">User Profile</h1>
                 <div className="flex items-center mb-2">
                     <User className="h-5 w-5 mr-2 text-gray-600" />
@@ -60,15 +60,15 @@ export default function UserProfile() {
                 </div>
                 <div className="flex items-center mb-2">
                     <Phone className="h-5 w-5 mr-2 text-gray-600" />
-                    <p>{user.phone}</p>
+                    <p>{user.phone || "Phone non spécifiée"}</p>
                 </div>
                 <div className="flex items-center mb-2">
                     <MapPin className="h-5 w-5 mr-2 text-gray-600" />
-                    <p>{user.city}</p>
+                    <p>{user.city || "City non spécifiée"}</p>
                 </div>
                 <div className="flex items-center mb-2">
                     <School className="h-5 w-5 mr-2 text-gray-600" />
-                    <p>{user.school}</p>
+                    <p>{user.school || "School non spécifiée"}</p>
                 </div>
                 <div className="flex items-center mb-2">
                     <Calendar className="h-5 w-5 mr-2 text-gray-600" />
