@@ -15,7 +15,10 @@ export const QuizButton: React.FC<QuizButtonProps> = ({ courseId, quizId }) => {
   };
 
   return (
-    <Button onClick={handleQuizClick} className="mt-4 p-2 bg-blue-500 text-white rounded">
+    <Button 
+      onClick={handleQuizClick} 
+      className="mt-4 p-2 bg-blue-500 text-white hover:bg-blue-400 rounded"
+    >
       Aller au Quiz
     </Button>
   );

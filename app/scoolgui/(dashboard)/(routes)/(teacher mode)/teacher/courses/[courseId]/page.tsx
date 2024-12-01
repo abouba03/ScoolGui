@@ -74,6 +74,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
         <>
             {!course.isPublished && (
                 <Banner
+                    variant={"warning"}
                     label="Ce cours n'est pas publié. Il ne sera pas visible par les étudiants."
                 />
             )}
