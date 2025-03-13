@@ -1,3 +1,4 @@
+// C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\courses\page.tsx
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { DataTable } from "./_components/data-table";

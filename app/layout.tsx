@@ -15,7 +15,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "EduGroup",
+  title: "ScoolGui",
   description: "La plateforme d'etude pour une Guinée meilleure",
 };
 

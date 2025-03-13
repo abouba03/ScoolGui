@@ -24,16 +24,17 @@ model User {
 
   courses        Course[] // Relation sans spécifier un enseignant
   purchases      Purchase[]
-  progress       UserProgress[]   @relation("UserProgresses")
-  quizResults    UserQuizResult[] @relation("UserQuizResults")
+  progress       UserProgress[]      @relation("UserProgresses")
+  quizResults    UserQuizResult[]    @relation("UserQuizResults")
   userScores     UserScore[]
   comments       Comment[]
   likes          Like[]
-  ratings        Rating[]         @relation("UserRatings")
-  stripeCustomer StripeCustomer?  @relation("UserStripeCustomer")
-
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  ratings        Rating[]            @relation("UserRatings")
+  stripeCustomer StripeCustomer?     @relation("UserStripeCustomer")
+  evaluations    UserEvaluation[] // 🔹 Relation inverse avec UserEvaluation
+  reponses       EvaluationReponse[] // Relation avec EvaluationReponse
+  createAt       DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
 }
 
 enum Role {
@@ -197,13 +198,16 @@ model Attachment {
 model Purchase {
   id        String   @id @default(uuid())
   clerkId   String
-  courseId  String
+  courseId  String? // Facultatif pour permettre l'achat d'un examen
+  examenId  String? // Facultatif pour permettre l'achat d'un cours
   createdAt DateTime @default(now())
 
-  user   User   @relation(fields: [clerkId], references: [clerkId])
-  course Course @relation(fields: [courseId], references: [id])
+  user   User    @relation(fields: [clerkId], references: [clerkId])
+  course Course? @relation(fields: [courseId], references: [id])
+  examen Examen? @relation(fields: [examenId], references: [id], name: "ExamenPurchases") // Nom de la relation
 
-  @@unique([clerkId, courseId]) // Clé composite
+  @@unique([clerkId, courseId]) // Un utilisateur ne peut acheter un même cours qu'une fois
+  @@unique([clerkId, examenId]) // Un utilisateur ne peut acheter un même examen qu'une fois
 }
 
 model UserProgress {
@@ -277,4 +281,161 @@ model Rating {
 
   @@unique([userId, courseId])
   @@index([courseId])
+}
+
+model Examen {
+  id             String           @id @default(uuid())
+  nom            String
+  type           TypeExamen
+  classe         String // Classe associée
+  options        String? // Option pour le BAC (SM, SE, SS)
+  description    String? // Description de l'examen
+  img            String? // URL de l'image
+  prix           Float? // Prix de l'examen (null si gratuit)
+  isFree         Boolean          @default(true)
+  matieres       Matiere[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  UserEvaluation UserEvaluation[]
+  purchases      Purchase[]       @relation("ExamenPurchases") // Relation inverse vers Purchase
+}
+
+model Matiere {
+  id          String       @id @default(uuid())
+  nom         String // Nom de la matière (ex : Mathématiques)
+  description String?
+  examenId    String
+  evaluations Evaluation[] // Ajout de la relation inverse avec EvaluationF
+  examen      Examen       @relation(fields: [examenId], references: [id], onDelete: Cascade)
+  questions   Exercice[] // Questions associées à cette matière
+  duree       Int // Durée en minutes pour cette épreuve
+}
+
+model Evaluation {
+  id                 String              @id @default(cuid())
+  nom                String
+  description        String?
+  duree              Int
+  matiereId          String
+  matiere            Matiere             @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  exercices          Exercice[]
+  userEvaluations    UserEvaluation[] // Relation avec UserEvaluation
+  evaluationReponses EvaluationReponse[] // Relation avec EvaluationReponse
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Exercice {
+  id                 String              @id @default(cuid())
+  texte              String
+  type               ExerciceType
+  points             Int                 @default(1)
+  isTrue             Boolean? // Pour les questions TRUE_FALSE
+  matiereId          String
+  evaluationId       String? // Ajout pour connecter à Evaluation
+  matiere            Matiere             @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  evaluation         Evaluation?         @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  options            Option[] // Les options possibles pour les QCM
+  reponses           Reponse[] // Les réponses attendues
+  evaluationReponses EvaluationReponse[] // Relation avec EvaluationReponse
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Reponse {
+  id         String   @id @default(cuid())
+  texte      String // Texte de la réponse
+  isCorrect  Boolean // Indique si la réponse est correcte
+  exerciceId String
+  exercice   Exercice @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Option {
+  id         String   @id @default(cuid())
+  texte      String
+  isCorrect  Boolean  @default(false)
+  exerciceId String
+  exercice   Exercice @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model UserEvaluation {
+  id           String     @id @default(cuid())
+  userId       String // L'utilisateur qui participe
+  evaluationId String // L'évaluation à laquelle il participe
+  status       EvalStatus @default(EN_ATTENTE) // Statut de l'évaluation
+  score        Float? // Score total obtenu par l'utilisateur
+  commentaire  String? // Commentaire général sur la participation
+  startedAt    DateTime? // Date et heure de début
+  completedAt  DateTime? // Date et heure de fin (optionnel)
+  examenId     String? // 🔹 Ajout d'un lien direct avec Examen
+  timeSpent    Int? // ⏳ Temps total en secondes
+
+  // Relations
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade) // L'utilisateur
+  evaluation Evaluation          @relation(fields: [evaluationId], references: [id], onDelete: Cascade) // L'évaluation
+  reponses   EvaluationReponse[] // Liste des réponses de l'utilisateur pour cette évaluation
+  examen     Examen?             @relation(fields: [examenId], references: [id], onDelete: Cascade) // 🔹 Nouvelle relation
+
+  // Métadonnées
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId]) // Pour faciliter les requêtes par utilisateur
+  @@index([evaluationId]) // Pour faciliter les requêtes par évaluation
+  @@index([examenId]) // 🔹 Ajout de l'index pour faciliter les requêtes
+}
+
+model EvaluationReponse {
+  id               String  @id @default(cuid())
+  userId           String // Identifiant de l'utilisateur
+  evaluationId     String // Identifiant de l'évaluation
+  exerciceId       String // Identifiant de la question
+  userEvaluationId String? // Identifiant de la participation
+
+  texte       String? // Réponse textuelle
+  fichierUrl  String? // URL d'un fichier soumis
+  audioUrl    String? // Ajout du champ audioUrl
+  isCorrect   Boolean? // Indique si la réponse est correcte (pour QCM/TRUE_FALSE)
+  note        Int? // Note attribuée
+  commentaire String? // Commentaire pour cette réponse
+
+  // Relations
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evaluation     Evaluation      @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  exercice       Exercice        @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
+  userEvaluation UserEvaluation? @relation(fields: [userEvaluationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([evaluationId])
+  @@index([exerciceId])
+  @@index([userEvaluationId])
+}
+
+enum EvalStatus {
+  EN_ATTENTE
+  EN_COURS
+  VALIDE
+}
+
+enum ExerciceType {
+  QCM
+  TRUE_FALSE
+  AUDIO
+  FICHIER
+}
+
+enum TypeExamen {
+  CEP
+  BEPC
+  BAC
+  STANDART
 }

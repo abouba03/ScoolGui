@@ -5,22 +5,22 @@ import { useRouter, useParams } from "next/navigation";
 import axios from "axios";
 import { useUser } from "@clerk/nextjs";
 import toast from "react-hot-toast";
+import { CheckCircle } from "lucide-react";
 
 interface UserQuizResult {
-  score: number; // Points obtenus
-  maxScore: number; // Points totaux
+  score: number;
+  maxScore: number;
 }
 
 export default function QuizResultPage() {
   const { courseId, quizId } = useParams();
-  const { user } = useUser(); // Récupérez l'utilisateur connecté
-  const clerkId = user?.id; // Obtenez le clerkId
+  const { user } = useUser();
+  const clerkId = user?.id;
   const [result, setResult] = useState<UserQuizResult | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    if (!clerkId) return; // Vérifiez que le clerkId est disponible
-
+    if (!clerkId) return;
     const fetchResult = async () => {
       try {
         const response = await axios.get(
@@ -28,28 +28,43 @@ export default function QuizResultPage() {
         );
         setResult(response.data);
       } catch (error) {
-        toast.error("Erreur lors de la récupération des résultats");
+        toast.error("❌ Erreur lors de la récupération des résultats.");
       }
     };
-    
-
     fetchResult();
   }, [courseId, quizId, clerkId]);
 
-  if (!result) return <div>Chargement...</div>;
+  if (!result) {
+    return (
+      <div className="flex justify-center items-center h-screen text-gray-600 text-lg">
+        ⏳ Chargement des résultats...
+      </div>
+    );
+  }
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">Résultat du Quiz</h1>
-      <p className="text-lg mt-4">
-        Score : {result.score} / 20
-      </p>
-      <button
-        onClick={() => router.push(`/courses/${courseId}`)}
-        className="mt-4 bg-blue-500 text-white px-4 py-2 rounded"
-      >
-        Retour au cours
-      </button>
+    <div className="flex justify-center items-center min-h-screen bg-gray-50 px-4">
+      <div className="bg-white shadow-lg rounded-lg p-8 text-center max-w-md w-full">
+        {/* ✅ Animation et icône */}
+        <CheckCircle className="text-green-500 w-16 h-16 mx-auto mb-4 animate-bounce" />
+
+        {/* 🎉 Titre */}
+        <h2 className="text-2xl font-bold text-gray-800">🎉 Résultat du Quiz</h2>
+        <p className="text-gray-600 mt-2">Félicitations ! Voici votre note finale :</p>
+
+        {/* 🏆 Score Affiché */}
+        <div className="mt-6 bg-gray-100 py-3 px-4 rounded-lg shadow-sm text-lg font-medium text-gray-800">
+          🌟 <span className="text-blue-600">{result.score}</span> / 20
+        </div>
+
+        {/* 🔄 Retour au cours */}
+        <button
+          onClick={() => router.push(`/courses/${courseId}`)}
+          className="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition shadow-md"
+        >
+          Retour au Cours
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+// C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\create\page.tsx
 "use client"
 
 import * as z from "zod";

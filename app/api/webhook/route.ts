@@ -7,7 +7,10 @@ import { prisma } from "@/lib/db";
 
 export async function POST(req: Request) {
   const body = await req.text();
-  const signature = headers().get("Stripe-Signature") as string;
+
+  // Utilise await pour récupérer les headers
+  const headersList = await headers();
+  const signature = headersList.get("Stripe-Signature") as string;
 
   let event: Stripe.Event;
 
@@ -16,29 +19,60 @@ export async function POST(req: Request) {
       body,
       signature,
       process.env.STRIPE_WEBHOOK_SECRET!
-    )
+    );
   } catch (error: any) {
-    return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 })
+    console.error("Webhook signature verification failed:", error.message);
+    return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 });
   }
 
   const session = event.data.object as Stripe.Checkout.Session;
-  const userId = session?.metadata?.userId;
-  const courseId = session?.metadata?.courseId;
 
+  // Log l'événement reçu
+  console.log("Webhook received:", event.type);
+  console.log("Session metadata:", session.metadata);
+
+  // Gérer l'événement "checkout.session.completed"
   if (event.type === "checkout.session.completed") {
-    if (!userId || !courseId) {
-      return new NextResponse(`Webhook Error: Missing metadata`, { status: 400 });
+    const userId = session.metadata?.userId;
+    const courseId = session.metadata?.courseId;
+    const examenId = session.metadata?.examenId;
+
+    // Vérifier que les métadonnées nécessaires sont présentes
+    if (!userId) {
+      console.error("Webhook Error: Missing userId in metadata");
+      return new NextResponse("Webhook Error: Missing userId in metadata", { status: 400 });
     }
 
-    await prisma.purchase.create({
-      data: {
-        courseId: courseId,
-        clerkId: userId,
+    if (!courseId && !examenId) {
+      console.error("Webhook Error: Missing courseId or examenId in metadata");
+      return new NextResponse("Webhook Error: Missing courseId or examenId in metadata", { status: 400 });
+    }
+
+    try {
+      // Enregistrer l'achat dans la base de données
+      if (courseId) {
+        await prisma.purchase.create({
+          data: {
+            courseId: courseId,
+            clerkId: userId,
+          },
+        });
+        console.log(`Purchase recorded for course: ${courseId}`);
+      } else if (examenId) {
+        await prisma.purchase.create({
+          data: {
+            examenId: examenId,
+            clerkId: userId,
+          },
+        });
+        console.log(`Purchase recorded for examen: ${examenId}`);
       }
-    });
-  } else {
-    return new NextResponse(`Webhook Error: Unhandled event type ${event.type}`, { status: 200 })
+    } catch (error) {
+      console.error("Error recording purchase:", error);
+      return new NextResponse("Internal Server Error", { status: 500 });
+    }
   }
 
+  // Répondre à Stripe pour confirmer la réception de l'événement
   return new NextResponse(null, { status: 200 });
 }

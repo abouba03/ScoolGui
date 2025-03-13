@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\api\courses\[courseId]\quizzes\[quizId]\submit\route.ts
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 

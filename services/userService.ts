@@ -1,27 +1,27 @@
 import { prisma } from '@/lib/db';
 
-export const addUserToDatabase = async (clerkId: string, firstName: string, email: string, image: string) => {
+export const addUserToDatabase = async (clerkId?: string, firstName?: string, email?: string, image?: string) => {
+  if (!clerkId) {
+      console.error("❌ Erreur : clerkId est undefined !");
+      throw new Error("clerkId est requis");
+  }
+
+  console.log("✅ Données reçues pour l'ajout :", { clerkId, firstName, email, image });
+
   try {
-    const user = await prisma.user.upsert({
-      where: { clerkId },
-      update: {
-        firstName,
-        email,
-        image
-      },
-      create: {
-        clerkId,
-        firstName,
-        email,
-        image
-      },
-    });
-    return user;
+      const user = await prisma.user.upsert({
+          where: { clerkId },
+          update: { firstName: firstName ?? "", email: email ?? "", image: image ?? "" },
+          create: { clerkId, firstName: firstName ?? "", email: email ?? "", image: image ?? "" },
+      });
+      return user;
   } catch (error) {
-    console.error("Error adding user to database:", error);
-    throw error;
+      console.error("❌ Erreur lors de l'ajout de l'utilisateur :", error);
+      throw error;
   }
 };
+
+
 
 
 

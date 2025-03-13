@@ -19,8 +19,10 @@ const teacherRoutes = [
 ];
 
 const adminRoutes = [
-  { icon: Settings, label: "Examen Dashboard", href: "/scoolgui/admin/examen" },
-  { icon: Settings, label: "Program Dashboard", href: "/scoolgui/admin/program" },
+  { icon: Settings, label: "Examen", href: "/scoolgui/admin/exams" },
+  { icon: Settings, label: "Corrections examens", href: "/scoolgui/admin/corrections" },
+  { icon: Settings, label: "Program", href: "/scoolgui/admin/program" },
+  { icon: BarChart, label: "Analytics", href: "/scoolgui/admin/analytics" },
 ];
 
 export const SidebarRoutes = () => {

@@ -1,124 +1,191 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation'; // Importez le hook useRouter
-import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { auth, useAuth } from "@clerk/nextjs";
-import { useEffect, useState } from 'react';
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Image from "next/image";
+import toast from "react-hot-toast";
+
+// 🎯 Définition du schéma de validation avec `zod`
+const schema = z.object({
+  firstName: z.string().min(2, "Le prénom est trop court"),
+  lastName: z.string().min(2, "Le nom est trop court"),
+  email: z.string().email("Email invalide"),
+  phone: z.string().optional(),
+  city: z.string().optional(),
+  school: z.string().optional(),
+  academicLevel: z.string(),
+  dateOfBirth: z.string().optional(),
+});
+
+// 📌 Interface du formulaire
+interface UserFormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  city?: string;
+  school?: string;
+  academicLevel: string;
+  dateOfBirth?: string;
+}
 
 export default function SettingPage() {
-    const { userId } = useAuth();
-    const router = useRouter(); // Initialisez useRouter
+  const { userId } = useAuth();
+  const { user } = useUser();
+  const router = useRouter();
 
-    const [form, setForm] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        city: '',
-        school: '',
-        academicLevel: '',
-        dateOfBirth: '',
-    });
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<UserFormData>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      city: "",
+      school: "",
+      academicLevel: "",
+      dateOfBirth: "",
+    },
+  });
 
-    // Charger les informations de l'utilisateur connecté
-    useEffect(() => {
-        const fetchUserData = async () => {
-            const res = await fetch(`/api/settings?userId=${userId}`);
-            if (res.ok) {
-                const { user } = await res.json();
-                setForm({
-                    firstName: user.firstName || '',
-                    lastName: user.lastName || '',
-                    email: user.email || '',
-                    phone: user.phone || '',
-                    city: user.city || '',
-                    school: user.school || '',
-                    academicLevel: user.academicLevel || '',
-                    dateOfBirth: user.dateOfBirth || '',
-                });
-            }
-        };
-        fetchUserData();
-    }, [userId]);
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { id, value } = e.target;
-        setForm((prev) => ({
-            ...prev,
-            [id]: value,
-        }));
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        try {
-            const res = await fetch('/api/settings', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(form),
-            });
-            if (!res.ok) throw new Error('Erreur lors de la sauvegarde des informations');
-            alert('Informations sauvegardées avec succès');
-            router.push('/scoolgui/profile'); // Redirection en cas de succès
-        } catch (error) {
-            console.error(error);
-            alert("Erreur lors de la sauvegarde des informations");
+  // Charger les infos de l'utilisateur
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (!userId) return;
+      try {
+        const res = await fetch(`/api/settings?userId=${userId}`);
+        if (res.ok) {
+          const { user } = await res.json();
+          Object.keys(user).forEach((key) => setValue(key as keyof UserFormData, user[key] || ""));
         }
+      } catch (error) {
+        console.error("Erreur chargement utilisateur :", error);
+      }
     };
 
-    return (
-        <form onSubmit={handleSubmit} className="flex justify-center items-center min-h-screen bg-gray-100 px-4 sm:px-6 lg:px-8">
-            <Card className="my-5 w-full max-w-4xl h-auto mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
-                <CardHeader className="px-6 py-4 bg-gradient-to-r from-indigo-600 to-blue-500 text-white">
-                    <h2 className="text-2xl sm:text-3xl font-bold">Paramétrage du Compte</h2>
-                    <p className="text-indigo-200 mt-1">Mettez à jour vos informations personnelles pour une expérience personnalisée.</p>
-                </CardHeader>
+    fetchUserData();
+  }, [userId, setValue]);
 
-                <CardContent className="overflow-y-auto px-6 py-4 bg-gray-50">
-                    <div className="grid grid-cols-2 md:grid-cols-2 gap-6">
-                        <div className="flex flex-col">
-                            <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">Prénom</label>
-                            <Input id="firstName" value={form.firstName} onChange={handleChange} placeholder="Votre prénom" className="mt-1 h-12" />
-                        </div>
-                        <div className="flex flex-col">
-                            <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">Nom</label>
-                            <Input id="lastName" value={form.lastName} onChange={handleChange} placeholder="Votre nom" className="mt-1 h-12" />
-                        </div>
-                        <div className="flex flex-col">
-                            <label htmlFor="dateOfBirth" className="block text-sm font-medium text-gray-700">Date de Naissance</label>
-                            <Input id="dateOfBirth" value={form.dateOfBirth} onChange={handleChange} type="date" className="mt-1 h-12" />
-                        </div>
-                        <div className="flex flex-col">
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
-                            <Input id="email" value={form.email} onChange={handleChange} type="email" placeholder="email@example.com" className="mt-1 h-12" />
-                        </div>
-                        <div className="flex flex-col">
-                            <label htmlFor="phone" className="block text-sm font-medium text-gray-700">Téléphone</label>
-                            <Input id="phone" value={form.phone} onChange={handleChange} type="tel" placeholder="Votre numéro de téléphone" className="mt-1 h-12" />
-                        </div>
-                        <div className="flex flex-col">
-                            <label htmlFor="city" className="block text-sm font-medium text-gray-700">Ville</label>
-                            <Input id="city" value={form.city} onChange={handleChange} placeholder="Votre ville" className="mt-1 h-12" />
-                        </div>
-                        <div className="flex flex-col">
-                            <label htmlFor="school" className="block text-sm font-medium text-gray-700">École</label>
-                            <Input id="school" value={form.school} onChange={handleChange} placeholder="Nom de votre école" className="mt-1 h-12" />
-                        </div>
-                        <div className="flex flex-col">
-                            <label htmlFor="academicLevel" className="block text-sm font-medium text-gray-700">Niveau Académique</label>
-                            <Input id="academicLevel" value={form.academicLevel} onChange={handleChange} placeholder="Votre niveau académique (ex : Terminale)" className="mt-1 h-12" />
-                        </div>
-                    </div>
-                </CardContent>
+  // Envoi des données
+  const onSubmit = async (data: UserFormData) => {
+    try {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Erreur lors de la sauvegarde");
+      toast.success("✅ Informations mises à jour avec succès !");
+      router.push("/scoolgui/profile");
+    } catch (error) {
+      toast.error("❌ Erreur de mise à jour");
+    }
+  };
 
-                <CardFooter className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end">
-                    <Button type="submit" className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-md transition duration-200 ease-in-out">
-                        Sauvegarder les Modifications
-                    </Button>
-                </CardFooter>
-            </Card>
-        </form>
-    );
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="flex justify-center items-center min-h-screen bg-gray-100 px-4">
+      <Card className="w-full max-w-2xl mx-auto shadow-lg bg-white rounded-lg">
+        <CardHeader className="bg-gray-100 p-6">
+          <h2 className="text-2xl font-bold">🛠️ Paramètres du Compte</h2>
+          <p className="text-gray-500">Mettez à jour vos informations personnelles.</p>
+        </CardHeader>
+
+        <CardContent className="p-6 space-y-4">
+          {/* Avatar venant de Clerk */}
+          <div className="flex flex-col items-center space-y-4">
+            <label className="text-sm text-gray-600">Photo de profil</label>
+            <div className="relative w-24 h-24">
+              {user?.imageUrl ? (
+                <Image src={user.imageUrl} alt="Avatar" width={96} height={96} className="rounded-full" />
+              ) : (
+                <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
+                  <span className="text-gray-500">Aucune image</span>
+                </div>
+              )}
+            </div>
+            <p className="text-gray-500 text-xs italic">L&apos;avatar est synchronisé avec Clerk</p>
+          </div>
+
+          {/* Formulaire */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm text-gray-600">Prénom</label>
+              <Input {...register("firstName")} placeholder="Votre prénom" className="mt-1" />
+              {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName.message}</p>}
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600">Nom</label>
+              <Input {...register("lastName")} placeholder="Votre nom" className="mt-1" />
+              {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName.message}</p>}
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600">Email</label>
+              <Input {...register("email")} type="email" placeholder="email@example.com" className="mt-1" />
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600">Téléphone</label>
+              <Input {...register("phone")} type="tel" placeholder="Votre numéro" className="mt-1" />
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600">Ville</label>
+              <Input {...register("city")} placeholder="Votre ville" className="mt-1" />
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600">École</label>
+              <Input {...register("school")} placeholder="Nom de votre école" className="mt-1" />
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600">Niveau Académique</label>
+              <Select onValueChange={(value) => setValue("academicLevel", value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionnez un niveau" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="6eme">6ème</SelectItem>
+                  <SelectItem value="7eme">7ème</SelectItem>
+                  <SelectItem value="8eme">8ème</SelectItem>
+                  <SelectItem value="9eme">9ème</SelectItem>
+                  <SelectItem value="10eme">10ème</SelectItem>
+                  <SelectItem value="11eme_SS">11ème SS</SelectItem>
+                  <SelectItem value="11eme_SM">11ème SM</SelectItem>
+                  <SelectItem value="11eme_SE">11ème SE</SelectItem>
+                  <SelectItem value="12eme_SS">12ème SS</SelectItem>
+                  <SelectItem value="12eme_SM">12ème SM</SelectItem>
+                  <SelectItem value="12eme_SE">12ème SE</SelectItem>
+                  <SelectItem value="Terminal_SS">Terminale SS</SelectItem>
+                  <SelectItem value="Terminal_SM">Terminale SM</SelectItem>
+                  <SelectItem value="Terminal_SE">Terminale SE</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+
+        <CardFooter className="flex justify-end p-6">
+          <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-700 text-white">
+            {isSubmitting ? "Enregistrement..." : "Sauvegarder"}
+          </Button>
+        </CardFooter>
+      </Card>
+    </form>
+  );
 }
