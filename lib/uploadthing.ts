@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\lib\uploadthing.ts
 import {
   generateUploadButton,
   generateUploadDropzone,

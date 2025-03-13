@@ -24,7 +24,7 @@ export const NavbarRoutes = () => {
   };
 
   const userEmail = user?.primaryEmailAddress?.emailAddress;
-  const isAdminPage = pathname?.startsWith("/scoolgui/admin");
+  const isAdminPage = pathname?.startsWith("/scoolgui/admin/");
   const isTeacherPage = pathname?.startsWith("/scoolgui/teacher");
 
   return (
@@ -67,7 +67,7 @@ export const NavbarRoutes = () => {
           {userEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL && !isAdminPage && (
             <DropdownMenuItem
               className="flex gap-1 rounded-md p-2 cursor-pointer hover:opacity-75"
-              onClick={() => router.push("/scoolgui/admin/examen")}
+              onClick={() => router.push("/scoolgui/admin/exams")}
             >
               <Shield className="w-4" />
               Admin Dashboard

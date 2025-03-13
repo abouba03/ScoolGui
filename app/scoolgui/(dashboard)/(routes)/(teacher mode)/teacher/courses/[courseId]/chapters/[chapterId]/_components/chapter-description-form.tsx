@@ -13,16 +13,13 @@ import {
     FormItem,
     FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
-import { Chapter, Course } from "@prisma/client";
-import { Editor } from "@/components/editor";
-import { Preview } from "@/components/preview";
+import { Chapter } from "@prisma/client";
 
 interface ChapterDescriptionFormProps {
     initialData: Chapter;
@@ -82,6 +79,7 @@ export const ChapterDescriptionForm = ({
                     )}
                 </Button>
             </div>
+            
             {!isEditing && (
                 <div
                     className={cn(
@@ -89,12 +87,12 @@ export const ChapterDescriptionForm = ({
                         !initialData.description && "text-slate-500 italic"
                     )}
                 >
-                    {!initialData.description && "Aucune description"}
-                    {initialData.description && (
-                        <Preview value={initialData.description} />
-                    )}
+                    {!initialData.description
+                        ? "Aucune description"
+                        : initialData.description}
                 </div>
             )}
+
             {isEditing && (
                 <Form {...form}>
                     <form
@@ -107,13 +105,12 @@ export const ChapterDescriptionForm = ({
                             render={({ field }) => (
                                 <FormItem>
                                     <FormControl>
-                                        <Editor {...field} />
+                                        <Textarea {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
-                        ></FormField>
-
+                        />
                         <div className="flex items-center gap-x-2">
                             <Button
                                 disabled={!isValid || isSubmitting}

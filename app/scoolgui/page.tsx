@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 
 
 export default async function FormationPage() {
-    const { userId } = auth();
+    const authData = await auth(); 
+    const userId = authData?.userId; 
+
     if (!userId) {
         redirect("/ee")
     }

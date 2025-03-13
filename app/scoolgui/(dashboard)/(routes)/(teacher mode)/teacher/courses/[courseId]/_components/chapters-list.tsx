@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\courses\[courseId]\_components\chapters-list.tsx
 "use client";
 
 import { Chapter } from "@prisma/client"

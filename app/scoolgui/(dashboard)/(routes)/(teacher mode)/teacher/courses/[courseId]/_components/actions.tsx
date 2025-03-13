@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\courses\[courseId]\_components\actions.tsx
 "use client";
 
 import { ConfirmModal } from "@/components/modals/confirm-modal";

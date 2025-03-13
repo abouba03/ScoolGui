@@ -1,13 +1,11 @@
-// /** @type {import('next').NextConfig} */
-// const nextConfig = {};
-
-// export default nextConfig;
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    images: {
-      domains: ["utfs.io"], // ajoutez ici les domaines que vous souhaitez autoriser
-    },
-  };
-  
-  export default nextConfig;
-  
+  images: {
+    domains: ["utfs.io", "res.cloudinary.com", "img.clerk.com"], // Ajoutez img.clerk.com ici
+  },
+  experimental: {
+    appDir: true, // Activez l'App Router si vous utilisez Clerk avec la dernière version de Next.js
+  },
+};
+
+export default nextConfig;
