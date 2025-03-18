@@ -83,7 +83,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                         <h1 className="text-2xl font-medium">
                             Mise en place du cours
                         </h1>
-                        <span className="text-sm text-slate-700">
+                        <span className="text-sm text-slate/10">
                             Remplir tous les champs{completionText}
                         </span>
                     </div>

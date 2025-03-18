@@ -96,65 +96,65 @@ export default function SettingPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex justify-center items-center min-h-screen bg-gray-100 px-4">
-      <Card className="w-full max-w-2xl mx-auto shadow-lg bg-white rounded-lg">
-        <CardHeader className="bg-gray-100 p-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex justify-center items-center min-h-screen bg-primary/10 px-4">
+      <Card className="w-full max-w-2xl mx-auto shadow-lg bg-primary/10 rounded-lg">
+        <CardHeader className="bg-primary/10 p-6">
           <h2 className="text-2xl font-bold">🛠️ Paramètres du Compte</h2>
-          <p className="text-gray-500">Mettez à jour vos informations personnelles.</p>
+          <p className="text-primary">Mettez à jour vos informations personnelles.</p>
         </CardHeader>
 
         <CardContent className="p-6 space-y-4">
           {/* Avatar venant de Clerk */}
           <div className="flex flex-col items-center space-y-4">
-            <label className="text-sm text-gray-600">Photo de profil</label>
+            <label className="text-sm text-primary">Photo de profil</label>
             <div className="relative w-24 h-24">
               {user?.imageUrl ? (
                 <Image src={user.imageUrl} alt="Avatar" width={96} height={96} className="rounded-full" />
               ) : (
-                <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
-                  <span className="text-gray-500">Aucune image</span>
+                <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center">
+                  <span className="text-primary">Aucune image</span>
                 </div>
               )}
             </div>
-            <p className="text-gray-500 text-xs italic">L&apos;avatar est synchronisé avec Clerk</p>
+            <p className="text-primary text-xs italic">L&apos;avatar est synchronisé avec Clerk</p>
           </div>
 
           {/* Formulaire */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-600">Prénom</label>
+              <label className="text-sm text-primary">Prénom</label>
               <Input {...register("firstName")} placeholder="Votre prénom" className="mt-1" />
               {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName.message}</p>}
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">Nom</label>
+              <label className="text-sm text-primary">Nom</label>
               <Input {...register("lastName")} placeholder="Votre nom" className="mt-1" />
               {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName.message}</p>}
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">Email</label>
+              <label className="text-sm text-primary">Email</label>
               <Input {...register("email")} type="email" placeholder="email@example.com" className="mt-1" />
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">Téléphone</label>
+              <label className="text-sm text-primary">Téléphone</label>
               <Input {...register("phone")} type="tel" placeholder="Votre numéro" className="mt-1" />
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">Ville</label>
+              <label className="text-sm text-primary">Ville</label>
               <Input {...register("city")} placeholder="Votre ville" className="mt-1" />
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">École</label>
+              <label className="text-sm text-primary">École</label>
               <Input {...register("school")} placeholder="Nom de votre école" className="mt-1" />
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">Niveau Académique</label>
+              <label className="text-sm text-primary">Niveau Académique</label>
               <Select onValueChange={(value) => setValue("academicLevel", value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Sélectionnez un niveau" />
@@ -180,7 +180,7 @@ export default function SettingPage() {
           </div>
         </CardContent>
 
-        <CardFooter className="flex justify-end p-6">
+        <CardFooter className="flex justify-end p-6 bg-secondary">
           <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-700 text-white">
             {isSubmitting ? "Enregistrement..." : "Sauvegarder"}
           </Button>

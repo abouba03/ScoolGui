@@ -61,7 +61,7 @@ const ExamDetailsPage = () => {
     fetchMatieres();
   }, [examId]);
 
-  if (isLoading) return <p className="text-center text-gray-500">⏳ Chargement...</p>;
+  if (isLoading) return <p className="pt-3 text-center text-gray/10">⏳ Chargement...</p>;
   if (error) {
     return (
       <div className="container mx-auto p-6">
@@ -84,26 +84,26 @@ const ExamDetailsPage = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold">📚 Examen</h1>
         <Link href={`/scoolgui/tests/${examId}/releve`}>
-          <button className="px-4 py-2 text-sm font-medium border border-gray-300 rounded hover:bg-gray-100 transition">
+          <button className="px-4 py-2 text-sm font-medium border border-gray-300 rounded hover:bg-secondary transition">
             📊 Voir mon relevé de notes
           </button>
         </Link>
       </div>
 
-      <h2 className="text-lg font-semibold text-gray-700 mb-4">Matières de l&apos;examen</h2>
+      <h2 className="text-lg font-semibold text-gray/10 mb-4">Matières de l&apos;examen</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {matieres.map((matiere) => (
-          <div key={matiere.id} className="border p-5 rounded-lg shadow-sm bg-white">
-            <h3 className="text-lg font-medium text-gray-800">{matiere.nom}</h3>
-            <p className="text-sm text-gray-600">{matiere.description || "Pas de description disponible."}</p>
+          <div key={matiere.id} className="border p-5 rounded-lg shadow-sm bg-primary/10">
+            <h3 className="text-lg font-medium text-gray/10">{matiere.nom}</h3>
+            <p className="text-sm text-gray/30">{matiere.description || "Pas de description disponible."}</p>
 
             {/* 📌 Liste des évaluations */}
             {matiere.evaluations.length > 0 ? (
               matiere.evaluations.map((evaluation) => (
-                <div key={evaluation.id} className="mt-4 p-3 bg-gray-50 rounded">
-                  <h4 className="text-md font-medium text-gray-700">{evaluation.nom}</h4>
-                  <p className="text-sm text-gray-500">⏳ Durée : {evaluation.duree} min</p>
+                <div key={evaluation.id} className="mt-4 p-3 bg-secondary rounded">
+                  <h4 className="text-md font-medium text-primary">{evaluation.nom}</h4>
+                  <p className="text-sm text-primary">⏳ Durée : {evaluation.duree} min</p>
 
                   {/* ✅ Vérification du statut de l'évaluation */}
                   {evaluation.userEvaluation ? (

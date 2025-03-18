@@ -16,7 +16,7 @@ export const MatieresList = ({ items, onEdit }: MatieresListProps) => {
           {items.map((matiere) => (
             <div
               key={matiere.id}
-              className="flex items-center justify-between bg-slate-200 border border-slate-300 text-slate-700 rounded-md p-2"
+              className="flex items-center justify-between bg-primary/10 border border-primary/20 text-slate/10 rounded-md p-2"
             >
               <span>{matiere.nom}</span>
               <Pencil
@@ -27,7 +27,7 @@ export const MatieresList = ({ items, onEdit }: MatieresListProps) => {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-slate-500 italic">Aucune matière ajoutée.</p>
+        <p className="text-sm text-slate/10 italic">Aucune matière ajoutée.</p>
       )}
     </div>
   );

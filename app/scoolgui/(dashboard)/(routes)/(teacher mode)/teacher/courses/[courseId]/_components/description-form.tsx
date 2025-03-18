@@ -62,7 +62,7 @@ export const DescriptionForm = ({initialData, courseId}: DescriptionFormProps) =
     }
 
     return (
-        <div className="mt-6 border bg-slate-100 rounded-md p-4">
+        <div className="mt-6 border bg-primary/10 rounded-md p-4">
             <div className="font-medium flex items-center justify-between">
                 Description du cours
                 <Button onClick={toggleEdit} variant="ghost">

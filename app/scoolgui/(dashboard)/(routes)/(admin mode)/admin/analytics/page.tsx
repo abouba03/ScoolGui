@@ -51,8 +51,8 @@ const AdminAnalyticsPage = () => {
     fetchAnalytics();
   }, []);
 
-  if (loading) return <p className="text-center text-gray-500">Chargement des données...</p>;
-  if (!analytics) return <p className="text-center text-red-500">Erreur de chargement.</p>;
+  if (loading) return <p className="pt-3 text-center text-gray/10">Chargement des données...</p>;
+  if (!analytics) return <p className="pt-3 text-center text-red-500">Erreur de chargement.</p>;
 
   // ✅ Utilisation de valeurs par défaut pour éviter les erreurs de `map()`
   const examPricingData = {
@@ -112,44 +112,44 @@ const AdminAnalyticsPage = () => {
 
   return (
     <div className="container mx-auto p-4 sm:p-6">
-      <h1 className="text-xl sm:text-2xl font-bold text-center mb-6 text-gray-700">📊 Statistiques des Examens</h1>
+      <h1 className="text-xl sm:text-2xl font-bold text-center mb-6 text-gray/10">📊 Statistiques des Examens</h1>
 
       {/* Cartes d'infos principales */}
       <div className="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols-4">
-        <div className="bg-gray-100 p-3 sm:p-4 rounded-lg shadow text-center">
-          <h2 className="text-sm sm:text-md text-gray-600">Examens</h2>
-          <p className="text-lg sm:text-xl font-semibold text-gray-800">{analytics?.totalExams ?? 0}</p>
+        <div className="bg-primary/10 p-3 sm:p-4 rounded-lg shadow text-center">
+          <h2 className="text-sm sm:text-md text-gray/10">Examens</h2>
+          <p className="text-lg sm:text-xl font-semibold text-gray/10">{analytics?.totalExams ?? 0}</p>
         </div>
 
-        <div className="bg-gray-100 p-3 sm:p-4 rounded-lg shadow text-center">
-          <h2 className="text-sm sm:text-md text-gray-600">Inscriptions</h2>
-          <p className="text-lg sm:text-xl font-semibold text-gray-800">{analytics?.totalPurchases ?? 0}</p>
+        <div className="bg-primary/10 p-3 sm:p-4 rounded-lg shadow text-center">
+          <h2 className="text-sm sm:text-md text-gray/10">Inscriptions</h2>
+          <p className="text-lg sm:text-xl font-semibold text-gray/10">{analytics?.totalPurchases ?? 0}</p>
         </div>
 
-        <div className="bg-gray-100 p-3 sm:p-4 rounded-lg shadow text-center">
-          <h2 className="text-sm sm:text-md text-gray-600">Revenus 💰</h2>
-          <p className="text-lg sm:text-xl font-semibold text-gray-800">{analytics?.totalRevenue ?? 0} GNF</p>
+        <div className="bg-primary/10 p-3 sm:p-4 rounded-lg shadow text-center">
+          <h2 className="text-sm sm:text-md text-gray/10">Revenus 💰</h2>
+          <p className="text-lg sm:text-xl font-semibold text-gray/10">{analytics?.totalRevenue ?? 0} GNF</p>
         </div>
 
-        <div className="bg-gray-100 p-3 sm:p-4 rounded-lg shadow text-center">
-          <h2 className="text-sm sm:text-md text-gray-600">Taux d&apos;Inscriptions (%)</h2>
-          <p className="text-lg sm:text-xl font-semibold text-gray-800">
+        <div className="bg-primary/10 p-3 sm:p-4 rounded-lg shadow text-center">
+          <h2 className="text-sm sm:text-md text-gray/10">Taux d&apos;Inscriptions (%)</h2>
+          <p className="text-lg sm:text-xl font-semibold text-gray/10">
             {analytics?.totalExams ? ((analytics?.totalPurchases / analytics?.totalExams) * 100).toFixed(2) : 0}%
           </p>
         </div>
       </div>
 
       {/* Graphiques */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div className="bg-white p-4 sm:p-6 rounded-lg shadow">
-          <h2 className="text-md sm:text-lg text-gray-700 text-center mb-4">Répartition des Examens</h2>
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 text-gray/10">
+        <div className="bg-primary/10 p-4 sm:p-6 rounded-lg shadow">
+          <h2 className="text-md sm:text-lg text-center mb-4">Répartition des Examens</h2>
           <div style={{ height: "300px" }}> {/* Ajout d'une hauteur fixe */}
             <Pie data={examPricingData} options={{ responsive: true, maintainAspectRatio: false }} />
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-6 rounded-lg shadow">
-          <h2 className="text-md sm:text-lg text-gray-700 text-center mb-4">Examens les Plus Populaires</h2>
+        <div className="bg-primary/10 p-4 sm:p-6 rounded-lg shadow text-gray/10">
+          <h2 className="text-md sm:text-lg text-center mb-4">Examens les Plus Populaires</h2>
           <div style={{ height: "300px" }}> {/* Ajout d'une hauteur fixe */}
             <Bar data={examPopularityData} options={{ responsive: true, maintainAspectRatio: false }} />
           </div>

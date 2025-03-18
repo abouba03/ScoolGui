@@ -23,7 +23,7 @@ const FileResponse: React.FC<FileResponseProps> = ({
   };
 
   return (
-    <div className="border p-3 mt-2 rounded bg-white shadow-sm">
+    <div className="border p-3 mt-2 rounded bg-primary/10 shadow-sm">
       {/* Lien pour voir le fichier */}
       <strong>📂 Fichier :</strong>
       <a
@@ -43,8 +43,8 @@ const FileResponse: React.FC<FileResponseProps> = ({
             <button
               key={note}
               className={`px-3 py-1 rounded border ${
-                selectedNote === note ? "bg-blue-600 text-white" : "bg-gray-200"
-              } hover:bg-blue-500 hover:text-white`}
+                selectedNote === note ? "bg-blue-600 text-white hover:bg-blue-500" : "bg-gray/10 border border-gray-300 hover:bg-primary/15"
+              }`}
               onClick={() => handleNoteSelection(note)}
             >
               {note}
@@ -64,7 +64,7 @@ const FileResponse: React.FC<FileResponseProps> = ({
           onChange={(e) =>
             onCommentChange(exercice.id, reponse.id, e.target.value)
           }
-          className="mt-1 block w-full border rounded p-2"
+          className="mt-1 bg-primary/10 block w-full border rounded p-2"
           placeholder="Ajouter un commentaire..."
         />
       </label>

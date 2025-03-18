@@ -44,21 +44,21 @@ const RankingPage = () => {
         fetchData();
     }, []);
 
-    if (loading) return <p className="text-center text-gray-500">⏳ Chargement du classement...</p>;
+    if (loading) return <p className="pt-3 text-center text-primary">⏳ Chargement du classement...</p>;
 
     const filteredRanking = selectedClass === "Général" ? ranking : ranking.filter(user => user.class === selectedClass);
 
     return (
         <div className="container mx-auto p-6">
-            <div className="bg-gray-100 p-4 rounded-lg shadow-md text-center">
-                <h1 className="text-3xl font-bold text-blue-700">🏆 Classement des Élèves</h1>
+            <div className="bg-primary/10 p-4 rounded-lg shadow-md text-center">
+                <h1 className="text-3xl font-bold text-blue/10">🏆 Classement des Élèves</h1>
                 {/* <p className="text-lg text-gray-600">Total élèves classés : {ranking.length}</p> */}
-                <p className="text-lg text-gray-600">Total élèves en {selectedClass} : {filteredRanking.length}</p>
+                <p className="text-lg text-gray/10">Total élèves en {selectedClass} : {filteredRanking.length}</p>
             </div>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex justify-center z-0">
                 <Select value={selectedClass} onValueChange={setSelectedClass}>
-                    <SelectTrigger className="w-64">
+                    <SelectTrigger className="w-64 z-auto">
                         <SelectValue placeholder="Sélectionner une classe" />
                     </SelectTrigger>
                     <SelectContent>

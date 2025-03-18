@@ -207,8 +207,8 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
         form.setValue(`questions.${index}.options`, updatedOptions);
     };
     return (
-        <div className="p-6 bg-white rounded-lg shadow-lg max-w-4xl mx-auto space-y-6">
-            <h2 className="text-2xl font-bold text-center text-gray-800">
+        <div className="p-6 bg-primary/10 rounded-lg shadow-lg max-w-4xl mx-auto space-y-6">
+            <h2 className="text-2xl font-bold text-center text-gray/10">
                 {isEditing ? "Créer ou Modifier une Évaluation" : "Prévisualisation de l'Évaluation"}
             </h2>
 
@@ -220,7 +220,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                     <ul className="space-y-3">
                         {existingEvaluation?.questions?.length ? (
                             existingEvaluation.questions.map((q, idx) => (
-                                <li key={idx} className="border rounded-lg p-4 bg-gray-50">
+                                <li key={idx} className="border rounded-lg p-4 bg-primary/10">
                                     <p>
                                         <strong>Question {idx + 1}:</strong> {q.text}
                                     </p>
@@ -238,7 +238,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                                                     ))}
                                                 </ul>
                                             ) : (
-                                                <p className="text-gray-500">Aucune option disponible pour cette question.</p>
+                                                <p className="text-gray/10">Aucune option disponible pour cette question.</p>
                                             )}
                                         </div>
                                     )}
@@ -264,7 +264,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                         {/* Formulaire complet */}
                         <FormField control={form.control} name="title" render={({ field }) => (
                             <FormItem>
-                                <label className="block text-gray-700 text-lg">Titre</label>
+                                <label className="block text-gray/10 text-lg">Titre</label>
                                 <FormControl>
                                     <Input placeholder="Titre de l'évaluation" {...field} />
                                 </FormControl>
@@ -274,7 +274,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                         <FormField control={form.control} name="description" render={({ field }) => (
                             <FormItem>
-                                <label className="block text-gray-700 text-lg">Description</label>
+                                <label className="block text-gray/10 text-lg">Description</label>
                                 <FormControl>
                                     <Textarea placeholder="Description de l'évaluation" {...field} />
                                 </FormControl>
@@ -284,7 +284,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                         <FormField control={form.control} name="duration" render={({ field }) => (
                             <FormItem>
-                                <label className="block text-gray-700 text-lg">Durée (en minutes)</label>
+                                <label className="block text-gray/10 text-lg">Durée (en minutes)</label>
                                 <FormControl>
                                     <Input
                                         type="number"
@@ -300,7 +300,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                         <div className="space-y-6">
                             {fields.map((field, index) => (
-                                <div key={field.id} className="p-6 bg-gray-50 border rounded-lg space-y-4">
+                                <div key={field.id} className="p-6 bg-primary/10 border rounded-lg space-y-4">
                                     <div className="flex justify-between items-center">
                                         <h3 className="text-xl font-semibold">Question {index + 1}</h3>
                                         <Button
@@ -315,7 +315,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                                     <FormField control={form.control} name={`questions.${index}.text`} render={({ field }) => (
                                         <FormItem>
-                                            <label className="block text-gray-700">Texte</label>
+                                            <label className="block text-gray/10">Texte</label>
                                             <FormControl>
                                                 <Textarea placeholder="Texte de la question" {...field} />
                                             </FormControl>
@@ -325,7 +325,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                                     <FormField control={form.control} name={`questions.${index}.points`} render={({ field }) => (
                                         <FormItem>
-                                            <label className="block text-gray-700">Points</label>
+                                            <label className="block text-gray/10">Points</label>
                                             <FormControl>
                                                 <Input type="number" min={1} placeholder="Points" {...field} />
                                             </FormControl>
@@ -335,7 +335,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                                     <FormField control={form.control} name={`questions.${index}.type`} render={({ field }) => (
                                         <FormItem>
-                                            <label className="block text-gray-700">Type</label>
+                                            <label className="block text-gray/10">Type</label>
                                             <Select onValueChange={field.onChange} value={field.value}>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Type de question" />
@@ -353,7 +353,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                                     {watch(`questions.${index}.type`) === "QCM" && (
                                         <div className="mt-6 space-y-4">
-                                            <h4 className="font-semibold text-gray-700">Options</h4>
+                                            <h4 className="font-semibold text-gray/10">Options</h4>
                                             {(watch(`questions.${index}.options`) || []).map((option, optionIndex) => (
                                                 <div key={optionIndex} className="flex items-center space-x-4">
                                                     <FormField
@@ -392,7 +392,9 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                                                     </Button>
                                                 </div>
                                             ))}
-                                            <Button onClick={() => handleAddOption(index)} type="button" variant="ghost">
+                                            <Button 
+                                                className="bg-primary/15"
+                                                onClick={() => handleAddOption(index)} type="button" variant="ghost">
                                                 <Plus /> Ajouter une option
                                             </Button>
                                         </div>
@@ -430,14 +432,14 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
 
                                     {watch(`questions.${index}.type`) === "AUDIO" && (
                                         <div className="mt-6">
-                                            <h4 className="font-semibold text-gray-700">Enregistrement Audio</h4>
+                                            <h4 className="font-semibold text-gray/10">Enregistrement Audio</h4>
                                             <p>Cette question nécessite un enregistrement audio comme réponse.</p>
                                         </div>
                                     )}
 
                                     {watch(`questions.${index}.type`) === "FICHIER" && (
                                         <div className="mt-6">
-                                            <h4 className="font-semibold text-gray-700">Enregistrement Fichier</h4>
+                                            <h4 className="font-semibold text-gray/10">Enregistrement Fichier</h4>
                                             <p>Cette question nécessite un enregistrement un fichier comme réponse.</p>
                                         </div>
                                     )}
