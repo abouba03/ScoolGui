@@ -125,7 +125,7 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
   };
   console.log("Options pour chaque question :", existingQuiz?.questions.map((q) => q.options));
   return (
-    <div className="mt-6 border bg-slate-100 rounded-md p-4">
+    <div className="mt-6 border bg-primary/10 rounded-md p-4">
       <div className="font-medium flex items-center justify-between">
         {existingQuiz ? "Modifier le quiz" : "Créer un quiz"}
         {!isEditing && (
@@ -153,23 +153,23 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
           <p>{existingQuiz.description}</p>
           <ul className="mt-2 space-y-2">
             {existingQuiz.questions.map((q, idx) => (
-              <li key={idx} className="border p-4 rounded-md bg-white">
-                <p className="font-semibold text-gray-800">
+              <li key={idx} className="border p-4 rounded-md bg-primary/10">
+                <p className="font-semibold text-primary">
                   Question {idx + 1}: {q.text}
                 </p>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-primary">
                   Type : {q.questionType === "multiple" ? "Choix multiples" : "Vrai/Faux"}
                 </p>
-                <p className="text-sm text-gray-600">Points : {q.points}</p>
+                <p className="text-sm text-primary">Points : {q.points}</p>
 
                 {q.questionType === "multiple" && q.options && (
                   <div className="mt-2">
-                    <p className="font-semibold text-gray-700">Options :</p>
+                    <p className="font-semibold text-primary">Options :</p>
                     <ul className="list-disc ml-6">
                       {q.options.map((opt, optIdx) => (
                         <li
                           key={optIdx}
-                          className={`${opt.isCorrect ? "text-green-600 font-semibold" : "text-gray-800"
+                          className={`${opt.isCorrect ? "text-green-600 font-semibold" : "text-primary"
                             }`}
                         >
                           {opt.text}
@@ -182,7 +182,7 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
                 )}
 
                 {q.questionType === "trueFalse" && (
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-primary">
                     Réponse correcte : <span className="font-semibold">{q.isTrue ? "Vrai" : "Faux"}</span>
                   </p>
                 )}
@@ -222,7 +222,7 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
               )}
             />
             {questionFields.map((question, questionIndex) => (
-              <div key={question.id} className="space-y-4 border p-4 rounded-md bg-white">
+              <div key={question.id} className="space-y-4 border p-4 rounded-md">
                 <FormField
                   control={form.control}
                   name={`questions.${questionIndex}.text`}

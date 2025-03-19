@@ -16,7 +16,7 @@ const TrueFalseResponse: React.FC<TrueFalseResponseProps> = ({ exercice, reponse
   }, [exercice.id, reponse.id, reponse.isCorrect, exercice.points, onNoteChange]);
 
   return (
-    <div className="border p-3 mt-2 rounded bg-white shadow-sm">
+    <div className="border p-3 mt-2 rounded bg-primary/10 shadow-sm">
       <p><strong>Réponse :</strong> {reponse.texte || "Aucune réponse"}</p>
       <p><strong>Correct ?</strong> {reponse.isCorrect ? <span className="text-green-600">✅ Oui</span> : <span className="text-red-600">❌ Non</span>}</p>
 
@@ -29,7 +29,7 @@ const TrueFalseResponse: React.FC<TrueFalseResponseProps> = ({ exercice, reponse
         <textarea
           value={reponse.commentaire ?? ""}
           onChange={(e) => onCommentChange(exercice.id, reponse.id, e.target.value)}
-          className="mt-1 block w-full border rounded p-2"
+          className="mt-1 bg-primary/10 block w-full border rounded p-2"
           placeholder="Ajouter un commentaire..."
         />
       </label>

@@ -25,7 +25,7 @@ export const CourseProgress = ({
   return (
     <div>
       <Progress
-        className="h-2"
+        className="h-2 z-10 "
         value={value}
         variant={variant}
       />

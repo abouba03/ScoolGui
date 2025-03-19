@@ -58,7 +58,7 @@ export default function QuizPage() {
   };
 
   if (!quiz) {
-    return <div className="flex justify-center items-center h-screen text-gray-600">Chargement...</div>;
+    return <div className="flex justify-center items-center h-screen text-gray/10">Chargement...</div>;
   }
 
   const totalQuestions = quiz.questions.length;
@@ -86,21 +86,21 @@ export default function QuizPage() {
   };
 
   return (
-    <div className="flex flex-col items-center w-full h-screen bg-gray-50 p-6">
+    <div className="flex flex-col items-center w-full h-screen bg-gray/10 p-6">
       {/* ✅ En-tête du quiz */}
-      <div className="w-full max-w-2xl bg-white shadow-md rounded-lg p-6 text-center">
-        <h1 className="text-2xl font-bold text-gray-800">{quiz.title}</h1>
-        <p className="text-gray-600 mt-2">{quiz.description}</p>
+      <div className="w-full max-w-2xl bg-primary/10 shadow-md rounded-lg p-6 text-center">
+        <h1 className="text-2xl font-bold text-gray/10">{quiz.title}</h1>
+        <p className="text-gray/10 mt-2">{quiz.description}</p>
       </div>
 
       {/* 📌 Indicateur de progression */}
-      <div className="mt-4 text-sm text-gray-700">
+      <div className="mt-4 text-sm text-gray/10">
         Question {currentIndex + 1} / {totalQuestions}
       </div>
 
       {/* ✅ Question Card */}
-      <div className="w-full max-w-2xl bg-white shadow-md rounded-lg p-6 mt-4">
-        <h2 className="font-semibold text-gray-800 text-lg">{currentQuestion.text}</h2>
+      <div className="w-full max-w-2xl bg-primary/10 shadow-md rounded-lg p-6 mt-4">
+        <h2 className="font-semibold text-gray/10 text-lg">{currentQuestion.text}</h2>
         <div className="space-y-3 mt-4">
           {currentQuestion.answers.map((answer) => (
             <div
@@ -108,7 +108,7 @@ export default function QuizPage() {
               className={`p-3 border rounded-lg cursor-pointer transition text-center font-medium ${
                 selectedAnswer === answer.id
                   ? "bg-blue-500 text-white border-blue-700"
-                  : "bg-white border-gray-300 hover:bg-gray-100"
+                  : "bg-primary/10 border-gray-300 hover:bg-primary/20"
               }`}
               onClick={() => handleAnswer(answer.id)}
             >

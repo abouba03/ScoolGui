@@ -20,8 +20,8 @@ const TrueFalseQuestion: React.FC<TrueFalseQuestionProps> = ({ onAnswer }) => {
       <div
         className={`p-3 border rounded-lg cursor-pointer transition ${
           selectedOption === "true"
-            ? "bg-green-100 border-green-600 text-green-700"
-            : "bg-white border-gray-300 hover:shadow-md"
+            ? "bg-red-500"
+            : "bg-primary/10 border-primary/10 hover:shadow-md"
         }`}
         onClick={() => handleClick("true")}
       >
@@ -32,8 +32,8 @@ const TrueFalseQuestion: React.FC<TrueFalseQuestionProps> = ({ onAnswer }) => {
       <div
         className={`p-3 border rounded-lg cursor-pointer transition ${
           selectedOption === "false"
-            ? "bg-red-100 border-red-600 text-red-700"
-            : "bg-white border-gray-300 hover:shadow-md"
+            ? "bg-primary/10 border-red-600 text-red-700"
+            : "bg-primary/10 border-primary/10 hover:shadow-md"
         }`}
         onClick={() => handleClick("false")}
       >

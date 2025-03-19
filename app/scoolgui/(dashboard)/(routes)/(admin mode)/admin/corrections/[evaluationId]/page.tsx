@@ -133,8 +133,8 @@ const CorrectionDetailPage = () => {
   };
 
 
-  if (isLoading) return <p>Chargement...</p>;
-  if (!evaluation) return <p>Aucune évaluation trouvée.</p>;
+  if (isLoading) return <p className="pt-3 text-center text-gray/10">Chargement...</p>;
+  if (!evaluation) return <p className="pt-3 text-center text-gray/10">Aucune évaluation trouvée.</p>;
 
   // Séparer les exercices par type
   const qcmExercices = evaluation.evaluation.exercices.filter(exercice => exercice.type === "QCM");
@@ -157,11 +157,11 @@ const CorrectionDetailPage = () => {
       {/* ✅ Bouton "Retour" sans useRouter() */}
       <button
         onClick={() => window.history.back()}
-        className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 mb-4"
+        className="px-4 py-2 bg-primary/10 text-gray/10 border border-gray-400 rounded hover:bg-primary/15 mb-4"
       >
         ⬅ Retour
       </button>
-      <h1 className="text-2xl font-bold text-blue-600 mb-4">📌 Correction de l&apos;évaluation</h1>
+      <h1 className="text-2xl font-bold text-blue/10 mb-4">📌 Correction de l&apos;évaluation</h1>
       <p>
         <strong>Nom :</strong> {evaluation.evaluation.nom}
       </p>
@@ -173,8 +173,8 @@ const CorrectionDetailPage = () => {
       </p>
 
       {sortedExercices.map((exercice) => (
-        <div key={exercice.id} className="border p-4 mt-4 rounded-lg bg-gray-50 shadow">
-          <p className="text-lg font-semibold text-gray-800">🔸 Exercice :</p>
+        <div key={exercice.id} className="border p-4 mt-4 rounded-lg bg-primary/10 shadow">
+          <p className="text-lg font-semibold text-gray/10">🔸 Exercice :</p>
           <p>{exercice.texte}</p>
           <p>
             <strong>Points :</strong> {exercice.points}
@@ -182,7 +182,7 @@ const CorrectionDetailPage = () => {
 
           {exercice.evaluationReponses.length > 0 ? (
             <div className="mt-4">
-              <h3 className="font-semibold text-blue-600">📌 Réponses de l&apos;élève :</h3>
+              <h3 className="font-semibold text-blue/10">📌 Réponses de l&apos;élève :</h3>
               {exercice.evaluationReponses.map((reponse) => {
                 switch (exercice.type) {
                   case "QCM":
@@ -231,15 +231,15 @@ const CorrectionDetailPage = () => {
               })}
             </div>
           ) : (
-            <p className="text-gray-500 mt-2">Aucune réponse fournie.</p>
+            <p className="text-gray-500 my-2">Aucune réponse fournie.</p>
           )}
         </div>
       ))}
       ✍️ Commentaire général :
 
       {/* Champ pour le commentaire général */}
-      <div className="mt-6">
-        <label htmlFor="general-comment" className="block text-lg font-semibold text-gray-800">
+      <div className="mt-6 p-4 bg-primary/10">
+        <label htmlFor="general-comment" className="block text-lg font-semibold text-gray/10">
           Commentaire général
         </label>
         <textarea
@@ -250,7 +250,7 @@ const CorrectionDetailPage = () => {
               prevEvaluation ? { ...prevEvaluation, commentaire: e.target.value } : prevEvaluation
             )
           }
-          className="w-full mt-2 p-2 border rounded-lg"
+          className="w-full bg-primary/10 mt-2 p-2 border rounded-lg"
           placeholder="Ajoutez un commentaire général ici..."
         />
       </div>

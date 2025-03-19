@@ -32,7 +32,7 @@ export const NavbarRoutes = () => {
       {/* Bouton de basculement pour User/Teacher */}
       {!isAdminPage && (
         <button
-          className="flex items-center px-4 py-2 text-sm font-medium text-white"
+          className="flex items-center px-4 py-2 text-sm font-medium text-primary"
           onClick={() =>
             router.push(isTeacherPage ? "/scoolgui/accueil" : "/scoolgui/teacher/courses")
           }

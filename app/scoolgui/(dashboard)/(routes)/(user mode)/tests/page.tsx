@@ -30,8 +30,8 @@ const TestsPage = async () => {
 
   return (
     <div className="container mx-auto px-4 py-6">
-      <h1 className="text-4xl font-bold text-center text-gray-800">Examens</h1>
-      <p className="text-center text-gray-600 mt-2 max-w-xl mx-auto">
+      <h1 className="text-4xl font-bold text-center text-primary">Examens</h1>
+      <p className="text-center text-primary mt-2 max-w-xl mx-auto">
         Retrouvez ici les examens disponibles et ceux que vous avez déjà achetés.
       </p>
 
@@ -42,7 +42,7 @@ const TestsPage = async () => {
             if (examen.purchases.length > 0) return null;
 
             return (
-              <div key={examen.id} className="bg-white border rounded-lg shadow-md overflow-hidden transition transform hover:scale-105 hover:shadow-lg">
+              <div key={examen.id} className="bg-primary/10 border rounded-lg shadow-md overflow-hidden transition transform hover:scale-105 hover:shadow-lg">
                 {examen.img && (
                   <Image
                     src={examen.img}
@@ -53,10 +53,10 @@ const TestsPage = async () => {
                   />
                 )}
                 <div className="p-4">
-                  <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <h2 className="text-lg font-semibold text-gray/10 flex items-center gap-2">
                     <Book className="w-5 h-5 text-blue-600" /> {examen.nom}
                   </h2>                 
-                   <div className="flex items-center justify-between mt-2 text-gray-500 text-sm">
+                   <div className="flex items-center justify-between mt-2 text-gray/10 text-sm">
                     <div className="flex items-center gap-1">
                       <FileText className="w-4 h-4 text-gray-500" />
                       <span>{examen.matieres.reduce((total, matiere) => total + matiere.evaluations.length, 0)} évaluations</span>

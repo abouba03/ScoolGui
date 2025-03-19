@@ -47,7 +47,7 @@ const AdminCorrectionsPage = () => {
   };
 
   if (isLoading) {
-    return <p className="text-center">Chargement...</p>;
+    return <p className="pt-3 text-center text-gray/10">Chargement...</p>;
   }
 
   return (
@@ -55,7 +55,7 @@ const AdminCorrectionsPage = () => {
       <h1 className="text-2xl font-bold">📌 Correction des Évaluations</h1>
 
       <div className="my-4">
-        <label className="block text-sm font-medium text-gray-700">Filtrer par statut :</label>
+        <label className="block text-sm font-medium text-gray/10">Filtrer par statut :</label>
         <div className="mt-2 flex space-x-4">
           {["EN_ATTENTE", "EN_COURS", "VALIDE"].map(status => (
             <button
@@ -63,7 +63,7 @@ const AdminCorrectionsPage = () => {
               onClick={() => handleStatusChange(status)}
               className={`px-4 py-2 rounded-full transition duration-300 text-sm font-medium ${
                 selectedStatuses.includes(status)
-                  ? "bg-blue-500 text-white"
+                  ? "bg-blue-500 text-white hover:bg-blue-400"
                   : "bg-gray-200 text-gray-800 hover:bg-blue-100"
               }`}
             >
@@ -74,18 +74,24 @@ const AdminCorrectionsPage = () => {
       </div>
 
       {evaluations.length === 0 ? (
-        <p className="text-center text-gray-500">Aucune évaluation correspondante.</p>
+        <p className="text-center text-gray/10">Aucune évaluation correspondante.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {evaluations.map((evaluation) => (
             <Link key={evaluation.id} href={`/scoolgui/admin/corrections/${evaluation.id}`}>
-              <div className="border p-4 rounded-lg shadow hover:bg-gray-100 cursor-pointer">
+              <div className="bg-primary/10 border p-4 rounded-lg shadow hover:bg-primary/15 cursor-pointer">
                 <h2 className="text-lg font-semibold">{evaluation.evaluation.nom}</h2>
-                <p className="text-gray-500">
-                  👤 {evaluation.user.firstName} {evaluation.user.lastName}
-                </p>
-                <p className="text-gray-500">📚 {evaluation.evaluation.matiere.nom}</p>
-                <p className="text-gray-500">📌 Statut : {evaluation.status}</p>
+                <div className="text-primary/70">
+                  <p>
+                    👤 {evaluation.user.firstName} {evaluation.user.lastName}
+                  </p>
+                  <p>
+                    📚 {evaluation.evaluation.matiere.nom}
+                  </p>
+                  <p>
+                    📌 Statut : {evaluation.status}
+                  </p>
+                </div>
               </div>
             </Link>
           ))}

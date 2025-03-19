@@ -53,17 +53,17 @@ const ReleveNotesPage = () => {
         fetchReleve();
     }, [examId]);
 
-    if (isLoading) return <p className="text-center text-gray-500">⏳ Chargement des notes...</p>;
+    if (isLoading) return <p className="pt-3 text-center text-gray-500">⏳ Chargement des notes...</p>;
     if (!data) return <p className="text-center text-red-500">❌ Aucune note trouvée.</p>;
 
     return (
         <div className="container mx-auto p-6">
 
-            <h1 className="text-3xl font-bold text-center text-blue-700">📊 Relevé de notes</h1>
+            <h1 className="text-3xl font-bold text-center text-blue/10">📊 Relevé de notes</h1>
 
             {/* Résumé de l'examen */}
-            <div className="mt-6 p-6 rounded-lg bg-gray-100 shadow-md text-center">
-                <h2 className="text-xl font-semibold text-gray-800">📌 Résumé de l examen</h2>
+            <div className="mt-6 p-6 rounded-lg bg-secondary shadow-md text-center">
+                <h2 className="text-xl font-semibold text-gray/10">📌 Résumé de l examen</h2>
                 <p className="text-lg mt-2">📊 Moyenne : <strong className="text-blue-600">{data.moyenne} / 20</strong></p>
                 <p className="text-lg">🎯 Taux de réussite : <strong className="text-green-600">{data.tauxReussite}%</strong></p>
                 <p className={`text-lg mt-2 font-semibold ${data.tauxReussite >= 50 ? "text-green-600" : "text-red-600"}`}>
@@ -72,16 +72,16 @@ const ReleveNotesPage = () => {
             </div>
 
             {/* 💬 Commentaire global du professeur */}
-            <div className="mt-6 p-6 bg-gray-100 rounded-lg shadow-md">
-                <h2 className="text-xl font-semibold text-gray-800">💬 Commentaire du professeur</h2>
-                <p className="mt-2 text-gray-600 italic">&quot;{data.commentaireGlobal}&quot;</p>
+            <div className="mt-6 p-6 bg-secondary rounded-lg shadow-md">
+                <h2 className="text-xl font-semibold text-gray/10">💬 Commentaire du professeur</h2>
+                <p className="mt-2 text-gray-400 italic">&quot;{data.commentaireGlobal}&quot;</p>
             </div>
 
 
             {/* Tableau des notes */}
-            <table className="mt-6 w-full border-collapse border border-gray-300">
+            <table className="mt-6 w-full border-collapse border border-secondary">
                 <thead>
-                    <tr className="bg-gray-200">
+                    <tr className="bg-secondary">
                         <th className="border border-gray-300 px-4 py-2">📄 Évaluation</th>
                         <th className="border border-gray-300 px-4 py-2">📝 Note</th>
                         <th className="border border-gray-300 px-4 py-2">📌 Statut</th>

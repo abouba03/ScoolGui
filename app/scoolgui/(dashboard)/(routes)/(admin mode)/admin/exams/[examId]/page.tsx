@@ -30,7 +30,7 @@ const ExamenIdPage = async ({ params }: { params: { examId: string } }) => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex flex-col gap-y-2">
           <h1 className="text-2xl font-medium">Gestion de l&apos;examen</h1>
-          <span className="text-sm text-slate-700">
+          <span className="text-sm text-slate/10">
             Remplir tous les champs requis {completionText}
           </span>
         </div>
