@@ -47,7 +47,12 @@ export async function GET(
       return NextResponse.json({ error: "Examen non trouvé." }, { status: 404 });
     }
 
-    return NextResponse.json(examen);
+    return NextResponse.json({
+      id: examen.id,
+      nom: examen.nom,
+      description: examen.description,
+      matieres: examen.matieres,
+    });
   } catch (error) {
     console.error("[EXAM_GET_ERROR]", error);
     return NextResponse.json({ error: "Erreur interne." }, { status: 500 });

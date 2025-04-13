@@ -22,7 +22,9 @@ const formSchema = z.object({
 });
 
 interface PriceFormProps {
-  initialData: { price: number | null };
+  initialData: { price: number | null,
+    isFree: boolean
+   };
   courseId: string;
 }
 
@@ -34,13 +36,13 @@ export const PriceForm = ({ initialData, courseId }: PriceFormProps) => {
     resolver: zodResolver(formSchema),
     defaultValues: {
       price: initialData.price ?? null, // Par défaut, cours gratuit si aucune donnée initiale
-      isFree: initialData.price === null,
+      isFree: initialData.isFree === true,
     },
   });
 
   const handleFreeToggle = (isFree: boolean) => {
     form.setValue("isFree", isFree);
-    form.setValue("price", isFree ? null : 0); // Définir un prix par défaut si ce n'est plus gratuit
+    form.setValue("price", isFree ? null : 1000); // Définir un prix par défaut si ce n'est plus gratuit
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {

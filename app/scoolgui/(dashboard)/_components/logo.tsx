@@ -6,7 +6,8 @@ export const Logo = () => {
             height={130}
             width={130}
             alt="logo du site"
-            src="/logo.svg"
+            src="/test-logo.png"
+            className="w-auto h-[70%]"
         />
     )
 }

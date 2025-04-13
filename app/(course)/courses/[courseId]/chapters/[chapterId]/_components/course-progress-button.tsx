@@ -1,4 +1,4 @@
-
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\(course)\courses\[courseId]\chapters\[chapterId]\_components\course-progress-button.tsx
 "use client"
 
 import axios from "axios";

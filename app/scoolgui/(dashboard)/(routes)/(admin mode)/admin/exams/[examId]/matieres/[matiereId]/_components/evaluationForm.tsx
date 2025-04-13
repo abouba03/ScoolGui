@@ -8,11 +8,13 @@ import toast from "react-hot-toast";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
+import Editor from "@/components/editor"; // Importation du composant Editor
+import DOMPurify from 'dompurify';
+
 
 type Evaluation = {
     id: string;
@@ -78,7 +80,6 @@ export const EvaluationForm = ({ examId, matiereId }: { examId: string; matiereI
         },
     });
 
-
     const { control, handleSubmit, reset, watch } = form;
     const { fields, append, remove } = useFieldArray({ control, name: "questions" });
 
@@ -92,7 +93,7 @@ export const EvaluationForm = ({ examId, matiereId }: { examId: string; matiereI
                     const transformedEvaluation = {
                         ...evaluations[0],
                         title: evaluations[0].nom, // Ajoutez ceci pour inclure le titre
-                    duration: evaluations[0].duree, 
+                        duration: evaluations[0].duree,
                         questions: evaluations[0].exercices.map((exercice: any) => ({
                             text: exercice.texte,
                             type: exercice.type,
@@ -121,78 +122,70 @@ export const EvaluationForm = ({ examId, matiereId }: { examId: string; matiereI
         fetchEvaluation();
     }, [examId, matiereId, reset]);
 
+    const onSubmit = async (values: z.infer<typeof formSchema>) => {
+        const payload = {
+            examId,
+            matiereId,
+            title: values.title,
+            description: values.description || "",
+            duration: values.duration,
+            questions: values.questions.map((q) => ({
+                text: q.text,
+                type: q.type,
+                points: q.points,
+                isTrue: q.type === "TRUE_FALSE" ? q.isTrue : undefined,
+                options: q.type === "QCM" ? q.options?.map((opt) => ({
+                    text: opt.text,
+                    isCorrect: opt.isCorrect,
+                })) : undefined, // Options seulement pour QCM
+            })),
+        };
 
- 
+        try {
+            setIsLoading(true);
+            let updatedEvaluation: Evaluation | null = null;
 
-const onSubmit = async (values: z.infer<typeof formSchema>) => {
+            if (existingEvaluation) {
+                const response = await axios.put(
+                    `/api/examens/${examId}/matieres/${matiereId}/evaluations/${existingEvaluation.id}`,
+                    payload
+                );
+                updatedEvaluation = response.data;
+                toast.success("Évaluation mise à jour avec succès !");
+            } else {
+                const response = await axios.post(
+                    `/api/examens/${examId}/matieres/${matiereId}/evaluations`,
+                    payload
+                );
+                updatedEvaluation = response.data;
+                toast.success("Évaluation créée avec succès !");
+            }
 
-    console.log("ABOUBAAAAAAAAA Valeurs soumises :", values);
+            // Rafraîchir la page avec Next.js après soumission
+            window.location.reload();
 
-    const payload = {
-        examId,
-        matiereId,
-        title: values.title,
-        description: values.description || "",
-        duration: values.duration,
-        questions: values.questions.map((q) => ({
-            text: q.text,
-            type: q.type,
-            points: q.points,
-            isTrue: q.type === "TRUE_FALSE" ? q.isTrue : undefined,
-            options: q.type === "QCM" ? q.options?.map((opt) => ({
-                text: opt.text,
-                isCorrect: opt.isCorrect,
-            })) : undefined, // Options seulement pour QCM
-        })),
+            // Mettez à jour l'état et réinitialisez le formulaire
+            setExistingEvaluation(updatedEvaluation);
+
+            if (updatedEvaluation) {
+                reset({
+                    ...updatedEvaluation,
+                    questions: Array.isArray(updatedEvaluation.questions)
+                        ? updatedEvaluation.questions.map((q) => ({
+                            ...q,
+                            type: q.type as "QCM" | "TRUE_FALSE" | "AUDIO" | "FICHIER", // Cast explicite
+                        }))
+                        : [],
+                });
+            }
+            setIsEditing(false); // Bascule en mode prévisualisation
+        } catch (error) {
+            console.error("Erreur :", error);
+            toast.error("Une erreur est survenue.");
+        } finally {
+            setIsLoading(false);
+        }
     };
-
-    try {
-        setIsLoading(true);
-        let updatedEvaluation: Evaluation | null = null;
-
-        if (existingEvaluation) {
-            const response = await axios.put(
-                `/api/examens/${examId}/matieres/${matiereId}/evaluations/${existingEvaluation.id}`,
-                payload
-            );
-            updatedEvaluation = response.data;
-            toast.success("Évaluation mise à jour avec succès !");
-        } else {
-            const response = await axios.post(
-                `/api/examens/${examId}/matieres/${matiereId}/evaluations`,
-                payload
-            );
-            updatedEvaluation = response.data;
-            toast.success("Évaluation créée avec succès !");
-        }
-
-        // 🔹 Rafraîchir la page avec Next.js après soumission
-        window.location.reload()	// ✅ Met à jour la page sans recharger complètement
-
-        // Mettez à jour l'état et réinitialisez le formulaire
-        setExistingEvaluation(updatedEvaluation);
-
-        if (updatedEvaluation) {
-            reset({
-                ...updatedEvaluation,
-                questions: Array.isArray(updatedEvaluation.questions)
-                    ? updatedEvaluation.questions.map((q) => ({
-                        ...q,
-                        type: q.type as "QCM" | "TRUE_FALSE" | "AUDIO" | "FICHIER", // Cast explicite
-                    }))
-                    : [],
-            });
-        }
-        setIsEditing(false); // Bascule en mode prévisualisation
-    } catch (error) {
-        console.error("Erreur :", error);
-        toast.error("Une erreur est survenue.");
-    } finally {
-        setIsLoading(false);
-    }
-    console.log(payload);
-};
-
 
     const handleAddOption = (index: number) => {
         const updatedOptions = [
@@ -206,6 +199,7 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
         const updatedOptions = watch(`questions.${index}.options`)?.filter((_, i) => i !== optionIndex) || [];
         form.setValue(`questions.${index}.options`, updatedOptions);
     };
+
     return (
         <div className="p-6 bg-primary/10 rounded-lg shadow-lg max-w-4xl mx-auto space-y-6">
             <h2 className="text-2xl font-bold text-center text-gray/10">
@@ -215,15 +209,23 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
             {!isEditing && existingEvaluation && (
                 <div className="space-y-4">
                     <h3 className="text-xl font-semibold">Titre : {existingEvaluation.nom}</h3>
-                    <p>Description : {existingEvaluation.description}</p>
+                    <div
+                        className="prose" // Utilisez une classe comme "prose" pour styliser le contenu HTML
+                        dangerouslySetInnerHTML={{
+                            __html: existingEvaluation.description || "Aucune description définie.",
+                        }}
+                    />
                     <p>Durée : {existingEvaluation.duree} minutes</p>
                     <ul className="space-y-3">
                         {existingEvaluation?.questions?.length ? (
                             existingEvaluation.questions.map((q, idx) => (
                                 <li key={idx} className="border rounded-lg p-4 bg-primary/10">
-                                    <p>
-                                        <strong>Question {idx + 1}:</strong> {q.text}
-                                    </p>
+                                    <div
+                                        className="prose flex gap-2 flex-col" // Utilisez une classe comme "prose" pour styliser le contenu HTML
+                                        dangerouslySetInnerHTML={{
+                                            __html: `<strong>Question ${idx + 1}:  </strong> ${q.text}`,
+                                        }}
+                                    />
                                     <p>Type : {q.type}</p>
                                     <p>Points : {q.points}</p>
                                     {q.type === "QCM" && (
@@ -233,7 +235,8 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                                                 <ul className="list-disc ml-4">
                                                     {q.options.map((opt, optIdx) => (
                                                         <li key={optIdx} className={opt.isCorrect ? "text-green-600" : ""}>
-                                                            {opt.text}
+                                                            {/* Affichez le texte de l'option de manière sécurisée */}
+                                                            <div dangerouslySetInnerHTML={{ __html: opt.text || "" }} />
                                                         </li>
                                                     ))}
                                                 </ul>
@@ -250,7 +253,6 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                         )}
                     </ul>
 
-
                     <Button onClick={() => setIsEditing(true)} className="mt-4">
                         <Pencil className="mr-2 h-4 w-4" />
                         Modifier Évaluation
@@ -261,7 +263,6 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
             {isEditing && (
                 <Form {...form}>
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                        {/* Formulaire complet */}
                         <FormField control={form.control} name="title" render={({ field }) => (
                             <FormItem>
                                 <label className="block text-gray/10 text-lg">Titre</label>
@@ -276,7 +277,10 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                             <FormItem>
                                 <label className="block text-gray/10 text-lg">Description</label>
                                 <FormControl>
-                                    <Textarea placeholder="Description de l'évaluation" {...field} />
+                                    <Editor
+                                        value={field.value || ""}
+                                        onChange={(value) => field.onChange(value)}
+                                    />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -317,7 +321,10 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                                         <FormItem>
                                             <label className="block text-gray/10">Texte</label>
                                             <FormControl>
-                                                <Textarea placeholder="Texte de la question" {...field} />
+                                                <Editor
+                                                    value={field.value}
+                                                    onChange={(value) => field.onChange(value)}
+                                                />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -362,7 +369,10 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                                                         render={({ field }) => (
                                                             <FormItem>
                                                                 <FormControl>
-                                                                    <Input placeholder="Texte de l'option" {...field} />
+                                                                    <Editor
+                                                                        value={field.value || ""} // Utilise une chaîne vide si field.value est undefined
+                                                                        onChange={(value) => field.onChange(value)}
+                                                                    />
                                                                 </FormControl>
                                                                 <FormMessage />
                                                             </FormItem>
@@ -392,14 +402,13 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                                                     </Button>
                                                 </div>
                                             ))}
-                                            <Button 
+                                            <Button
                                                 className="bg-primary/15"
                                                 onClick={() => handleAddOption(index)} type="button" variant="ghost">
                                                 <Plus /> Ajouter une option
                                             </Button>
                                         </div>
                                     )}
-
 
                                     {watch(`questions.${index}.type`) === "TRUE_FALSE" && (
                                         <div className="mt-6">
@@ -426,7 +435,6 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                                                     </label>
                                                 </div>
                                             )} />
-
                                         </div>
                                     )}
 
@@ -457,8 +465,6 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
                         <Button type="submit" className="w-full">
                             {isLoading ? "Chargement..." : "Soumettre l'évaluation"}
                         </Button>
-
-
                     </form>
                 </Form>
             )}

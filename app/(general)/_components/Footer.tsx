@@ -1,0 +1,55 @@
+"use client";
+
+import { Facebook, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export const Footer = () => {
+  return (
+    <footer className="w-full bg-blue-950 backdrop-blur-lg border-t border-white/10 mt-24 text-slate-300">
+      <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 text-sm">
+        {/* Bloc logo */}
+        <div>
+          <h2 className="text-xl font-bold mb-4">ScoolGui</h2>
+          <p className="text-muted-foreground">
+            ScoolGui est votre partenaire éducatif en ligne, alliant innovation et accessibilité pour une expérience d’apprentissage unique.
+          </p>
+        </div>
+
+        {/* Liens rapides */}
+        <div>
+          <h3 className="text-base font-semibold mb-3">Liens rapides</h3>
+          <ul className="space-y-2">
+            <li><a href="#acceuil" className="hover:underline">Accueil</a></li>
+            <li><a href="#infos" className="hover:underline">Infos</a></li>
+            <li><a href="#services" className="hover:underline">Services</a></li>
+            <li><a href="#about" className="hover:underline">À propos</a></li>
+          </ul>
+        </div>
+
+        {/* Contact */}
+        <div>
+          <h3 className="text-base font-semibold mb-3">Contact</h3>
+          <ul className="space-y-2 text-muted-foreground">
+            <li className="flex items-center gap-2"><Mail className="w-4 h-4" /> support@scoolgui.com</li>
+            <li className="flex items-center gap-2"><Phone className="w-4 h-4" /> +224 123 456 789</li>
+            <li className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Conakry, Guinée</li>
+          </ul>
+        </div>
+
+        {/* Réseaux sociaux */}
+        <div>
+          <h3 className="text-base font-semibold mb-3">Suivez-nous</h3>
+          <div className="flex space-x-4">
+            <a href="#" className="hover:text-blue-500"><Facebook /></a>
+            <a href="#" className="hover:text-sky-400"><Twitter /></a>
+            <a href="#" className="hover:text-blue-700"><Linkedin /></a>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 text-center py-4 text-muted-foreground text-xs">
+        © {new Date().getFullYear()} ScoolGui. Tous droits réservés.
+      </div>
+    </footer>
+  );
+};

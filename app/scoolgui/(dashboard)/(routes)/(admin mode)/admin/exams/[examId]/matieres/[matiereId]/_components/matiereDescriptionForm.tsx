@@ -10,7 +10,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Textarea } from "@/components/ui/textarea";
+import Editor from "@/components/editor";  // Importation du composant Editor
 
 interface MatiereDescriptionFormProps {
   initialData: {
@@ -69,9 +69,10 @@ export const MatiereDescriptionForm = ({
             "text-sm mt-2",
             !currentDescription && "text-slate-500 italic"
           )}
-        >
-          {currentDescription || "Aucune description définie."}
-        </div>
+          dangerouslySetInnerHTML={{
+            __html: currentDescription || "Aucune description définie.",
+          }}
+        />
       )}
       {isEditing && (
         <Form {...form}>
@@ -82,9 +83,10 @@ export const MatiereDescriptionForm = ({
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Textarea
-                      placeholder="Entrez une description pour la matière"
-                      {...field}
+                    {/* Utilisation de l'éditeur ici */}
+                    <Editor
+                      value={field.value} // Liaison avec Quill
+                      onChange={(value) => field.onChange(value)} // Mise à jour du champ
                     />
                   </FormControl>
                   <FormMessage />

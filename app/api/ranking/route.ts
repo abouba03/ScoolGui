@@ -1,14 +1,15 @@
+// C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\api\ranking\route.ts
 import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET() {
     try {
-        // 🔹 Récupération des utilisateurs avec leurs scores
         const leaderboard = await prisma.userEvaluation.findMany({
-            where: { score: { not: null } }, // Ne récupérer que les évaluations notées
+            where: { score: { not: null } },
             include: {
                 user: {
                     select: {
+                        id: true, // ✅ Ajout de l'id
                         firstName: true,
                         lastName: true,
                         academicLevel: true,
@@ -18,33 +19,32 @@ export async function GET() {
             },
         });
 
-        // 🔹 Définition du type explicite
         type UserScoreData = {
+            id: string;
             name: string;
             class: string;
             avatar: string;
             scores: number[];
         };
 
-        // 🔹 Regrouper les scores par utilisateur
-        const userScores: Record<string, UserScoreData> = {}; // ✅ Correction ici
+        const userScores: Record<string, UserScoreData> = {};
 
         leaderboard.forEach((entry) => {
-            const userId = `${entry.user.firstName} ${entry.user.lastName}`;
-            if (!userScores[userId]) {
-                userScores[userId] = {
-                    name: userId,
-                    class: entry.user.academicLevel || "Inconnu",
-                    avatar: entry.user.image || "/default-avatar.png",
+            const user = entry.user;
+            if (!userScores[user.id]) {
+                userScores[user.id] = {
+                    id: user.id,
+                    name: `${user.firstName ?? "Inconnu"} ${user.lastName ?? ""}`,
+                    class: user.academicLevel || "Inconnu",
+                    avatar: user.image || "/default-avatar.png",
                     scores: [],
                 };
             }
             if (entry.score !== null) {
-                userScores[userId].scores.push(entry.score);
+                userScores[user.id].scores.push(entry.score);
             }
         });
 
-        // 🔹 Calcul de la moyenne et tri des résultats
         const ranking = Object.values(userScores)
             .map((user) => ({
                 ...user,
@@ -56,7 +56,7 @@ export async function GET() {
                     : "0.00",
                 examsCompleted: user.scores.length,
             }))
-            .sort((a, b) => parseFloat(b.averageScore) - parseFloat(a.averageScore)) // Tri par moyenne décroissante
+            .sort((a, b) => parseFloat(b.averageScore) - parseFloat(a.averageScore))
             .map((user, index) => ({ rank: index + 1, ...user }));
 
         return NextResponse.json(ranking);

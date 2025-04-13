@@ -1,24 +1,13 @@
-import { Chapter, Course, UserProgress } from "@prisma/client"
+import { Chapter, Course, UserProgress } from "@prisma/client";
 
 import { NavbarRoutes } from "@/components/navbar-routes";
-
 import { CourseMobileSidebar } from "./course-mobile-sidebar";
 import { ModeToggle } from "@/components/mode-toggle";
-
-// interface CourseNavbarProps {
-//   course: Course & {
-//     chapters: (Chapter & {
-//       userProgress: UserProgress[] | null;
-//     })[];
-//   };
-//   progressCount: number;
-// };
-
 
 interface CourseNavbarProps {
   course: Course & {
     chapters: (Chapter & {
-      userProgresses: UserProgress[] | null; // Cohérence ici
+      userProgresses: UserProgress[] | null;
     })[];
   };
   progressCount: number;
@@ -29,15 +18,16 @@ export const CourseNavbar = ({
   progressCount,
 }: CourseNavbarProps) => {
   return (
-    <div className=" px-4 border-b h-full flex items-center bg-primary/10 shadow-sm">
+    <div className="fixed top-0 left-0 z-50 w-full  -4 border-b bg-white shadow-sm flex items-center justify-between backdrop-blur-md">
       <CourseMobileSidebar
         course={course}
         progressCount={progressCount}
       />
-      <NavbarRoutes />  
-      <div className="ml-3">
+
+      <div className="flex items-center gap-x-4 ml-auto">
+        <NavbarRoutes />
         <ModeToggle />
-      </div>    
+      </div>
     </div>
-  )
-}
+  );
+};

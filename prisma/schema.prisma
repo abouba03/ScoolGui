@@ -43,14 +43,14 @@ enum Role {
 }
 
 model Course {
-  id          String  @id @default(uuid())
-  userId      String
-  clerkId     String // Garder ce champ clerkId
-  title       String  @db.Text
-  description String? @db.Text
-  imageUrl    String? @db.Text
+  id            String  @id @default(uuid())
+  userId        String
+  clerkId       String // Garder ce champ clerkId
+  title         String  @db.Text
+  description   String? @db.Text
+  imageUrl      String? @db.Text   
   price       Float?
-  isFree      Boolean @default(true) // Ajoutez ce champ ici
+  isFree      Boolean @default(true) 
   isPublished Boolean @default(false)
 
   categoryId String?
@@ -86,8 +86,9 @@ model Chapter {
   position    Int
   isPublished Boolean @default(false)
   isFree      Boolean @default(false)
-
-  muxData MuxData?
+  slideContent Json?  // 👈 Le contenu des slides (format JSON)
+  displayType  ChapterDisplayType @default(VIDEO) // 👈 VIDEO ou SLIDES
+  // muxData MuxData?
 
   courseId String
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -100,14 +101,16 @@ model Chapter {
   @@index([courseId])
 }
 
-model MuxData {
-  id         String  @id @default(uuid())
-  assetId    String
-  playbackId String?
 
-  chapterId String  @unique
-  chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-}
+
+// model MuxData {
+//   id         String  @id @default(uuid())
+//   assetId    String
+//   playbackId String?
+
+//   chapterId String  @unique
+//   chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+// }
 
 model Quiz {
   id          String           @id @default(uuid())
@@ -438,4 +441,9 @@ enum TypeExamen {
   BEPC
   BAC
   STANDART
+}
+
+enum ChapterDisplayType {
+  VIDEO
+  SLIDES
 }

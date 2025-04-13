@@ -44,7 +44,7 @@ export default function PayButton({ examenId, isFree = false, prix }: {
           isFree ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"
         }`}
       >
-        {isLoading ? "Chargement..." : isFree ? "🎯 Voir les matières" : `💳 Payer ${prix}€`}
+        {isLoading ? "Chargement..." : isFree ? "🎯 Voir les matières" : `💳 Payer ${prix}GNF`}
       </button>
     );
   }

@@ -65,6 +65,26 @@ body,
   height: 100%;
 }
 
+/* Appliquez le style de la liste ordonnée */
+ol {
+  list-style-type: decimal; /* Assurez-vous que la numérotation est appliquée */
+  padding-left: 1.5rem; /* Espacement à gauche pour la liste */
+}
+
+ol li {
+  margin-bottom: 0.5rem; /* Espacement entre les éléments */
+}
+
+/* Appliquez également des styles pour une bonne présentation des listes dans Quill */
+.ql-editor ol {
+  list-style-type: decimal; /* Applique la numérotation sur Quill */
+  padding-left: 1.5rem;
+}
+
+.ql-editor li {
+  margin-bottom: 0.5rem;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -73,3 +93,4 @@ body,
     @apply bg-background text-foreground;
   }
 }
+

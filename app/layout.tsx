@@ -18,7 +18,6 @@ export const metadata: Metadata = {
   title: "ScoolGui",
   description: "La plateforme d'etude pour une Guinée meilleure",
 };
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,12 +26,17 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="fr">
-        <body className={inter.className} >
+        <head>
+          {/* ✅ Favicon ici */}
+          <link className='w-[100%]' rel="icon" href="/favicon/favicon.png" type="image/png" />
+        </head>
+        <body className={inter.className}>
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
             enableSystem
-            disableTransitionOnChange>
+            disableTransitionOnChange
+          >
             {children}
           </ThemeProvider>
         </body>

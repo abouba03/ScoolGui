@@ -34,7 +34,9 @@ export const getDashboardCourses = async (userId: string): Promise<DashboardCour
       }
     });
 
-    const courses = purchasedCourses.map((purchase) => purchase.course) as CourseWithProgressWithCategory[];
+    const courses = purchasedCourses
+      .map((purchase) => purchase.course)
+      .filter((course): course is CourseWithProgressWithCategory => course !== null);
 
     for (let course of courses) {
       const progress = await getProgress(userId, course.id);

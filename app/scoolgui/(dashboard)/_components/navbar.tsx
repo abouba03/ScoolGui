@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import { NavbarRoutes } from "@/components/navbar-routes"
-import { MobileSidebar } from "./mobile-sidebar"
-import { ModeToggle } from "@/components/mode-toggle"
+import { NavbarRoutes } from "@/components/navbar-routes";
+import { MobileSidebar } from "./mobile-sidebar";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export const Navbar = () => {
-    return (
-        <div className="p-4 border-b h-full flex items-center bg-secondary shadow-sm z-50">
-            <MobileSidebar />
-            <NavbarRoutes />
-            <div className="ml-3">
-                <ModeToggle />
-            </div>
-        </div>
-    )
-}
+  return (
+    <div className="fixed top-0 left-0 z-50 w-full h-16 px-4 border-b bg-secondary shadow-sm backdrop-blur-sm flex items-center justify-between">
+      <MobileSidebar />
+
+      <div className="flex items-center gap-x-4 ml-auto">
+        <NavbarRoutes />
+      </div>
+    </div>
+  );
+};

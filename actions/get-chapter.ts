@@ -16,7 +16,7 @@ export const getChapter = async ({
     const purchase = await prisma.purchase.findUnique({
       where: {
         clerkId_courseId: {
-          clerkId: clerkId,
+          clerkId,
           courseId,
         },
       },
@@ -28,8 +28,9 @@ export const getChapter = async ({
         id: courseId,
       },
       select: {
+        id: true,
         price: true,
-        isFree: true, // Inclut le champ `isFree`
+        isFree: true,
       },
     });
 
@@ -38,13 +39,22 @@ export const getChapter = async ({
         id: chapterId,
         isPublished: true,
       },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        videoUrl: true,
+        isFree: true,
+        position: true,
+        displayType: true,   // ✅ utilisé dans le if displayType === "VIDEO" ou "SLIDES"
+        slideContent: true,  // ✅ utilisé pour afficher les slides
+      },
     });
 
     if (!chapter || !course) {
       throw new Error("Chapter or course not found");
     }
 
-    let muxData = null;
     let attachments: Attachment[] = [];
     let nextChapter: Chapter | null = null;
 
@@ -53,22 +63,19 @@ export const getChapter = async ({
         where: {
           courseId: courseId,
         },
+        orderBy: {
+          // createdAt: "desc", // Assurez-vous que createdAt est bien un champ dans votre modèle de données.
+        },
       });
     }
 
     if (chapter.isFree || purchase) {
-      muxData = await prisma.muxData.findUnique({
-        where: {
-          chapterId: chapterId,
-        },
-      });
-
       nextChapter = await prisma.chapter.findFirst({
         where: {
-          courseId: courseId,
+          courseId,
           isPublished: true,
           position: {
-            gt: chapter?.position,
+            gt: chapter.position,
           },
         },
         orderBy: {
@@ -86,10 +93,17 @@ export const getChapter = async ({
       },
     });
 
+    // Définir explicitement le type de 'slides' pour éviter l'erreur
+    let slides: { content: string }[] = [];
+    if (chapter.slideContent) {
+      slides = (chapter.slideContent as { content: string }[]).map(item => ({
+        content: item.content || "",  // Assurer que chaque item a un champ 'content' de type string
+      }));
+    }
+
     return {
-      chapter,
-      course, // `course` inclut maintenant `isFree`
-      muxData,
+      chapter: { ...chapter, slideContent: slides },
+      course,
       attachments,
       nextChapter,
       userProgress,
@@ -100,7 +114,6 @@ export const getChapter = async ({
     return {
       chapter: null,
       course: null,
-      muxData: null,
       attachments: [],
       nextChapter: null,
       userProgress: null,

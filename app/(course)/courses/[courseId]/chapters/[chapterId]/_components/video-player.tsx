@@ -1,17 +1,17 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\(course)\courses\[courseId]\chapters\[chapterId]\_components\video-player.tsx
 "use client";
 
 import axios from "axios";
-import MuxPlayer from "@mux/mux-player-react";
-import { useState } from "react";
-import { toast } from "react-hot-toast";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
 import { Loader2, Lock } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useConfettiStore } from "@/hooks/use-confetti-store";
 
 interface VideoPlayerProps {
-  playbackId: string;
+  videoUrl: string;
   courseId: string;
   chapterId: string;
   nextChapterId?: string;
@@ -21,7 +21,7 @@ interface VideoPlayerProps {
 };
 
 export const VideoPlayer = ({
-  playbackId,
+  videoUrl,
   courseId,
   chapterId,
   nextChapterId,
@@ -32,6 +32,7 @@ export const VideoPlayer = ({
   const [isReady, setIsReady] = useState(false);
   const router = useRouter();
   const confetti = useConfettiStore();
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const onEnd = async () => {
     try {
@@ -48,41 +49,40 @@ export const VideoPlayer = ({
         router.refresh();
 
         if (nextChapterId) {
-          router.push(`/courses/${courseId}/chapters/${nextChapterId}`)
+          router.push(`/courses/${courseId}/chapters/${nextChapterId}`);
         }
       }
     } catch {
       toast.error("Something went wrong");
     }
-  }
+  };
 
   return (
-    <div className="relative aspect-video">
+    <div className="relative aspect-video bg-black">
       {!isReady && !isLocked && (
         <div className="absolute inset-0 flex items-center justify-center bg-primary/10">
           <Loader2 className="h-8 w-8 animate-spin text-primary/10" />
         </div>
       )}
       {isLocked && (
-        <div className="absolute inset-0 flex items-center justify-center bg-primary/10 flex-col gap-y-2 text-primary/10">
+        <div className="absolute inset-0 flex items-center justify-center bg-primary/10 flex-col gap-y-2 text-primary/10 z-10">
           <Lock className="h-8 w-8" />
-          <p className="text-sm">
-            This chapter is locked
-          </p>
+          <p className="text-sm">Ce chapitre est verrouillé</p>
         </div>
       )}
       {!isLocked && (
-        <MuxPlayer
-          title={title}
-          className={cn("bg-primary/10",
-            !isReady && "hidden"
-          )}
+        <video
+          ref={videoRef}
+          className={cn("w-full h-full object-cover rounded-md", !isReady && "hidden")}
+          controls
+          autoPlay
           onCanPlay={() => setIsReady(true)}
           onEnded={onEnd}
-          autoPlay
-          playbackId={playbackId}
-        />
+        >
+          <source src={videoUrl} type="video/mp4" />
+          Votre navigateur ne supporte pas la lecture de vidéo.
+        </video>
       )}
     </div>
-  )
-}
+  );
+};

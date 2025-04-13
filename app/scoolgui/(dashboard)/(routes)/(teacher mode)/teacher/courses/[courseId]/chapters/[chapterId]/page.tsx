@@ -1,10 +1,10 @@
 //C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\(routes)\(teacher mode)\teacher\courses\[courseId]\chapters\[chapterId]\page.tsx
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
-
 import { prisma } from "@/lib/db";
 import Link from "next/link";
-import { ArrowLeft, Eye, LayoutDashboard, Video } from "lucide-react";
+import { ArrowLeft, Eye, LayoutDashboard, Video, FileText } from "lucide-react";
+
 import { IconBadge } from "@/components/icon-badge";
 import { ChapterTitleForm } from "./_components/chapter-title-form";
 import { ChapterDescriptionForm } from "./_components/chapter-description-form";
@@ -12,132 +12,149 @@ import { ChapterAccessForm } from "./_components/chapter-access-form";
 import { ChapterVideoForm } from "./_components/chapter-video-form";
 import { Banner } from "@/components/banner";
 import { ChapterActions } from "./_components/chapter-actions";
+import { ChapterPresentationForm } from "./_components/chapter-presentation-form";
+import { ChapterDisplayForm } from "./_components/chapter-display-form";
 
 const ChapterIdPage = async ({
-    params
+  params,
 }: {
-    params: { courseId: string; chapterId: string }
+  params: { courseId: string; chapterId: string };
 }) => {
-    const { userId } = auth();
+  const { userId } = auth();
 
-    if (!userId) {
-        return redirect("/");
-    }
+  if (!userId) {
+    return redirect("/");
+  }
 
-    const chapter = await prisma.chapter.findUnique({
-        where: {
-            id: params.chapterId,
-            courseId: params.courseId
-        },
-        include: {
-            muxData: true,
-        },
-    });
+  const chapter = await prisma.chapter.findUnique({
+    where: {
+      id: params.chapterId,
+      courseId: params.courseId,
+    },
+  });
 
-    if (!chapter) {
-        return redirect("/")
-    }
+  if (!chapter) {
+    return redirect("/");
+  }
 
-    const requireFields= [
-        chapter.title,
-        chapter.description,
-        chapter.videoUrl,
-    ];
+  const requireFields =
+    chapter.displayType === "VIDEO"
+      ? [chapter.title, chapter.description, chapter.videoUrl]
+      : [chapter.title, chapter.description];
 
-    const totalFields = requireFields.length;
-    const completedFields = requireFields.filter(Boolean).length;
+  const totalFields = requireFields.length;
+  const completedFields = requireFields.filter(Boolean).length;
+  const completionText = `(${completedFields}/${totalFields})`;
+  const isComplete = requireFields.every(Boolean);
 
-    const completionText = `(${completedFields}/${totalFields})`;
-        
-    const isComplete = requireFields.every(Boolean)
-
-    return ( 
-        <>
-            {!chapter.isPublished && (
-                <Banner 
-                  variant="warning"
-                  label="Ce chapitre est non publié. Il ne sera pas visible dans le cours"
-                />
-            )}
-            <div className="p-6">
-                <div className="flex items-center justify-between">
-                    <div className="w-full">
-                        <Link
-                        href={`/scoolgui/teacher/courses/${params.courseId}`}
-                        className="flex items-center text-sm hover:opacity-75 transition mb-6"
-                        >
-                            <ArrowLeft className="h-4 w-4 mr-2" />
-                            Retour à la configuration du cours
-                        </Link>
-                        <div className="flex items-center justify-between w-full">
-                            <div className="flex flex-col gap-y-2">
-                                <h1 className="text-2xl front-medium">
-                                    Création de chapitre
-                                </h1>
-                                <span className="text-sm text-slate-700">
-                                    Complétez tous les champs {completionText}
-                                </span>
-                            </div>
-                            <ChapterActions 
-                              disabled={!isComplete}
-                              courseId={params.courseId}
-                              chapterId={params.chapterId}
-                              isPublished={chapter.isPublished}
-                            />
-                        </div>
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-16">
-                    <div className="space-y-4">
-                        <div>
-                            <div className="flex items-center gap-x-2">
-                                <IconBadge icon={LayoutDashboard} />
-                                <h2 className="text-xl">
-                                    Personnalisez votre chapitre
-                                </h2>
-                            </div>
-                            <ChapterTitleForm
-                            initialData={chapter}
-                            courseId={params.courseId}
-                            chapterId={params.chapterId}
-                            />
-                            <ChapterDescriptionForm 
-                            initialData={chapter}
-                            courseId={params.courseId}
-                            chapterId={params.chapterId}
-                            />
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-x-2">
-                                <IconBadge icon={Eye} />
-                                <h2 className="text-xl">
-                                    {`Paramètres d'accès`}
-                                </h2>
-                            </div>
-                            <ChapterAccessForm 
-                            initialData={chapter}
-                            courseId={params.courseId}
-                            chapterId={params.chapterId}
-                            />
-                        </div>
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-x-2">
-                            <IconBadge icon={Video}/>
-                            <h2 className="text-xl">
-                                Ajouter une vidéo
-                            </h2>
-                        </div>
-                        <ChapterVideoForm 
-                        initialData={chapter}
-                        courseId={params.courseId}
-                        chapterId={params.chapterId}
-                        />
-                    </div>
-                </div>
+  return (
+    <>
+      {!chapter.isPublished && (
+        <Banner
+          variant="warning"
+          label="Ce chapitre est non publié. Il ne sera pas visible dans le cours"
+        />
+      )}
+      <div className="p-6">
+        <div className="flex items-center justify-between">
+          <div className="w-full">
+            <Link
+              href={`/scoolgui/teacher/courses/${params.courseId}`}
+              className="flex items-center text-sm hover:opacity-75 transition mb-6"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Retour à la configuration du cours
+            </Link>
+            <div className="flex items-center justify-between w-full">
+              <div className="flex flex-col gap-y-2">
+                <h1 className="text-2xl font-medium">Création de chapitre</h1>
+                <span className="text-sm text-slate-700">
+                  Complétez tous les champs {completionText}
+                </span>
+              </div>
+              <ChapterActions
+                disabled={!isComplete}
+                courseId={params.courseId}
+                chapterId={params.chapterId}
+                isPublished={chapter.isPublished}
+              />
             </div>
-        </>
-     );
-}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-16">
+          {/* Colonne gauche : titre, description, accès */}
+          <div className="space-y-4">
+            <div>
+              <div className="flex items-center gap-x-2">
+                <IconBadge icon={LayoutDashboard} />
+                <h2 className="text-xl">Personnalisez votre chapitre</h2>
+              </div>
+              <ChapterTitleForm
+                initialData={chapter}
+                courseId={params.courseId}
+                chapterId={params.chapterId}
+              />
+              <ChapterDescriptionForm
+                initialData={chapter}
+                courseId={params.courseId}
+                chapterId={params.chapterId}
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-x-2">
+                <IconBadge icon={Eye} />
+                <h2 className="text-xl">Paramètres d&apos;accès</h2>
+              </div>
+              <ChapterAccessForm
+                initialData={chapter}
+                courseId={params.courseId}
+                chapterId={params.chapterId}
+              />
+            </div>
+          </div>
+
+          {/* Colonne droite : choix du type de chapitre + formulaire correspondant */}
+          <div className="space-y-6">
+            <ChapterDisplayForm
+              chapterId={params.chapterId}
+              courseId={params.courseId}
+              initialType={chapter.displayType}
+            />
+
+            {chapter.displayType === "VIDEO" && (
+              <>
+                <div className="flex items-center gap-x-2">
+                  <IconBadge icon={Video} />
+                  <h2 className="text-xl">Ajouter une vidéo</h2>
+                </div>
+                <ChapterVideoForm
+                  initialData={chapter}
+                  courseId={params.courseId}
+                  chapterId={params.chapterId}
+                />
+              </>
+            )}
+
+            {chapter.displayType === "SLIDES" && (
+              <>
+                <div className="flex items-center gap-x-2">
+                  <IconBadge icon={FileText} />
+                  <h2 className="text-xl">Créer une présentation</h2>
+                </div>
+                <ChapterPresentationForm
+                  initialData={chapter}
+                  courseId={params.courseId}
+                  chapterId={params.chapterId}
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
 
 export default ChapterIdPage;

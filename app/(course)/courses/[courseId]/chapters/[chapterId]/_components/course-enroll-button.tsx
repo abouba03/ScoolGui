@@ -1,14 +1,14 @@
+// app/(course)/courses/[courseId]/chapters/[chapterId]/_components/course-enroll-button.tsx
 "use client";
 
 import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
-
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 
 interface CourseEnrollButtonProps {
-  price: number | null; // Peut être `null` pour un cours gratuit
+  price: number | null;
   isFree: boolean;
   courseId: string;
 }
@@ -24,18 +24,19 @@ export const CourseEnrollButton = ({
     try {
       setIsLoading(true);
 
-      if (isFree) {
-        // Si le cours est gratuit, effectuez un achat direct
-        await axios.post(`/api/courses/${courseId}/free-enroll`);
-        toast.success("Vous êtes inscrit avec succès !");
-        window.location.reload(); // Actualise la page après l'inscription
-      } else {
-        // Sinon, redirigez vers Stripe
-        const response = await axios.post(`/api/courses/${courseId}/checkout`);
+      const endpoint = isFree
+        ? `/api/courses/${courseId}/free-enroll`
+        : `/api/courses/${courseId}/checkout`;
+
+      const response = await axios.post(endpoint);
+
+      if (!isFree) {
         window.location.assign(response.data.url);
+      } else {
+        toast.success("Vous êtes inscrit avec succès !");
+        window.location.reload();
       }
     } catch (error) {
-      console.error("Erreur :", error);
       toast.error("Une erreur est survenue.");
     } finally {
       setIsLoading(false);

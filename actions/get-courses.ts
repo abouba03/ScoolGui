@@ -24,7 +24,7 @@ export const getCourses = async ({
     const courses = await prisma.course.findMany({
       where: {
         isPublished: true,
-        ...(title ? { title: { contains: title } } : {}),
+        ...(title ? { title: { contains: title,  mode: "insensitive" } } : {}),
         ...(categoryId ? { categoryId } : {}),
       },
       include: {

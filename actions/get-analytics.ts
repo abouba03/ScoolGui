@@ -13,7 +13,7 @@ const groupByCourse = (purchases: PurchaseWithCourse[]) => {
     if (!grouped[courseTitle]) {
       grouped[courseTitle] = 0;
     }
-    grouped[courseTitle] += purchase.course.price!;
+    grouped[courseTitle] += purchase.course.price ?? 0;
   });
 
   return grouped;
@@ -24,34 +24,38 @@ export const getAnalytics = async (userId: string) => {
     const purchases = await prisma.purchase.findMany({
       where: {
         course: {
-          clerkId: userId
-        }
+          clerkId: userId,
+        },
       },
       include: {
         course: true,
-      }
+      },
     });
 
-    const groupedEarnings = groupByCourse(purchases);
+    // ✅ On enlève les purchases sans course (course === null)
+    const validPurchases = purchases.filter((p): p is PurchaseWithCourse => p.course !== null);
+
+    const groupedEarnings = groupByCourse(validPurchases);
+
     const data = Object.entries(groupedEarnings).map(([courseTitle, total]) => ({
       name: courseTitle,
       total: total,
     }));
 
     const totalRevenue = data.reduce((acc, curr) => acc + curr.total, 0);
-    const totalSales = purchases.length;
+    const totalSales = validPurchases.length;
 
     return {
       data,
       totalRevenue,
       totalSales,
-    }
+    };
   } catch (error) {
     console.log("[GET_ANALYTICS]", error);
     return {
       data: [],
       totalRevenue: 0,
       totalSales: 0,
-    }
+    };
   }
-}
+};

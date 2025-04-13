@@ -27,7 +27,12 @@ const QuestionCard = ({
             {exercice.points} point{exercice.points > 1 ? "s" : ""}
           </span>
         </p>
-        <p className="font-semibold text-gray-800 text-center">{exercice.texte}</p>
+        <div
+          className="prose font-semibold text-center" // Utilisez une classe comme "prose" pour styliser le contenu HTML
+          dangerouslySetInnerHTML={{
+            __html: exercice.texte || "Aucune description définie.",
+          }}
+        />
       </div>
 
       {/* 📝 Type de Question */}
