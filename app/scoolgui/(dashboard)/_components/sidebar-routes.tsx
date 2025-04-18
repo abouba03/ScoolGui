@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart, ClipboardList, Layout, LibraryBig, List, Medal, Trophy, Settings } from "lucide-react";
+import { BarChart, ClipboardList, Layout, LibraryBig, List, Medal, Trophy, Settings, MessageCircleCodeIcon } from "lucide-react";
 import { SidebarItem } from "./sidebar-item";
 import { usePathname } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -11,11 +11,13 @@ const guestRoutes = [
   { icon: LibraryBig, label: "Mes cours", href: "/scoolgui/my-courses" },
   { icon: Trophy, label: "Tableau de Scores", href: "/scoolgui/ranking" },
   { icon: ClipboardList, label: "Tests", href: "/scoolgui/tests" },
+  { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" }
 ];
 
 const teacherRoutes = [
   { icon: List, label: "Courses", href: "/scoolgui/teacher/courses" },
   { icon: BarChart, label: "Analytics", href: "/scoolgui/teacher/analytics" },
+  { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" }
 ];
 
 const adminRoutes = [
@@ -23,6 +25,7 @@ const adminRoutes = [
   { icon: Settings, label: "Corrections examens", href: "/scoolgui/admin/corrections" },
   { icon: Settings, label: "Program", href: "/scoolgui/admin/program" },
   { icon: BarChart, label: "Analytics", href: "/scoolgui/admin/analytics" },
+  { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" }
 ];
 
 export const SidebarRoutes = () => {
