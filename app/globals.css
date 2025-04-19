@@ -67,18 +67,44 @@ body,
 
 /* Appliquez le style de la liste ordonnée */
 ol {
-  list-style-type: decimal; /* Assurez-vous que la numérotation est appliquée */
-  padding-left: 1.5rem; /* Espacement à gauche pour la liste */
+  list-style-type: decimal;
+  /* Assurez-vous que la numérotation est appliquée */
+  padding-left: 1.5rem;
+  /* Espacement à gauche pour la liste */
 }
 
 ol li {
-  margin-bottom: 0.5rem; /* Espacement entre les éléments */
+  margin-bottom: 0.5rem;
+  /* Espacement entre les éléments */
 }
 
 /* Appliquez également des styles pour une bonne présentation des listes dans Quill */
 .ql-editor ol {
-  list-style-type: decimal; /* Applique la numérotation sur Quill */
+  list-style-type: decimal;
+  /* Applique la numérotation sur Quill */
   padding-left: 1.5rem;
+}
+
+.destructive-button {
+  background-color: hsl(0, 84.2%, 60.2%);
+}
+
+.destructive-button:hover {
+  background-color: hsl(0, 84.2%, 60.2%/0.9);
+}
+
+::-webkit-scrollbar {
+  width: 0.2rem;
+  height: 0.3rem;
+}
+
+::-webkit-scrollbar-track {
+  background-color: hsl(var(--primary) / 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 1.5rem;
+  background: linear-gradient(to bottom, #004a93, #1e73be, #27b953);
 }
 
 .ql-editor li {
@@ -89,8 +115,8 @@ ol li {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
 }
-
