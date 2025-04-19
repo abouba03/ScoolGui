@@ -38,7 +38,7 @@ export const Categories = ({ items }: CategoriesProps) => {
     <div className="flex items-center gap-x-4">
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
-          <button className="flex items-center gap-x-2 px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 transition">
+          <button className="flex items-center gap-x-2 px-4 py-2 text-sm font-medium border border-gray-300 rounded-md shadow-sm hover:opacity-50 transition">
             <Menu className="w-4 h-4" />
             Catégories
           </button>

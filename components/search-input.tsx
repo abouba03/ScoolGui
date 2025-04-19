@@ -34,7 +34,7 @@ export const SearchInput = () => {
 
   return (
     <div className="relative w-full md:w-[80%] mx-auto">
-      <Search className="h-4 w-4 absolute top-3 left-3 text-slate-600" />
+      <Search className="h-4 w-4 absolute top-3 left-3" />
       <Input
         onChange={(e) => setValue(e.target.value)}
         value={value}
