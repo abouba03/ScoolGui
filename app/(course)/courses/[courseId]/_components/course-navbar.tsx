@@ -18,7 +18,7 @@ export const CourseNavbar = ({
   progressCount,
 }: CourseNavbarProps) => {
   return (
-    <div className="fixed top-0 left-0 z-50 w-full  -4 border-b bg-white shadow-sm flex items-center justify-between backdrop-blur-md">
+    <div className="fixed top-0 left-0 z-50 w-full h-16 px-4 border-b bg-secondary shadow-sm backdrop-blur-sm flex items-center justify-between">
       <CourseMobileSidebar
         course={course}
         progressCount={progressCount}
