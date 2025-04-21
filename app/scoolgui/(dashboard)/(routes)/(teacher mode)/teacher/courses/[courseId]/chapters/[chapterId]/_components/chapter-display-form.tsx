@@ -31,7 +31,7 @@ export const ChapterDisplayForm = ({ chapterId, courseId, initialType }: Props) 
   };
 
   return (
-    <div className="mt-6 border bg-slate-100 rounded-md p-4">
+    <div className="mt-6 border bg-primary/10 rounded-md p-4">
       <h3 className="font-medium mb-4">Type de chapitre</h3>
       <div className="flex gap-4">
         <Button variant={type === "VIDEO" ? "default" : "outline"} onClick={() => handleChange("VIDEO")}>

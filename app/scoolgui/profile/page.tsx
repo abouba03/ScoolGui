@@ -56,8 +56,8 @@ export default function UserProfile() {
   if (!userData) return <div className="text-primary text-center mt-6">⏳ Chargement du profil...</div>;
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-primary/10 px-4">
-      <div className="bg-primary/10 shadow-lg rounded-lg overflow-hidden w-full max-w-lg text-center">
+    <div className="flex justify-center items-center min-h-screen  px-4">
+      <div className="shadow-lg rounded-lg overflow-hidden w-full max-w-lg text-center">
         {/* Bannière */}
         <div className="relative h-32 bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center">
           {userData?.image ? (

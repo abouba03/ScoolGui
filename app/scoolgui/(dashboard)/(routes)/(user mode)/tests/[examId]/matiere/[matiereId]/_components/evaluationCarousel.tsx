@@ -154,9 +154,9 @@ const EvaluationCarousel = ({
   }
 
   return (
-    <div className="flex flex-col items-center w-full h-screen bg-primary/10 p-6 space-y-2">
+    <div className="flex flex-col items-center w-full h-screen shadow-md border border-primary/10 p-6 space-y-2">
       <div className="w-full max-w-3xl bg-primary/10 shadow-md rounded-lg p-4 flex justify-between items-center">
-        <div className="flex items-center space-x-2 text-gray-700 font-semibold">
+        <div className="flex items-center space-x-2 font-semibold">
           <Clock className="text-blue-500 w-5 h-5" />
           <span>
             ⏳ {Math.floor(totalTimeLeft / 60)}m {totalTimeLeft % 60}s

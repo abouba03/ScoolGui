@@ -86,7 +86,7 @@ export const ChapterPresentationForm = ({
   };
 
   return (
-    <div className="mt-6 border bg-slate-100 rounded-md p-4">
+    <div className="mt-6 border bg-primary/10 rounded-md p-4">
       {!isEditing ? (
         <>
           <div className="flex items-center justify-between mb-4">
@@ -103,11 +103,11 @@ export const ChapterPresentationForm = ({
             {fields.map((field, index) => (
               <li
                 key={field.id}
-                className="p-3 bg-white border rounded-md shadow-sm"
+                className="p-3 border border-primary/10 rounded-lg shadow-sm"
               >
                 <div className="font-semibold mb-1">Slide {index + 1}</div>
                 <div
-                  className="text-sm text-gray-700"
+                  className="text-sm opacity-70"
                   dangerouslySetInnerHTML={{
                     __html: getExcerpt(field.content),
                   }}

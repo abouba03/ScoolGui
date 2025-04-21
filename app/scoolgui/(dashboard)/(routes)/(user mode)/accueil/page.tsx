@@ -70,7 +70,7 @@ const Acceuil = async ({ searchParams }: AcceuilPageProps) => {
                 </div>
 
                 {courses.length > 0 && (
-                    <span className="text-sm text-muted-foreground">
+                    <span className="p-2 text-sm text-muted-foreground">
                         {courses.length} cours trouvés
                     </span>
                 )}

@@ -21,8 +21,8 @@ const TrueFalseQuestion: React.FC<TrueFalseQuestionProps> = ({ onAnswer }) => {
         className={`flex items-center justify-center p-2 border rounded-lg shadow-sm cursor-pointer w-28 text-center transition-all
           ${
             selectedOption === "true"
-              ? "bg-blue-50 border-blue-500 text-blue-700" // Style pour l'option sélectionnée
-              : "bg-white border-gray-200 text-gray-700 hover:shadow-md" // Style par défaut
+              ? "bg-primary/10 border-gray-200" // Style pour l'option sélectionnée
+              : "border border-primary/10 hover:shadow-md" // Style par défaut
           }`}
         onClick={() => handleClick("true")}
       >
@@ -34,8 +34,8 @@ const TrueFalseQuestion: React.FC<TrueFalseQuestionProps> = ({ onAnswer }) => {
         className={`flex items-center justify-center px-6 border rounded-lg shadow-sm cursor-pointer w-32 text-center transition-all
           ${
             selectedOption === "false"
-              ? "bg-blue-50 border-blue-500 text-blue-700" // Style pour l'option sélectionnée
-              : "bg-white border-gray-200 text-gray-700 hover:shadow-md" // Style par défaut
+            ? "bg-primary/10 border-gray-200" // Style pour l'option sélectionnée
+              : "border border-primary/10 hover:shadow-md" // Style par défaut
           }`}
         onClick={() => handleClick("false")}
       >

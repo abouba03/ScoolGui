@@ -23,7 +23,7 @@ const QCMQuestion: React.FC<QCMQuestionProps> = ({ options, onAnswer }) => {
             className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
           />
           <label
-            className="ml-3 text-gray-700 cursor-pointer flex-1"
+            className="ml-3  cursor-pointer flex-1"
             dangerouslySetInnerHTML={{ __html: option.texte || "" }}
           />
         </div>

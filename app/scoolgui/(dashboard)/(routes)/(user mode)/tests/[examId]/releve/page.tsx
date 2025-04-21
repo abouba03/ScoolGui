@@ -75,8 +75,8 @@ const ReleveNotesPage = () => {
             variant="secondary"
             className={`rounded-full px-3 py-1 text-sm ${
               data.tauxReussite >= 50
-                ? "bg-green-600 text-white"
-                : "bg-red-600 text-white"
+                ? "bg-green-600"
+                : "bg-red-600"
             }`}
           >
             {data.mention}
@@ -116,10 +116,10 @@ const ReleveNotesPage = () => {
                     variant="secondary"
                     className={
                       note.status === "VALIDE"
-                        ? "bg-green-600 text-white"
+                        ? "bg-green-600"
                         : note.status === "EN_COURS"
-                        ? "bg-yellow-500 text-white"
-                        : "bg-gray-400 text-white"
+                        ? "bg-yellow-500"
+                        : "bg-gray-400"
                     }
                   >
                     {note.status === "VALIDE"

@@ -13,17 +13,17 @@ const EvaluationCompleted = ({
 }) => {
   return (
     <div className="flex flex-col items-center justify-center my-14 h-full px-4">
-      <div className="bg-white shadow-md rounded-lg p-8 text-center max-w-md">
+      <div className="bg-primary/10 shadow-md rounded-lg p-8 text-center max-w-md">
         <CheckCircle className="text-green-500 w-16 h-16 mx-auto mb-4 animate-bounce" />
-        <h2 className="text-2xl font-semibold text-gray-800">🎉 Évaluation terminée !</h2>
-        <p className="text-gray-600 mt-2">Merci d&apos;avoir complété cette évaluation.</p>
+        <h2 className="text-2xl font-semibold">🎉 Évaluation terminée !</h2>
+        <p className="opacity-70 mt-2">Merci d&apos;avoir complété cette évaluation.</p>
 
         <div className="mt-6 space-y-3">
-          <div className="bg-gray-200 px-2 py-2 rounded-md">
-            <span className="text-gray-700 font-medium">📋 Nombre de questions :</span> {totalQuestions}
+          <div className="bg-primary/10 px-2 py-2 rounded-md">
+            <span className="opacity-70 font-medium">📋 Nombre de questions :</span> {totalQuestions}
           </div>
-          <div className="bg-gray-200 px-4 py-2 rounded-md">
-            <span className="text-gray-700 font-medium">⏳ Temps écoulé :</span> {Math.floor(timeSpent / 60)}m {timeSpent % 60}s
+          <div className="bg-primary/10 px-4 py-2 rounded-md">
+            <span className="opacity-70 font-medium">⏳ Temps écoulé :</span> {Math.floor(timeSpent / 60)}m {timeSpent % 60}s
           </div>
         </div>
 

@@ -91,7 +91,7 @@ const CorrectionPage = () => {
       {/* 🔙 Bouton Retour */}
       <button
         onClick={() => router.back()}
-        className="mb-4 px-4 py-2 bg-gray-300 text-black rounded hover:bg-gray-400"
+        className="mb-4 px-4 py-2 bg-primary/10 rounded hover:opacity-50"
       >
         🔙 Retour
       </button>
@@ -102,14 +102,14 @@ const CorrectionPage = () => {
         <p className="text-lg font-semibold">{evaluation.nom}</p>
         <p className="text-gray-600">📚 Matière : {evaluation.matiere.nom}</p>
         <p className="text-xl font-bold mt-2">
-          🌟 Score obtenu : <span className="text-blue-600">{evaluation.scoreFinal ?? "Non noté"}</span>
+          🌟 Score obtenu : <span>{evaluation.scoreFinal ?? "Non noté"}</span>
         </p>
         <p className="text-lg font-semibold mt-1">
           📌 Statut : <span className="uppercase">{evaluation.status.replace("_", " ")}</span>
         </p>
 
         {evaluation.commentaireGeneral && (
-          <p className="mt-4 p-3 bg-gray-200 rounded-md text-gray-700">
+          <p className="mt-4 p-3 bg-primary/10 rounded-md">
             💬 <strong>Commentaire général :</strong> {evaluation.commentaireGeneral}
           </p>
         )}
@@ -117,20 +117,20 @@ const CorrectionPage = () => {
 
       {/* ✅ Affichage des questions et corrections */}
       <div className="mt-8">
-        <h2 className="text-2xl font-semibold text-blue-600">📌 Questions et corrections</h2>
+        <h2 className="text-2xl font-semibold">📌 Questions et corrections</h2>
 
         {sortedExercices.length > 0 ? (
           sortedExercices.map((exercice) => (
-            <div key={exercice.id} className="border p-4 rounded-lg shadow-md mt-4 bg-white">
-              <h3 className="text-lg font-semibold text-gray-800">❓ Question : {exercice.texte}</h3>
-              <p className="text-gray-600">📌 Type : <strong>{exercice.type}</strong></p>
-              <p className="text-gray-600">🎯 Points : {exercice.points}</p>
+            <div key={exercice.id} className="border p-4 rounded-lg shadow-md mt-4 bg-primary/10">
+              <h3 className="text-lg font-semibold">❓ Question : {exercice.texte}</h3>
+              <p>📌 Type : <strong>{exercice.type}</strong></p>
+              <p>🎯 Points : {exercice.points}</p>
 
               {exercice.evaluationReponses.length > 0 ? (
                 <div className="mt-4">
                   <h4 className="text-md font-semibold">📝 Votre réponse :</h4>
                   {exercice.evaluationReponses.map((reponse) => (
-                    <div key={reponse.id} className="border p-3 rounded mt-2 bg-gray-100">
+                    <div key={reponse.id} className="border p-3 rounded mt-2 bg-secondary">
                       {/* ✅ Affichage des réponses selon le type */}
                       {exercice.type === "AUDIO" && reponse.audioUrl ? (
                         <div className="mt-2">
@@ -147,7 +147,7 @@ const CorrectionPage = () => {
                             href={reponse.fichierUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-blue-600 underline"
+                            className="underline"
                           >
                             📄 Télécharger le fichier
                           </a>

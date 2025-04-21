@@ -81,8 +81,8 @@ export const ChaptersList = ({
                                 {(provided) => (
                                     <div
                                     className={cn(
-                                        "flex items-center gap-x-2 bg-primary/10 border-primary/10 border text-slate-700 rounded-md mb-4 text-sm",
-                                        chapter.isPublished && "bg-secondary border-primary/10 text-sky-700"
+                                        "flex items-center gap-x-2 bg-primary/10 border-primary/10 border rounded-md mb-4 text-sm",
+                                        chapter.isPublished && "bg-secondary border-primary/10"
                                         )}
                                         ref={provided.innerRef}
                                         {...provided.draggableProps}
@@ -90,7 +90,7 @@ export const ChaptersList = ({
                                         <div
                                             className={cn(
                                                 "px-2 py-3 border-r border-r-primary/10 hover:bg-secondary rounded-l-md transition",
-                                                chapter.isPublished && "border-r-sky-200 hover:bg-sky-200"
+                                                chapter.isPublished && "border-r-sky-200 hover:opacity-50"
                                             )}
                                             {...provided.dragHandleProps}
                                         >

@@ -43,7 +43,7 @@ export const ChapterVideoForm = ({
   };
 
   return (
-    <div className="mt-6 border bg-slate-100 rounded-md p-4">
+    <div className="mt-6 border bg-primary/10 rounded-md p-4">
       <div className="font-medium flex items-center justify-between">
         Vidéo du chapitre
         <Button onClick={toggleEdit} variant="ghost">

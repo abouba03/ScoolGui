@@ -147,11 +147,11 @@ export default function SettingPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex justify-center items-center min-h-screen px-4 bg-white">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex justify-center items-center min-h-screen px-4 ">
       <Card className="w-full max-w-2xl mx-auto shadow-xl rounded-xl border border-gray-200">
         <CardHeader className="p-6 border-b">
-          <h2 className="text-3xl font-semibold text-gray-800">🛠️ Paramètres du Compte</h2>
-          <p className="text-gray-500 text-sm mt-1">Mettez à jour vos informations personnelles.</p>
+          <h2 className="text-3xl font-semibold">🛠️ Paramètres du Compte</h2>
+          <p className="opacity-70 text-sm mt-1">Mettez à jour vos informations personnelles.</p>
         </CardHeader>
 
         <CardContent className="p-6 space-y-6">
@@ -166,53 +166,46 @@ export default function SettingPage() {
                 className="rounded-full object-cover border border-gray-300"
               />
             </div>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="text-sm file:bg-blue-600 file:text-white file:px-4 file:py-1 file:rounded-full file:border-none"
-            />
-            {uploading && <p className="text-sm text-gray-400 italic">Chargement...</p>}
           </div>
 
           {/* Infos personnelles */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700">Prénom</label>
+              <label className="text-sm font-medium opacity-70">Prénom</label>
               <Input {...register("firstName")} placeholder="Votre prénom" />
               {errors.firstName && <p className="text-red-500 text-xs">{errors.firstName.message}</p>}
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700">Nom</label>
+              <label className="text-sm font-medium opacity-70">Nom</label>
               <Input {...register("lastName")} placeholder="Votre nom" />
               {errors.lastName && <p className="text-red-500 text-xs">{errors.lastName.message}</p>}
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700">Email</label>
+              <label className="text-sm font-medium opacity-70">Email</label>
               <Input {...register("email")} placeholder="email@example.com" />
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700">Téléphone</label>
+              <label className="text-sm font-medium opacity-70">Téléphone</label>
               <Input {...register("phone")} placeholder="Numéro de téléphone" />
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700">Ville</label>
+              <label className="text-sm font-medium opacity-70">Ville</label>
               <Input {...register("city")} placeholder="Votre ville" />
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700">École</label>
+              <label className="text-sm font-medium opacity-70">École</label>
               <Input {...register("school")} placeholder="Nom de votre école" />
             </div>
 
             <div className="md:col-span-2">
-              <label className="text-sm font-medium text-gray-700">Niveau Académique</label>
+              <label className="text-sm font-medium opacity-70">Niveau Académique</label>
               {watch("academicLevel") && (
-                <p className="text-sm text-gray-500 mb-1">Niveau actuel : <strong>{watch("academicLevel")}</strong></p>
+                <p className="text-sm opacity-70 mb-1">Niveau actuel : <strong>{watch("academicLevel")}</strong></p>
               )}
 
               <Select
