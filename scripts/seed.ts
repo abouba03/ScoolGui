@@ -4,50 +4,70 @@ const database = new PrismaClient();
 
 async function main() {
     try {
+        // Supprimer toutes les catégories existantes
+        await database.category.deleteMany();
+        console.log("Anciennes catégories supprimées avec succès.");
+
+        // Liste des nouvelles catégories à créer
         const categories = [
-            { name: "Français" },
-            { name: "Mathématiques" },
-            { name: "Éducation civique et morale (ECM)" },
-            { name: "Sciences naturelles" },
-            { name: "Initiation aux langues locales" },
-            { name: "Lecture et écriture" },
-
-            { name: "Histoire" },
-            { name: "Géographie" },
-            { name: "Physique" },
-            { name: "Chimie" },
-            { name: "Sciences de la Vie et de la Terre (SVT)" },
-            { name: "Économie de base" },
             { name: "Anglais" },
-            { name: "Arts plastiques" },
-
-            { name: "Philosophie" },
-            { name: "Sciences économiques" },
             { name: "Biologie" },
+            { name: "Chimie" },
+            { name: "Economie" },
+            { name: "Éducation civique et morale" },
+            { name: "Français" },
+            { name: "Geologie" },
+            { name: "Géographie" },
+            { name: "Grammaire" },
+            { name: "Histoire" },
             { name: "Informatique" },
-            { name: "Gestion de l'entreprise" },
-            { name: "Techniques commerciales" },
-            { name: "Sciences sociales" },
-            { name: "Éducation physique et sportive (EPS)" },
+            { name: "Mathématiques" },
+            { name: "Philosophie" },
+            { name: "Physique" },
+            { name: "Sciences" },
+            { name: "Voir les autres" }
         ];
 
-        for (const category of categories) {
-            const existingCategory = await database.category.findUnique({
-                where: { name: category.name }
+        const classes = [
+            { nom: "6ème" },
+            { nom: "7ème" },
+            { nom: "8ème" },
+            { nom: "8ème" },
+            { nom: "9ème" },
+            { nom: "10ème" },
+            { nom: "11ème SS" },
+            { nom: "11ème SE" },
+            { nom: "11ème SM" },
+            { nom: "12ème SS" },
+            { nom: "12ème SE" },
+            { nom: "12ème SM" },
+            { nom: "Terminal SS" },
+            { nom: "Terminal SE" },
+            { nom: "Terminal SM" },
+            { nom: "Autre" },
+
+          ];
+
+          for (const classe of classes) {
+            await database.classe.upsert({
+              where: { nom: classe.nom },
+              update: {},
+              create: { nom: classe.nom }
             });
-            if (!existingCategory) {
-                await database.category.create({
-                    data: category
-                });
-                console.log(`Catégorie '${category.name}' ajoutée avec succès.`);
-            } else {
-                console.log(`La catégorie '${category.name}' existe déjà.`);
-            }
+            console.log(`Classe '${classe.nom}' créée.`);
+          }
+
+        // Créer les nouvelles catégories
+        for (const category of categories) {
+            await database.category.create({
+                data: category
+            });
+            console.log(`Catégorie '${category.name}' créée.`);
         }
 
-        console.log("Seeding terminé avec succès.");
+        console.log("Seeding terminé avec succès. Toutes les catégories ont été remplacées.");
     } catch (error) {
-        console.log("Erreur lors du semis des catégories de base de données", error);
+        console.log("Erreur lors du remplacement des catégories", error);
     } finally {
         await database.$disconnect();
     }

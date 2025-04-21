@@ -169,7 +169,7 @@ export default function ChatPage() {
         Para perguntas fora do contexto educacional, diga gentilmente que só pode ajudar com assuntos relacionados à ScoolGui.
       `;
 
-      const response = await fetch(process.env.NEXT_PUBLIC_CHAT_API_URL!, {
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyAx0Gt4g5dcQrxC6oo6o-EXJDC0CPsrglo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

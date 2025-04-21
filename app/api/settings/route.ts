@@ -1,3 +1,5 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\api\settings\route.ts
+
 import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
@@ -13,7 +15,7 @@ export async function POST(req: Request) {
             return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
         }
 
-        const { firstName, lastName, email, phone, city, school, academicLevel, dateOfBirth } = await req.json();
+        const { firstName, lastName, email, phone, city, school, academicLevel, image, dateOfBirth } = await req.json();
 
         const userData = {
             firstName,
@@ -22,6 +24,7 @@ export async function POST(req: Request) {
             phone,
             city,
             school,
+            image,
             academicLevel,
             dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null,
             role: Role.STUDENT, // Utilisez l'énumération Role ici

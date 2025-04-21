@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { BackButton } from "@/components/BackButton";
+import { PageLoader } from "@/components/page-loader";
 
 interface UserEvaluation {
   evaluationId: string;
@@ -75,7 +77,9 @@ const ExamDetailsPage = () => {
 
   console.log("Name", examenNom)
 
-  if (isLoading) return <p className="pt-3 text-center text-gray/10">⏳ Chargement...</p>;
+  if (isLoading) {
+    return <PageLoader />;
+  }
   if (error) {
     return (
       <div className="container mx-auto p-6">
@@ -94,6 +98,7 @@ const ExamDetailsPage = () => {
 
   return (
     <div className="container mx-auto p-6">
+      <BackButton />
       {/* ✅ En-tête avec bouton du relevé de notes */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold">📚 Examen: {examenNom}</h1>
@@ -141,7 +146,7 @@ const ExamDetailsPage = () => {
                   ) : (
                     <Link href={`/scoolgui/tests/${examId}/matiere/${matiere.id}`}>
                       <button className="mt-2 px-4 py-2 text-sm bg-green-600 text-white rounded hover:bg-green-700 transition">
-                        ➡️ Passer l&apos;évaluation
+                        Passer l&apos;évaluation
                       </button>
                     </Link>
                   )}

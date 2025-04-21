@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth } from "@clerk/nextjs";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Image from "next/image";
 import toast from "react-hot-toast";
+import axios from "axios";
 
-// 🎯 Définition du schéma de validation avec `zod`
+// ✅ Schéma
 const schema = z.object({
   firstName: z.string().min(2, "Le prénom est trop court"),
   lastName: z.string().min(2, "Le nom est trop court"),
@@ -21,11 +22,11 @@ const schema = z.object({
   phone: z.string().optional(),
   city: z.string().optional(),
   school: z.string().optional(),
-  academicLevel: z.string(),
+  academicLevel: z.string().optional(),
   dateOfBirth: z.string().optional(),
+  classeId: z.string().min(1, "Classe requise"),
 });
 
-// 📌 Interface du formulaire
 interface UserFormData {
   firstName: string;
   lastName: string;
@@ -33,19 +34,26 @@ interface UserFormData {
   phone?: string;
   city?: string;
   school?: string;
-  academicLevel: string;
+  academicLevel?: string;
   dateOfBirth?: string;
+  classeId: string;
+  image?: string;
 }
 
 export default function SettingPage() {
   const { userId } = useAuth();
-  const { user } = useUser();
   const router = useRouter();
+
+  const [uploading, setUploading] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [classes, setClasses] = useState<{ id: string; nom: string }[]>([]);
 
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<UserFormData>({
     resolver: zodResolver(schema),
@@ -58,130 +66,181 @@ export default function SettingPage() {
       school: "",
       academicLevel: "",
       dateOfBirth: "",
+      classeId: "",
     },
   });
 
-  // Charger les infos de l'utilisateur
+  // 📸 Upload image
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      setUploading(true);
+      const res = await axios.post("/api/upload/profile", formData);
+      const url = res.data.url;
+      setImageUrl(url);
+      toast.success("Image mise à jour !");
+    } catch (error) {
+      toast.error("Erreur lors de l'upload");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // 🔄 Récupérer les données utilisateur
   useEffect(() => {
     const fetchUserData = async () => {
       if (!userId) return;
       try {
         const res = await fetch(`/api/settings?userId=${userId}`);
-        if (res.ok) {
-          const { user } = await res.json();
-          Object.keys(user).forEach((key) => setValue(key as keyof UserFormData, user[key] || ""));
-        }
+        const { user } = await res.json();
+
+        reset({
+          firstName: user.firstName || "",
+          lastName: user.lastName || "",
+          email: user.email || "",
+          phone: user.phone || "",
+          city: user.city || "",
+          school: user.school || "",
+          academicLevel: user.academicLevel || "",
+          dateOfBirth: user.dateOfBirth || "",
+          classeId: user.classeId || "",
+        });
+
+        setImageUrl(user.image || null);
       } catch (error) {
         console.error("Erreur chargement utilisateur :", error);
       }
     };
 
     fetchUserData();
-  }, [userId, setValue]);
+  }, [userId, reset]);
 
-  // Envoi des données
+  useEffect(() => {
+    const fetchClasses = async () => {
+      const res = await fetch("/api/classes");
+      const data = await res.json();
+      setClasses(data.classes);
+    };
+    fetchClasses();
+  }, []);
+
   const onSubmit = async (data: UserFormData) => {
     try {
+      const payload = { ...data };
       const res = await fetch("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
+
       if (!res.ok) throw new Error("Erreur lors de la sauvegarde");
-      toast.success("✅ Informations mises à jour avec succès !");
+      toast.success("✅ Informations mises à jour !");
       router.push("/scoolgui/profile");
     } catch (error) {
-      toast.error("❌ Erreur de mise à jour");
+      toast.error("❌ Échec de la mise à jour");
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex justify-center items-center min-h-screen bg-primary/10 px-4">
-      <Card className="w-full max-w-2xl mx-auto shadow-lg bg-primary/10 rounded-lg">
-        <CardHeader className="bg-primary/10 p-6">
-          <h2 className="text-2xl font-bold">🛠️ Paramètres du Compte</h2>
-          <p className="text-primary">Mettez à jour vos informations personnelles.</p>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex justify-center items-center min-h-screen px-4 bg-white">
+      <Card className="w-full max-w-2xl mx-auto shadow-xl rounded-xl border border-gray-200">
+        <CardHeader className="p-6 border-b">
+          <h2 className="text-3xl font-semibold text-gray-800">🛠️ Paramètres du Compte</h2>
+          <p className="text-gray-500 text-sm mt-1">Mettez à jour vos informations personnelles.</p>
         </CardHeader>
 
-        <CardContent className="p-6 space-y-4">
-          {/* Avatar venant de Clerk */}
-          <div className="flex flex-col items-center space-y-4">
-            <label className="text-sm text-primary">Photo de profil</label>
-            <div className="relative w-24 h-24">
-              {user?.imageUrl ? (
-                <Image src={user.imageUrl} alt="Avatar" width={96} height={96} className="rounded-full" />
-              ) : (
-                <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center">
-                  <span className="text-primary">Aucune image</span>
-                </div>
-              )}
+        <CardContent className="p-6 space-y-6">
+          {/* Avatar */}
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-24 h-24 relative">
+              <Image
+                src={imageUrl || "/placeholder-avatar.png"}
+                alt="Avatar"
+                width={96}
+                height={96}
+                className="rounded-full object-cover border border-gray-300"
+              />
             </div>
-            <p className="text-primary text-xs italic">L&apos;avatar est synchronisé avec Clerk</p>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="text-sm file:bg-blue-600 file:text-white file:px-4 file:py-1 file:rounded-full file:border-none"
+            />
+            {uploading && <p className="text-sm text-gray-400 italic">Chargement...</p>}
           </div>
 
-          {/* Formulaire */}
+          {/* Infos personnelles */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-primary">Prénom</label>
-              <Input {...register("firstName")} placeholder="Votre prénom" className="mt-1" />
-              {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName.message}</p>}
+              <label className="text-sm font-medium text-gray-700">Prénom</label>
+              <Input {...register("firstName")} placeholder="Votre prénom" />
+              {errors.firstName && <p className="text-red-500 text-xs">{errors.firstName.message}</p>}
             </div>
 
             <div>
-              <label className="text-sm text-primary">Nom</label>
-              <Input {...register("lastName")} placeholder="Votre nom" className="mt-1" />
-              {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName.message}</p>}
+              <label className="text-sm font-medium text-gray-700">Nom</label>
+              <Input {...register("lastName")} placeholder="Votre nom" />
+              {errors.lastName && <p className="text-red-500 text-xs">{errors.lastName.message}</p>}
             </div>
 
             <div>
-              <label className="text-sm text-primary">Email</label>
-              <Input {...register("email")} type="email" placeholder="email@example.com" className="mt-1" />
+              <label className="text-sm font-medium text-gray-700">Email</label>
+              <Input {...register("email")} placeholder="email@example.com" />
             </div>
 
             <div>
-              <label className="text-sm text-primary">Téléphone</label>
-              <Input {...register("phone")} type="tel" placeholder="Votre numéro" className="mt-1" />
+              <label className="text-sm font-medium text-gray-700">Téléphone</label>
+              <Input {...register("phone")} placeholder="Numéro de téléphone" />
             </div>
 
             <div>
-              <label className="text-sm text-primary">Ville</label>
-              <Input {...register("city")} placeholder="Votre ville" className="mt-1" />
+              <label className="text-sm font-medium text-gray-700">Ville</label>
+              <Input {...register("city")} placeholder="Votre ville" />
             </div>
 
             <div>
-              <label className="text-sm text-primary">École</label>
-              <Input {...register("school")} placeholder="Nom de votre école" className="mt-1" />
+              <label className="text-sm font-medium text-gray-700">École</label>
+              <Input {...register("school")} placeholder="Nom de votre école" />
             </div>
 
-            <div>
-              <label className="text-sm text-primary">Niveau Académique</label>
-              <Select onValueChange={(value) => setValue("academicLevel", value)}>
+            <div className="md:col-span-2">
+              <label className="text-sm font-medium text-gray-700">Niveau Académique</label>
+              {watch("academicLevel") && (
+                <p className="text-sm text-gray-500 mb-1">Niveau actuel : <strong>{watch("academicLevel")}</strong></p>
+              )}
+
+              <Select
+                value={watch("classeId")}
+                onValueChange={(val) => setValue("classeId", val)}
+              >
                 <SelectTrigger>
-                  <SelectValue placeholder="Sélectionnez un niveau" />
+                  <SelectValue placeholder="Choisir une classe" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="6eme">6ème</SelectItem>
-                  <SelectItem value="7eme">7ème</SelectItem>
-                  <SelectItem value="8eme">8ème</SelectItem>
-                  <SelectItem value="9eme">9ème</SelectItem>
-                  <SelectItem value="10eme">10ème</SelectItem>
-                  <SelectItem value="11eme_SS">11ème SS</SelectItem>
-                  <SelectItem value="11eme_SM">11ème SM</SelectItem>
-                  <SelectItem value="11eme_SE">11ème SE</SelectItem>
-                  <SelectItem value="12eme_SS">12ème SS</SelectItem>
-                  <SelectItem value="12eme_SM">12ème SM</SelectItem>
-                  <SelectItem value="12eme_SE">12ème SE</SelectItem>
-                  <SelectItem value="Terminal_SS">Terminale SS</SelectItem>
-                  <SelectItem value="Terminal_SM">Terminale SM</SelectItem>
-                  <SelectItem value="Terminal_SE">Terminale SE</SelectItem>
+                  {classes.map((classe) => (
+                    <SelectItem key={classe.id} value={classe.id}>
+                      {classe.nom}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              {errors.classeId && <p className="text-red-500 text-xs">{errors.classeId.message}</p>}
             </div>
           </div>
         </CardContent>
 
-        <CardFooter className="flex justify-end p-6 bg-secondary">
-          <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-700 text-white">
+        <CardFooter className="flex justify-end p-6 border-t">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+          >
             {isSubmitting ? "Enregistrement..." : "Sauvegarder"}
           </Button>
         </CardFooter>

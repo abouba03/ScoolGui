@@ -72,7 +72,7 @@ export const CourseSidebar = async ({
 
   return (
     <div className="h-full bg-primary/10 border-r flex flex-col overflow-y-auto">
-      <div className="p-4 flex flex-col justify-center border-b items-center">
+      <div className="p-4 pb-6 flex flex-col justify-center border-b items-center">
         <h1 className="font-semibold  text-center">
           {course.title}
         </h1>

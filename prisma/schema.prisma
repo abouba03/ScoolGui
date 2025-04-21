@@ -21,6 +21,7 @@ model User {
   school        String?
   academicLevel String?
   role          Role?
+  classeId      String?
 
   courses        Course[] // Relation sans spécifier un enseignant
   purchases      Purchase[]
@@ -35,6 +36,7 @@ model User {
   reponses       EvaluationReponse[] // Relation avec EvaluationReponse
   createAt       DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
+  classe         Classe?             @relation(fields: [classeId], references: [id])
 }
 
 enum Role {
@@ -43,18 +45,19 @@ enum Role {
 }
 
 model Course {
-  id            String  @id @default(uuid())
-  userId        String
-  clerkId       String // Garder ce champ clerkId
-  title         String  @db.Text
-  description   String? @db.Text
-  imageUrl      String? @db.Text   
+  id          String  @id @default(uuid())
+  userId      String
+  clerkId     String // Garder ce champ clerkId
+  title       String  @db.Text
+  description String? @db.Text
+  imageUrl    String? @db.Text
   price       Float?
-  isFree      Boolean @default(true) 
+  isFree      Boolean @default(true)
   isPublished Boolean @default(false)
 
   categoryId String?
   category   Category? @relation(fields: [categoryId], references: [id])
+  classes    Classe[]  @relation("CourseClasses")
 
   chapters    Chapter[]
   attachments Attachment[]
@@ -68,7 +71,6 @@ model Course {
 
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
-
   @@index([categoryId])
 }
 
@@ -78,15 +80,23 @@ model Category {
   courses Course[]
 }
 
+model Classe {
+  id      String   @id @default(uuid())
+  nom     String   @unique
+  users   User[] // Liste des utilisateurs de cette classe
+  courses Course[] @relation("CourseClasses")
+  courseId String?
+}
+
 model Chapter {
-  id          String  @id @default(uuid())
-  title       String
-  description String? @db.Text
-  videoUrl    String? @db.Text
-  position    Int
-  isPublished Boolean @default(false)
-  isFree      Boolean @default(false)
-  slideContent Json?  // 👈 Le contenu des slides (format JSON)
+  id           String             @id @default(uuid())
+  title        String
+  description  String?            @db.Text
+  videoUrl     String?            @db.Text
+  position     Int
+  isPublished  Boolean            @default(false)
+  isFree       Boolean            @default(false)
+  slideContent Json? // 👈 Le contenu des slides (format JSON)
   displayType  ChapterDisplayType @default(VIDEO) // 👈 VIDEO ou SLIDES
   // muxData MuxData?
 
@@ -100,8 +110,6 @@ model Chapter {
 
   @@index([courseId])
 }
-
-
 
 // model MuxData {
 //   id         String  @id @default(uuid())
@@ -424,23 +432,23 @@ model EvaluationReponse {
 }
 
 model ChatConversation {
-  id          String       @id @default(uuid())
-  clerkId     String
-  title       String
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  messages    ChatMessage[]
+  id        String        @id @default(uuid())
+  clerkId   String
+  title     String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  messages  ChatMessage[]
 
   @@index([clerkId])
 }
 
 model ChatMessage {
-  id             String         @id @default(uuid())
+  id             String           @id @default(uuid())
   conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   conversationId String
   role           String
   content        String
-  createdAt      DateTime       @default(now())
+  createdAt      DateTime         @default(now())
 }
 
 enum EvalStatus {

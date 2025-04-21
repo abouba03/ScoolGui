@@ -9,6 +9,7 @@ import { TracksSection } from "./_components/TracksSection";
 import { WhyChooseUs } from "./_components/WhyChooseUs";
 
 export default function LandingPage() {
+  
   return (
     <>
       <Navbar />

@@ -65,7 +65,7 @@ export default async function FormationPage() {
                 </div>
             </div>
             <Chatbot 
-                apiUrl={`${ApiBot}`}
+                apiUrl="https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyAx0Gt4g5dcQrxC6oo6o-EXJDC0CPsrglo"
                 companyInfo={scoolGuiInfo}
             />
         </main >

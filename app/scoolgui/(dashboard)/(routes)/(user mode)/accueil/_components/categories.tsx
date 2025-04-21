@@ -6,7 +6,6 @@ import { Menu, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
 import { CategoryItem } from "./category-item";
-import { cn } from "@/lib/utils";
 import qs from "query-string";
 
 interface CategoriesProps {

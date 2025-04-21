@@ -9,7 +9,8 @@ interface CategoryItemProps {
   label: string;
   value?: string;
   icon?: IconType;
-  onSelect?: () => void; // 👈 Nouvelle prop pour fermer le menu
+  onSelect?: () => void;
+  
 }
 
 export const CategoryItem = ({ label, value, icon: Icon, onSelect }: CategoryItemProps) => {
@@ -32,7 +33,7 @@ export const CategoryItem = ({ label, value, icon: Icon, onSelect }: CategoryIte
     }, { skipNull: true, skipEmptyString: true });
 
     router.push(url);
-    onSelect?.(); // 👈 Fermer le menu si onSelect est fourni
+    onSelect?.(); 
   };
 
   return (

@@ -13,7 +13,7 @@ const QCMQuestion: React.FC<QCMQuestionProps> = ({ options, onAnswer }) => {
       {options.map((option) => (
         <div
           key={option.id}
-          className="flex items-center p-3 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+          className="flex items-center p-3  border border-slate-600 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer"
           onClick={() => onAnswer(option.texte)}
         >
           <input

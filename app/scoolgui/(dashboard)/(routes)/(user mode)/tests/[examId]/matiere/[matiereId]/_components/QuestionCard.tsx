@@ -59,7 +59,7 @@ const QuestionCard = ({
 
             case "AUDIO":
               return (
-                <div className="bg-gray-100 rounded-lg ">
+                <div className=" rounded-lg ">
                   <AudioRecorder
                     key={exercice.id}
                     onSave={(fichierUrl) => onAnswer({ texte: null, fichierUrls: [fichierUrl] })}
@@ -69,7 +69,7 @@ const QuestionCard = ({
 
             case "FICHIER":
               return (
-                <div className="bg-gray-100 rounded-lg ">
+                <div className=" rounded-lg ">
                   <FileUpload
                     onUploadSuccess={(newFileUrls) =>
                       onAnswer({ texte: null, fichierUrls: newFileUrls })

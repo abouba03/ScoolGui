@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Loader2, Mic, StopCircle, Upload, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils"; // facultatif si tu veux gérer les classNames dynamiquement
 
 const AudioRecorder = ({ onSave }: { onSave: (audioUrl: string) => void }) => {
   const [isRecording, setIsRecording] = useState(false);
@@ -10,64 +13,51 @@ const AudioRecorder = ({ onSave }: { onSave: (audioUrl: string) => void }) => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
 
-  // Réinitialisation complète
-  const resetAudioState = () => {
-    setIsRecording(false);
+  useEffect(() => {
     setAudioUrl(null);
+    setIsRecording(false);
     setUploadSuccess(false);
     audioChunksRef.current = [];
-  };
-
-  useEffect(() => {
-    resetAudioState();
   }, []);
 
-  const handleStartRecording = async () => {
+  const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
+      const recorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
 
-      mediaRecorder.ondataavailable = (event) => {
+      recorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
           audioChunksRef.current.push(event.data);
         }
       };
 
-      mediaRecorder.onstop = () => {
+      recorder.onstop = () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
         const url = URL.createObjectURL(audioBlob);
         setAudioUrl(url);
         audioChunksRef.current = [];
       };
 
-      mediaRecorder.start();
+      recorder.start();
       setIsRecording(true);
     } catch (error) {
-      console.error("Erreur lors du démarrage de l'enregistrement :", error);
-      alert("Vérifiez les permissions du microphone.");
+      alert("Impossible d'accéder au microphone. Vérifie les permissions.");
     }
   };
 
-  const handleStopRecording = () => {
-    if (mediaRecorderRef.current) {
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-    }
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+    setIsRecording(false);
   };
 
-  const handleUploadAudio = async () => {
-    if (!audioUrl) {
-      alert("Aucun audio à envoyer !");
-      return;
-    }
-
+  const uploadAudio = async () => {
+    if (!audioUrl) return;
     setIsUploading(true);
-
     try {
-      const audioBlob = await fetch(audioUrl).then((res) => res.blob());
+      const blob = await fetch(audioUrl).then((res) => res.blob());
       const formData = new FormData();
-      formData.append("file", audioBlob, "enregistrement.webm");
+      formData.append("file", blob, "recording.webm");
 
       const response = await fetch(
         "/api/examens/[examId]/matieres/[matiereId]/evaluations/[evaluationId]/audio",
@@ -78,61 +68,77 @@ const AudioRecorder = ({ onSave }: { onSave: (audioUrl: string) => void }) => {
         const data = await response.json();
         onSave(data.audioUrl);
         setUploadSuccess(true);
-        console.log("✅ Audio téléchargé avec succès !");
       } else {
-        console.error("❌ Erreur lors de l'upload.");
-        alert("Échec de l'envoi de l'audio.");
+        alert("Échec de l'envoi.");
       }
-    } catch (error) {
-      console.error("Erreur réseau :", error);
+    } catch (err) {
+      alert("Erreur lors de l'envoi.");
     }
-
     setIsUploading(false);
   };
 
+  const reset = () => {
+    setAudioUrl(null);
+    setUploadSuccess(false);
+    setIsRecording(false);
+    audioChunksRef.current = [];
+  };
+
   return (
-    <div className="flex flex-col items-center space-y-6 p-6 m bg-white border border-gray-200 py-11 rounded-lg shadow-lg max-w-md mx-auto">
-      <h2 className="text-lg font-semibold text-gray-700">🎤 Enregistrement Audio</h2>
+    <div className="max-w-lg w-full mx-auto mt-10 p-6  dark:bg-muted border rounded-xl shadow-md space-y-6">
+      <h2 className="text-2xl font-semibold text-center">Enregistreur vocal</h2>
 
       {uploadSuccess ? (
-        <p className="text-green-600 font-semibold">✅ Audio importé avec succès !</p>
+        <div className="text-center text-green-600 font-medium">✅ Audio enregistré avec succès</div>
       ) : (
         <>
-          <button
-            onClick={isRecording ? handleStopRecording : handleStartRecording}
-            disabled={isUploading}
-            className={`w-full py-3 font-semibold rounded-md text-white shadow-sm transition-all ${
-              isRecording
-                ? "bg-red-500 hover:bg-red-600"
-                : "bg-blue-500 hover:bg-blue-600"
-            } ${isUploading && "opacity-50 cursor-not-allowed"}`}
-          >
-            {isRecording ? "🛑 Arrêter l'enregistrement" : "🎙 Commencer l'enregistrement"}
-          </button>
+          <div className="flex justify-center">
+            <Button
+              onClick={isRecording ? stopRecording : startRecording}
+              variant={isRecording ? "destructive" : "default"}
+              disabled={isUploading}
+              size="lg"
+              className="w-full flex items-center gap-2"
+            >
+              {isRecording ? <StopCircle className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              {isRecording ? "Arrêter" : "Démarrer l'enregistrement"}
+            </Button>
+          </div>
 
           {audioUrl && (
-            <div className="w-full space-y-4">
-              <div className="bg-gray-100 p-4 rounded-md shadow-sm">
-                <p className="text-sm text-gray-500 mb-2">🎧 Lecture de l'audio :</p>
+            <div className="space-y-4">
+              <div className="bg-muted p-4 rounded-md shadow-sm">
+                <p className="text-sm text-muted-foreground mb-2">Lecture de l&apos;enregistrement :</p>
                 <audio controls className="w-full">
                   <source src={audioUrl} type="audio/webm" />
                 </audio>
               </div>
-              <div className="flex justify-between space-x-4">
-                <button
-                  onClick={resetAudioState}
+
+              <div className="flex gap-4">
+                <Button
+                  onClick={reset}
+                  variant="outline"
                   disabled={isUploading}
-                  className="flex-1 py-3 text-sm font-medium text-white bg-yellow-500 rounded-md hover:bg-yellow-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-2"
                 >
-                  🔄 Recommencer
-                </button>
-                <button
-                  onClick={handleUploadAudio}
+                  <RotateCcw className="w-4 h-4" /> Recommencer
+                </Button>
+
+                <Button
+                  onClick={uploadAudio}
                   disabled={isUploading}
-                  className="flex-1 py-3 text-sm font-medium text-white bg-green-500 rounded-md hover:bg-green-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-2"
                 >
-                  {isUploading ? "📤 Envoi en cours..." : "✅ Envoyer"}
-                </button>
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Envoi...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-4 h-4" /> Envoyer
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
           )}

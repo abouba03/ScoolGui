@@ -10,7 +10,7 @@ const guestRoutes = [
   { icon: Layout, label: "Accueil", href: "/scoolgui/accueil" },
   { icon: LibraryBig, label: "Mes cours", href: "/scoolgui/my-courses" },
   { icon: Trophy, label: "Tableau de Scores", href: "/scoolgui/ranking" },
-  { icon: ClipboardList, label: "Tests", href: "/scoolgui/tests" },
+  { icon: ClipboardList, label: "Examens", href: "/scoolgui/tests" },
   { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" }
 ];
 

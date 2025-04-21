@@ -3,6 +3,8 @@ import { Chapter, Course, UserProgress } from "@prisma/client";
 import { NavbarRoutes } from "@/components/navbar-routes";
 import { CourseMobileSidebar } from "./course-mobile-sidebar";
 import { ModeToggle } from "@/components/mode-toggle";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 interface CourseNavbarProps {
   course: Course & {
@@ -25,7 +27,11 @@ export const CourseNavbar = ({
       />
 
       <div className="flex items-center gap-x-4 ml-auto">
-        <NavbarRoutes />
+        <Button>
+          <Link href={"/scoolgui/accueil"}>
+            Quittez le cours
+          </Link>
+        </Button>
         <ModeToggle />
       </div>
     </div>

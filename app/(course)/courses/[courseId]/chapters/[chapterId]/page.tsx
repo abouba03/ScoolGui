@@ -51,31 +51,39 @@ const ChapterIdPage = async ({
       )}
 
       {isLocked && (
-        <div className="relative isolate max-w-4xl mx-auto px-6 py-10 sm:py-14 lg:py-20">
-          {/* Déco en arrière-plan */}
-          <div className="absolute inset-0 bg-gradient-to-r from-red-500/20 via-yellow-500/10 to-orange-500/20 blur-2xl opacity-30 -z-10 rounded-xl" />
+        <div className="relative isolate max-w-4xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
+          {/* Gradient animé en fond */}
+          <div className="absolute inset-0 bg-gradient-to-br from-red-400/20 via-yellow-300/10 to-orange-500/10 blur-2xl opacity-30 animate-pulse-slow -z-10 rounded-xl pointer-events-none" />
 
-          {/* Boîte d'alerte visuelle */}
-          <div className="backdrop-blur-md bg-white/10 border border-white/20 rounded-xl shadow-xl p-8 sm:p-10 flex flex-col items-center text-center space-y-6 animate-fade-in">
-            <div className="text-3xl sm:text-4xl font-bold drop-shadow-lg">
-              🔒 Ce chapitre est verrouillé
+          {/* Carte principale */}
+          <div className="relative bg-white/30 backdrop-blur-lg border border-white/20 rounded-2xl shadow-2xl p-8 sm:p-12 text-center space-y-6 transition-all animate-fade-in">
+            {/* Icône ou illustration */}
+            <div className="w-20 h-20 mx-auto bg-white border border-gray-300 rounded-full flex items-center justify-center shadow-md">
+              <span className="text-4xl">🔒</span>
             </div>
 
-            <p className="text-base sm:text-lg max-w-lg">
-              Vous devez {course.isFree ? "vous inscrire" : "acheter ce cours"} pour débloquer ce contenu.
+            {/* Titre */}
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 drop-shadow-md">
+              Ce chapitre est verrouillé
+            </h2>
+
+            {/* Description */}
+            <p className="text-base sm:text-lg text-gray-700 max-w-xl mx-auto leading-relaxed">
+              Pour accéder à ce contenu, vous devez {course.isFree ? "vous inscrire gratuitement" : "acheter le cours"}.
+              Une fois inscrit, vous débloquerez toutes les fonctionnalités de ce chapitre.
             </p>
 
-            <CourseEnrollButton
-              courseId={course.id}
-              price={course.price}
-              isFree={course.isFree}
-            />
+            {/* CTA */}
+            <div className="flex justify-center">
+              <CourseEnrollButton
+                courseId={course.id}
+                price={course.price}
+                isFree={course.isFree}
+              />
+            </div>
           </div>
         </div>
       )}
-
-
-
 
       {/* 🎬 Section de contenu visible uniquement si déverrouillé */}
       {!isLocked && (

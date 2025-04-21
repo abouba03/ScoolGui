@@ -146,11 +146,11 @@ const RankingPage = () => {
                 </Table>
             </div>
 
-            <div className="text-center">
-                <Link href="/scoolgui">
-                    <Button variant="outline">🔙 Retour à l’accueil</Button>
+            {/* <div className="text-center">
+                <Link href="/scoolgui/accueil">
+                    <Button variant="outline">Retour à l’accueil</Button>
                 </Link>
-            </div>
+            </div> */}
         </div>
     );
 };

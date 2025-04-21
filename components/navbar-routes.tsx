@@ -40,7 +40,7 @@ export const NavbarRoutes = () => {
 
   return (
     <div className="fixed top-0 left-0 w-full bg-primary/10 z-50 border-b shadow-sm">
-      <div className="flex items-center justify-between px-6 py-3 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between px-6 py-3 ">
         {/* Zone gauche (vide ou logo plus tard) */}
         {/* Mobile Sidebar */}
       <div className="md:hidden">

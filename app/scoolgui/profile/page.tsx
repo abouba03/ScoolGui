@@ -1,3 +1,5 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\profile\page.tsx
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -15,6 +17,7 @@ interface UserProfileData {
   school: string;
   academicLevel: string;
   dateOfBirth: Date | null;
+  image: string | null; 
 }
 
 export default function UserProfile() {
@@ -57,9 +60,9 @@ export default function UserProfile() {
       <div className="bg-primary/10 shadow-lg rounded-lg overflow-hidden w-full max-w-lg text-center">
         {/* Bannière */}
         <div className="relative h-32 bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center">
-          {user?.imageUrl ? (
+          {userData?.image ? (
             <Image
-              src={user.imageUrl}
+              src={userData.image}
               alt="Avatar"
               width={96}
               height={96}

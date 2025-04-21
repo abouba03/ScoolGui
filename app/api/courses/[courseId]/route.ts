@@ -2,8 +2,6 @@ import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
-// ❌ Plus besoin d'importer Mux
-
 export async function DELETE(
   req: Request,
   { params }: { params: { courseId: string } }
@@ -20,7 +18,6 @@ export async function DELETE(
         id: params.courseId,
         clerkId: userId,
       },
-      // ❌ Retirer l'include de muxData
       include: {
         chapters: true,
       },
@@ -29,9 +26,6 @@ export async function DELETE(
     if (!course) {
       return new NextResponse("Not found", { status: 401 });
     }
-
-    // ✅ Si besoin, tu peux supprimer les fichiers Cloudinary ici
-    // (non obligatoire tant que tu gères le coût de la bande passante)
 
     const deletedCourse = await prisma.course.delete({
       where: {
@@ -55,41 +49,79 @@ export async function GET() {
     return new NextResponse("Internal Error", { status: 500 });
   }
 }
-
 export async function PATCH(
   req: Request,
-  { params }: { params: { courseId: string } }
+  context: { params: { courseId: string } }
 ) {
   try {
-    const { userId } = auth();
-    const { courseId } = params;
-    const values = await req.json();
+    const { userId } = await auth(); // auth() est bien asynchrone
+    const courseId = context.params.courseId;
+    const body = await req.json();
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const isFree = typeof values.isFree === "boolean" ? values.isFree : false;
-    const price = isFree ? null : values.price;
+    // Récupérer le cours actuel avec les valeurs existantes dans la base de données
+    const currentCourse = await prisma.course.findUnique({
+      where: {
+        id: courseId,
+        clerkId: userId,
+      },
+      include: {
+        classes: true, // Inclure les classes liées
+      },
+    });
 
-    console.log("Requête PATCH reçue :", values);
-    console.log("Calcul : Gratuit =", isFree, ", Prix =", price);
+    if (!currentCourse) {
+      return new NextResponse("Course not found", { status: 404 });
+    }
 
-    const course = await prisma.course.update({
+    // Déstructurer les champs du body de la requête (par défaut, ils resteront inchangés si non fournis)
+    const {
+      title = currentCourse.title,  // Utiliser la valeur actuelle si non fournie
+      description = currentCourse.description,
+      imageUrl = currentCourse.imageUrl,
+      categoryId = currentCourse.categoryId,
+      isFree = currentCourse.isFree,
+      price = currentCourse.price,
+      classeIds = currentCourse.classes.map((classe) => classe.id), // Si les classeIds sont absents, utiliser celles actuelles
+    } = body;
+
+    const finalPrice = typeof isFree === "boolean" && isFree ? null : price;
+
+    // Trouver les classes à déconnecter et à connecter
+    const classesToDisconnect = currentCourse.classes.filter(
+      (classe) => !classeIds.includes(classe.id)
+    );
+    const classesToConnect = classeIds.filter(
+      (id: string) => !currentCourse.classes.some((classe) => classe.id === id)
+    );
+
+    // Mettre à jour le cours avec les données modifiées
+    const updatedCourse = await prisma.course.update({
       where: {
         id: courseId,
         clerkId: userId,
       },
       data: {
-        ...values,
-        price,
-        isFree,
+        title,
+        description,
+        imageUrl,
+        categoryId,
+        isFree: !!isFree,
+        price: finalPrice,
+        classes: {
+          connect: classesToConnect.map((id: string) => ({ id })),
+          disconnect: classesToDisconnect.map((classe) => ({ id: classe.id })),
+        },
+      },
+      include: {
+        classes: true,
       },
     });
 
-    console.log("Cours mis à jour :", course);
-
-    return NextResponse.json(course);
+    return NextResponse.json(updatedCourse);
   } catch (error) {
     console.error("[COURSE_ID_PATCH]", error);
     return new NextResponse("Internal Error", { status: 500 });

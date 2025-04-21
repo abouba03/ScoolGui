@@ -47,7 +47,7 @@ const FileUpload = ({
   };
 
   return (
-    <div className="flex flex-col items-center space-y-6 p-6 bg-white border border-gray-200 rounded-lg shadow-lg max-w-md mx-auto">
+    <div className="flex flex-col items-center space-y-6 p-6 border border-gray-200 rounded-lg shadow-lg max-w-md mx-auto">
       <h2 className="text-lg font-semibold text-gray-700">📂 Téléverser un fichier</h2>
 
       <CldUploadWidget
@@ -84,7 +84,7 @@ const FileUpload = ({
         <div className="w-full space-y-3">
           <p className="text-gray-700 font-semibold">📁 Fichiers téléchargés :</p>
           {uploadedFileUrls.map((url, index) => (
-            <div key={index} className="flex items-center justify-between bg-gray-100 p-3 rounded-md shadow-sm">
+            <div key={index} className="flex items-center justify-between border border-slate-700 p-3 rounded-md shadow-sm">
               <div className="flex items-center space-x-4">
                 {/* <Image
                   src={url}
@@ -99,7 +99,7 @@ const FileUpload = ({
                   rel="noopener noreferrer"
                   className="text-blue-500 underline text-sm"
                 >
-                  Voir
+                  Voir le fichier
                 </a>
               </div>
               <button

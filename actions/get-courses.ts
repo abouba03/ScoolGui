@@ -10,22 +10,30 @@ type CourseWithProgressWithCategory = Course & {
 };
 
 type GetCourses = {
-  clerkId: string; // Remplacez `userId` par `clerkId`
+  clerkId: string;
   title?: string;
   categoryId?: string;
+  classId?: string; // Ajoutez ce paramètre
 };
-
 export const getCourses = async ({
-  clerkId, // Utilisez `clerkId` ici
+  clerkId,
   title,
-  categoryId
+  categoryId,
+  classId // Ajoutez ce paramètre
 }: GetCourses): Promise<CourseWithProgressWithCategory[]> => {
   try {
     const courses = await prisma.course.findMany({
       where: {
         isPublished: true,
-        ...(title ? { title: { contains: title,  mode: "insensitive" } } : {}),
+        ...(title ? { title: { contains: title, mode: "insensitive" } } : {}),
         ...(categoryId ? { categoryId } : {}),
+        ...(classId ? { 
+          classes: { // Filtre par classe
+            some: {
+              id: classId
+            }
+          }
+        } : {}),
       },
       include: {
         category: true,
@@ -39,9 +47,10 @@ export const getCourses = async ({
         },
         purchases: {
           where: {
-            clerkId, // Remplacez `userId` par `clerkId`
+            clerkId,
           }
-        }
+        },
+        classes: true // Inclure les classes associées
       },
       orderBy: {
         createAt: "desc"
@@ -57,7 +66,7 @@ export const getCourses = async ({
           }
         }
 
-        const progressPercentage = await getProgress(clerkId, course.id); // Utilisez `clerkId`
+        const progressPercentage = await getProgress(clerkId, course.id);
 
         return {
           ...course,
