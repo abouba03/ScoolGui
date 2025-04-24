@@ -19,6 +19,7 @@ import {
 
 import { PlusCircle, Trash, Pencil } from "lucide-react";
 import dynamic from "next/dynamic";
+import QuillViewer from "@/components/QuillViewer";
 
 // Chargement dynamique de l'éditeur
 const Editor = dynamic(() => import("@/components/editor"), { ssr: false });
@@ -106,12 +107,10 @@ export const ChapterPresentationForm = ({
                 className="p-3 border border-primary/10 rounded-lg shadow-sm"
               >
                 <div className="font-semibold mb-1">Slide {index + 1}</div>
-                <div
-                  className="text-sm opacity-70"
-                  dangerouslySetInnerHTML={{
-                    __html: getExcerpt(field.content),
-                  }}
-                />
+                <QuillViewer
+                    html={getExcerpt(field.content)}
+                    className="text-sm opacity-70"
+                  />
               </li>
             ))}
           </ul>

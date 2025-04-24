@@ -31,6 +31,8 @@ export const getChapter = async ({
         id: true,
         price: true,
         isFree: true,
+        title: true,         
+        description: true,
       },
     });
 
@@ -110,7 +112,6 @@ export const getChapter = async ({
       purchase,
     };
   } catch (error) {
-    console.log("[GET_CHAPTER]", error);
     return {
       chapter: null,
       course: null,

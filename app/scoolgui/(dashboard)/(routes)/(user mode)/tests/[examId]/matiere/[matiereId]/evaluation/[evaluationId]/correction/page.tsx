@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ExerciceType } from "@prisma/client";
 import Link from "next/link";
+import { PageLoader } from "@/components/page-loader";
 
 interface Response {
   id: string;
@@ -51,7 +52,6 @@ const CorrectionPage = () => {
         if (!response.ok) throw new Error("Erreur lors de la récupération de la correction.");
 
         const data = await response.json();
-        console.log("📌 Correction reçue :", data);
 
         setEvaluation(data);
       } catch (error) {
@@ -65,7 +65,7 @@ const CorrectionPage = () => {
     fetchCorrection();
   }, [examId, matiereId, evaluationId]);
 
-  if (isLoading) return <p className="text-center text-gray-500">⏳ Chargement de la correction...</p>;
+  if (isLoading) return <PageLoader/>
   if (!evaluation) return <p className="text-center text-red-500">❌ Aucune correction trouvée.</p>;
 
   // 🛠 Trier les exercices par type : QCM -> TRUE_FALSE -> AUDIO -> FICHIER

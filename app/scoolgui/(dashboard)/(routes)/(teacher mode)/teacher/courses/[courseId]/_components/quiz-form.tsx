@@ -123,7 +123,6 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
       setIsLoading(false);
     }
   };
-  console.log("Options pour chaque question :", existingQuiz?.questions.map((q) => q.options));
   return (
     <div className="mt-6 border bg-primary/10 rounded-md p-4">
       <div className="font-medium flex items-center justify-between">

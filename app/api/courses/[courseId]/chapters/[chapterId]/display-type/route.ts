@@ -14,7 +14,6 @@ export async function PATCH(req: Request, { params }: { params: { chapterId: str
 
     return NextResponse.json(updated);
   } catch (error) {
-    console.log("[CHAPTER_DISPLAY_TYPE_PATCH]", error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 }

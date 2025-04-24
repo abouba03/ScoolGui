@@ -11,7 +11,6 @@ cloudinaryV2.config({
 
 export async function POST(req: NextRequest, { params }: { params: { examId: string, matiereId: string, evaluationId: string } }) {
     try {
-      console.log("📥 Requête reçue pour fichier :", params);
   
       // ✅ Récupérer le JSON envoyé
       const { userId, exerciceId, fichierUrl } = await req.json();
@@ -20,7 +19,6 @@ export async function POST(req: NextRequest, { params }: { params: { examId: str
         return NextResponse.json({ error: "Données invalides." }, { status: 400 });
       }
   
-      console.log("🔎 Données extraites :", { fichierUrl, userId, exerciceId });
   
       // ✅ Vérifier si l'utilisateur a une évaluation
       const userEvaluation = await prisma.userEvaluation.findFirst({
@@ -41,9 +39,7 @@ export async function POST(req: NextRequest, { params }: { params: { examId: str
           userEvaluationId: userEvaluation.id,
         },
       });
-  
-      console.log("✅ Fichier enregistré en base de données :", fichierUrl);
-  
+    
       return NextResponse.json({ message: "Fichier enregistré avec succès.", fichierUrl }, { status: 200 });
   
     } catch (error) {

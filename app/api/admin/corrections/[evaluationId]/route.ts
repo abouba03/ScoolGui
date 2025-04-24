@@ -45,7 +45,7 @@ export async function GET(req: Request, { params }: { params: { evaluationId: st
       return NextResponse.json({ error: "Évaluation non trouvée" }, { status: 404 });
     }
 
-    console.log("✅ Évaluation trouvée :", evaluation);
+
 
     // ✅ Associer les réponses aux exercices
     const exercicesAvecReponses = evaluation.evaluation.exercices.map((exercice) => {
@@ -76,10 +76,7 @@ export async function GET(req: Request, { params }: { params: { evaluationId: st
         exercices: exercicesAvecReponses,
       },
     };
-    
-
-    console.log("✅ Évaluation complète prête :", JSON.stringify(evaluationComplete, null, 2));
-    return NextResponse.json(evaluationComplete);
+        return NextResponse.json(evaluationComplete);
   } catch (error: any) {
     console.error("❌ Erreur lors de la récupération :", error);
     return NextResponse.json({ error: "Erreur interne", details: error.message }, { status: 500 });

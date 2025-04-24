@@ -62,7 +62,7 @@ export const CourseProgressButton = ({
       variant={isCompleted ? "outline" : "success"}
       className="w-full md:w-auto"
     >
-      {isCompleted ? "Not completed" : "Mark as complete"}
+      {isCompleted ? "Pas terminé" : "Marquer comme completé"}
       <Icon className="h-4 w-4 ml-2" />
     </Button>
   )

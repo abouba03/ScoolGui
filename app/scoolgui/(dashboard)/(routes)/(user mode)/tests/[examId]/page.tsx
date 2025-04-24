@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
 import { PageLoader } from "@/components/page-loader";
+import QuillViewer from "@/components/QuillViewer";
 
 interface UserEvaluation {
   evaluationId: string;
@@ -61,7 +62,6 @@ const ExamDetailsPage = () => {
         }
 
         const matieresData = await matieresResponse.json();
-        console.log("📌 Matières reçues :", matieresData);
 
         setMatieres(Array.isArray(matieresData) ? matieresData : []);
       } catch (error) {
@@ -74,8 +74,6 @@ const ExamDetailsPage = () => {
 
     fetchMatieres();
   }, [examId]);
-
-  console.log("Name", examenNom)
 
   if (isLoading) {
     return <PageLoader />;
@@ -108,9 +106,9 @@ const ExamDetailsPage = () => {
           </button>
         </Link>
       </div>
-      <div
+      <QuillViewer
+        html={examenDescription || "Pas de description disponible."}
         className="prose max-w-none text-sm"
-        dangerouslySetInnerHTML={{ __html: examenDescription || "Pas de description disponible." }}
       />
 
       <h2 className="text-lg font-semibold text-gray/10 mb-4">Matières de l&apos;examen</h2>
@@ -119,9 +117,9 @@ const ExamDetailsPage = () => {
         {matieres.map((matiere) => (
           <div key={matiere.id} className="border p-5 rounded-lg shadow-sm bg-primary/10">
             <h3 className="text-lg font-medium text-gray/10">{matiere.nom}</h3>
-            <div
+            <QuillViewer
+              html={matiere.description || "Pas de description disponible."}
               className="prose max-w-none text-sm"
-              dangerouslySetInnerHTML={{ __html: matiere.description || "Pas de description disponible." }}
             />
             {/* 📌 Liste des évaluations */}
             {matiere.evaluations.length > 0 ? (

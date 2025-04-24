@@ -103,7 +103,6 @@ export async function POST(
     // Retourner l'URL de la session Stripe
     return NextResponse.json({ url: session.url });
   } catch (error) {
-    console.log("[EXAMEN_CHECKOUT_ERROR]", error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 }

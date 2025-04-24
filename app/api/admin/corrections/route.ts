@@ -9,7 +9,6 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const statuses = searchParams.getAll('status'); // Récupérer tous les statuts passés en paramètre
 
-    console.log("🔍 [API] Début de la récupération des évaluations...");
 
     // Convertir les chaînes de caractères en valeurs de type EvalStatus
     const validStatuses = statuses.filter(status => 
@@ -43,7 +42,6 @@ export async function GET(request: Request) {
       },
     });
 
-    console.log("✅ [API] Évaluations trouvées :", evaluations);
     return NextResponse.json(evaluations);
   } catch (error: any) {
     console.error("❌ [API] Erreur lors de la récupération des évaluations :", error);

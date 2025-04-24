@@ -17,19 +17,23 @@ const QCMQuestion: React.FC<QCMQuestionProps> = ({ options, onAnswer }) => {
 
   return (
     <div className="space-y-3">
-      {options.map((option) => (
-        <div
-          key={option.id}
-          className={`p-3 border rounded-lg cursor-pointer transition ${
-            selectedOption === option.text
-              ? "bg-blue-100 border-blue-600 text-blue-700"
-              : "bg-white border-gray-300 hover:shadow-md"
-          }`}
-          onClick={() => handleClick(option.text)}
-        >
-          {option.text}
-        </div>
-      ))}
+      {options.map((option) => {
+        const isSelected = selectedOption === option.text;
+        return (
+          <div
+            key={option.id}
+            className={`p-3 rounded-lg cursor-pointer transition border 
+              ${
+                isSelected
+                  ? "bg-primary/10 border-primary text-primary font-semibold"
+                  : "bg-background border-border hover:shadow-sm hover:bg-muted"
+              }`}
+            onClick={() => handleClick(option.text)}
+          >
+            {option.text}
+          </div>
+        );
+      })}
     </div>
   );
 };

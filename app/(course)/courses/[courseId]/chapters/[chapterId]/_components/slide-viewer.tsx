@@ -9,6 +9,7 @@ import { toast } from "react-hot-toast";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { useConfettiStore } from "@/hooks/use-confetti-store";
 import DOMPurify from "dompurify";
+import QuillViewer from "@/components/QuillViewer";
 
 interface SlideViewerProps {
   slides: { content: string }[];
@@ -79,17 +80,10 @@ export const SlideViewer = ({
     <div className="flex flex-col space-y-1 w-full max-w-5xl mx-auto">
       {/* Zone d'affichage du slide */}
       <div className="flex items-center justify-center min-h-[390px] max-h-[calc(100vh-200px)] overflow-auto border border-slate-900 rounded-lg bg-white dark:bg-slate-900 p-3">
-  <div
-    className={cn(
-      "prose prose-sm sm:prose lg:prose-lg ",
-      "whitespace-pre-wrap break-words",
-      "dark:bg-slate-900 rounded-md p-4 max-h-[390px]",
-      "prose-img:mx-auto prose-table:w-full prose-th:text-left"
-    )}
-    dangerouslySetInnerHTML={{
-      __html: DOMPurify.sanitize(slides[currentIndex]?.content || "<p>Slide vide</p>"),
-    }}
-  />
+      <QuillViewer
+      html={slides[currentIndex]?.content || "<p>Slide vide</p>"}
+      className="prose-sm sm:prose lg:prose-lg dark:bg-slate-900 rounded-md p-4 max-h-[390px]"
+    />
 </div>
 
       {/* Navigation */ }

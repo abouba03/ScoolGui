@@ -58,7 +58,7 @@ export default function QuizPage() {
   };
 
   if (!quiz) {
-    return <div className="flex justify-center items-center h-screen text-gray/10">Chargement...</div>;
+    return <div className="flex justify-center items-center h-screen text-muted-foreground">Chargement...</div>;
   }
 
   const totalQuestions = quiz.questions.length;
@@ -67,48 +67,45 @@ export default function QuizPage() {
   const handleNextQuestion = () => {
     if (currentIndex < totalQuestions - 1) {
       setCurrentIndex((prev) => prev + 1);
-      setSelectedAnswer(null); // 🔹 Réinitialiser la sélection pour la prochaine question
+      setSelectedAnswer(null);
     }
   };
 
   const handleAnswer = (selectedAnswerId: string) => {
     setSelectedAnswer(selectedAnswerId);
     setResponses((prev) => {
-      const updatedResponses = [...prev];
-      const existingIndex = updatedResponses.findIndex((res) => res.id === currentQuestion.id);
-      if (existingIndex !== -1) {
-        updatedResponses[existingIndex].selectedAnswerId = selectedAnswerId;
+      const updated = [...prev];
+      const index = updated.findIndex((res) => res.id === currentQuestion.id);
+      if (index !== -1) {
+        updated[index].selectedAnswerId = selectedAnswerId;
       } else {
-        updatedResponses.push({ id: currentQuestion.id, selectedAnswerId });
+        updated.push({ id: currentQuestion.id, selectedAnswerId });
       }
-      return updatedResponses;
+      return updated;
     });
   };
 
   return (
-    <div className="flex flex-col items-center w-full h-screen bg-gray/10 p-6">
-      {/* ✅ En-tête du quiz */}
-      <div className="w-full max-w-2xl bg-primary/10 shadow-md rounded-lg p-6 text-center">
-        <h1 className="text-2xl font-bold text-gray/10">{quiz.title}</h1>
-        <p className="text-gray/10 mt-2">{quiz.description}</p>
+    <div className="flex flex-col items-center w-full min-h-screen bg-background p-6">
+      <div className="w-full max-w-2xl bg-card text-foreground border rounded-lg shadow-sm p-6 text-center">
+        <h1 className="text-2xl font-bold">{quiz.title}</h1>
+        <p className="mt-2 text-muted-foreground">{quiz.description}</p>
       </div>
 
-      {/* 📌 Indicateur de progression */}
-      <div className="mt-4 text-sm text-gray/10">
+      <div className="mt-4 text-sm text-muted-foreground">
         Question {currentIndex + 1} / {totalQuestions}
       </div>
 
-      {/* ✅ Question Card */}
-      <div className="w-full max-w-2xl bg-primary/10 shadow-md rounded-lg p-6 mt-4">
-        <h2 className="font-semibold text-gray/10 text-lg">{currentQuestion.text}</h2>
+      <div className="w-full max-w-2xl bg-card text-foreground border rounded-lg shadow-sm p-6 mt-4">
+        <h2 className="font-semibold text-lg">{currentQuestion.text}</h2>
         <div className="space-y-3 mt-4">
           {currentQuestion.answers.map((answer) => (
             <div
               key={answer.id}
               className={`p-3 border rounded-lg cursor-pointer transition text-center font-medium ${
                 selectedAnswer === answer.id
-                  ? "bg-blue-500 text-white border-blue-700"
-                  : "bg-primary/10 border-gray-300 hover:bg-primary/20"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted border-border hover:bg-muted/60"
               }`}
               onClick={() => handleAnswer(answer.id)}
             >
@@ -118,12 +115,11 @@ export default function QuizPage() {
         </div>
       </div>
 
-      {/* ✅ Boutons de navigation */}
       <div className="w-full max-w-2xl flex justify-between mt-6">
         {currentIndex > 0 && (
           <button
             onClick={() => setCurrentIndex((prev) => prev - 1)}
-            className="px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition shadow-md"
+            className="px-6 py-3 bg-muted text-foreground border rounded-lg hover:bg-muted/70 transition shadow-sm"
           >
             Précédent
           </button>
@@ -131,7 +127,7 @@ export default function QuizPage() {
         {currentIndex < totalQuestions - 1 && (
           <button
             onClick={handleNextQuestion}
-            className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition shadow-md flex items-center"
+            className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition shadow-sm flex items-center"
           >
             Suivant <ChevronRight className="ml-2 w-5 h-5" />
           </button>
@@ -139,7 +135,7 @@ export default function QuizPage() {
         {currentIndex === totalQuestions - 1 && (
           <button
             onClick={handleSubmitQuiz}
-            className="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition shadow-md flex items-center"
+            className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition shadow-sm flex items-center"
           >
             <CheckCircle className="mr-2 w-5 h-5" />
             Terminer

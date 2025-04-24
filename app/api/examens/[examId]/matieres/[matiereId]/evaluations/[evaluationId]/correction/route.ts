@@ -42,7 +42,6 @@ export async function GET(req: Request, { params }: { params: { examId: string, 
       return NextResponse.json({ error: "UserEvaluation non trouvée" }, { status: 404 });
     }
 
-    console.log("✅ UserEvaluation trouvée :", userEvaluation);
 
     // 🔹 Étape 2 : Associer les réponses aux exercices avec `fichierUrl` et `audioUrl`
     const exercicesAvecCorrections = userEvaluation.evaluation.exercices.map((exercice) => ({
@@ -75,7 +74,6 @@ export async function GET(req: Request, { params }: { params: { examId: string, 
       commentaireGeneral: userEvaluation.commentaire,
     };
 
-    console.log("✅ Correction envoyée :", JSON.stringify(evaluationCorrigee, null, 2));
     return NextResponse.json(evaluationCorrigee);
   } catch (error: any) {
     console.error("❌ Erreur lors de la récupération :", error);

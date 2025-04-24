@@ -7,6 +7,7 @@ import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Edit, User, Phone, MapPin, School, Calendar } from "lucide-react";
 import Image from "next/image";
+import { PageLoader } from "@/components/page-loader";
 
 interface UserProfileData {
   firstName: string;
@@ -53,7 +54,7 @@ export default function UserProfile() {
   };
 
   if (error) return <div className="text-red-500 text-center mt-6">❌ Erreur : {error}</div>;
-  if (!userData) return <div className="text-primary text-center mt-6">⏳ Chargement du profil...</div>;
+  if (!userData) return <PageLoader />
 
   return (
     <div className="flex justify-center items-center min-h-screen  px-4">

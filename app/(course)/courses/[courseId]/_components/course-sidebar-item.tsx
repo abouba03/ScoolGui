@@ -2,7 +2,6 @@
 
 import { CheckCircle, Lock, PlayCircle } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-
 import { cn } from "@/lib/utils";
 
 interface CourseSidebarItemProps {
@@ -11,7 +10,7 @@ interface CourseSidebarItemProps {
   isCompleted: boolean;
   courseId: string;
   isLocked: boolean;
-};
+}
 
 export const CourseSidebarItem = ({
   label,
@@ -23,39 +22,67 @@ export const CourseSidebarItem = ({
   const pathname = usePathname();
   const router = useRouter();
 
-  const Icon = isLocked ? Lock : (isCompleted ? CheckCircle : PlayCircle);
+  const Icon = isLocked ? Lock : isCompleted ? CheckCircle : PlayCircle;
   const isActive = pathname?.includes(id);
 
   const onClick = () => {
-    router.push(`/courses/${courseId}/chapters/${id}`);
-  }
+    if (!isLocked) {
+      router.push(`/courses/${courseId}/chapters/${id}`);
+    }
+  };
 
   return (
     <button
       onClick={onClick}
+      disabled={isLocked}
       type="button"
       className={cn(
-        "flex items-center gap-x-2 secondary text-sm font-[500] pl-6 transition-all hover:secondary hover:bg-primary/10",
-        isActive && "secondary bg-primary/10",
-        isCompleted && "text-emerald-700 hover:text-emerald-700",
-        isCompleted && isActive && "bg-emerald-200/20",
+        "group w-full text-left flex items-center gap-4 py-1 px-3 rounded-xl transition-all border border-transparent hover:bg-blue-50 dark:hover:bg-blue-900/10",
+        isActive && "bg-blue-100 dark:bg-blue-900/20 border-blue-900",
+        isLocked && "opacity-50 cursor-not-allowed"
       )}
     >
-      <div className="flex items-center gap-x-2 py-4">
+      {/* Gradient vertical à gauche */}
+      <div
+        className={cn(
+          "w-1 h-10 rounded-full",
+          isCompleted
+            ? "bg-gradient-to-b from-blue-800 to-emerald-700"
+            : isActive
+            ? "bg-gradient-to-b from-blue-500 to-green-600"
+            : "bg-muted"
+        )}
+      />
+
+      {/* Icône + Titre */}
+      <div className="flex-1 flex items-center gap-3">
         <Icon
-          size={22}
+          size={20}
           className={cn(
-            isActive && "text-primary",
-            isCompleted && "text-emerald-700"
+            "shrink-0",
+            isCompleted
+              ? "text-emerald-700"
+              : isActive
+              ? "text-blue-700"
+              : "text-muted-foreground"
           )}
         />
-        {label}
+        <span
+          className={cn(
+            "text-sm font-medium truncate",
+            isCompleted && "line-through text-emerald-800"
+          )}
+        >
+          {label}
+        </span>
       </div>
-      <div className={cn(
-        "ml-auto opacity-0 border-2 border-slate-700 h-full transition-all",
-        isActive && "opacity-100",
-        isCompleted && "border-emerald-700"
-      )} />
+
+      {/* Badge terminé */}
+      {isCompleted && (
+        <span className="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">
+          Terminé
+        </span>
+      )}
     </button>
-  )
-}
+  );
+};

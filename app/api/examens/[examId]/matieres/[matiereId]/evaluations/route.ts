@@ -40,7 +40,7 @@ export async function GET(
             },
         });
 
-        console.log("Évaluations récupérées :", JSON.stringify(evaluations, null, 2));
+
         return NextResponse.json(evaluations);
     } catch (error) {
         console.error("Erreur lors de la récupération des évaluations :", error);
@@ -95,7 +95,7 @@ export async function POST(
             },
         });
 
-        console.log("Nouvelle évaluation créée :", JSON.stringify(newEvaluation, null, 2));
+
         return NextResponse.json(newEvaluation, { status: 201 });
     } catch (error) {
         console.error("Erreur lors de la création de l'évaluation :", error);

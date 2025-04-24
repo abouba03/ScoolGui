@@ -51,7 +51,6 @@ export const getAnalytics = async (userId: string) => {
       totalSales,
     };
   } catch (error) {
-    console.log("[GET_ANALYTICS]", error);
     return {
       data: [],
       totalRevenue: 0,

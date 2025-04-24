@@ -18,8 +18,7 @@ export async function POST(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    console.log("ID utilisateur :", user.id);
-    console.log("ID cours :", params.courseId);
+
 
     // Vérifiez si le cours existe
     const course = await prisma.course.findUnique({
@@ -66,7 +65,6 @@ export async function POST(
       },
     });
 
-    console.log("Inscription réussie :", user.id, params.courseId);
 
     return NextResponse.json({ message: "Inscription réussie" });
   } catch (error) {

@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Quill from "quill";
+import katex from "katex";
+
+import "katex/dist/katex.min.css";
 import "quill/dist/quill.snow.css";
+
+// Attache KaTeX au window pour Quill
+if (typeof window !== "undefined") {
+  (window as any).katex = katex;
+}
 
 const Editor = ({
   onChange,
@@ -28,24 +36,31 @@ const Editor = ({
             [{ list: "ordered" }, { list: "bullet" }],
             ["link", "image"],
             [{ color: [] }, { background: [] }],
+            ["formula"],
             ["clean"],
           ],
+          formula: true,
         },
       });
 
       quillRef.current = quillInstance;
 
-      // ⚠️ Insère proprement le contenu sans casser la toolbar
       quillInstance.clipboard.dangerouslyPasteHTML(value || "");
 
-      // 📡 Écoute les modifications
       quillInstance.on("text-change", () => {
         onChange(quillInstance.root.innerHTML);
       });
     }
   }, [onChange, value]);
 
-  return <div ref={editorRef} />;
+  return (
+    <div className="w-full max-w-4xl mx-auto">
+      <div
+        ref={editorRef}
+        className="bg-white dark:bg-zinc-900 text-black dark:text-white rounded-lg shadow-md border border-border min-h-[300px] max-h-[500px] overflow-auto px-4 py-2"
+      />
+    </div>
+  );
 };
 
 export default Editor;

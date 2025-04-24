@@ -10,10 +10,14 @@ interface CategoryItemProps {
   value?: string;
   icon?: IconType;
   onSelect?: () => void;
-  
 }
 
-export const CategoryItem = ({ label, value, icon: Icon, onSelect }: CategoryItemProps) => {
+export const CategoryItem = ({
+  label,
+  value,
+  icon: Icon,
+  onSelect,
+}: CategoryItemProps) => {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -33,7 +37,7 @@ export const CategoryItem = ({ label, value, icon: Icon, onSelect }: CategoryIte
     }, { skipNull: true, skipEmptyString: true });
 
     router.push(url);
-    onSelect?.(); 
+    onSelect?.();
   };
 
   return (
@@ -41,14 +45,14 @@ export const CategoryItem = ({ label, value, icon: Icon, onSelect }: CategoryIte
       onClick={onClick}
       type="button"
       className={cn(
-        "flex items-center gap-x-2 w-full px-4 py-3 border rounded-lg transition-all text-sm shadow-sm",
-        "hover:bg-blue-50 hover:text-blue-700 hover:border-blue-400",
+        "flex items-center gap-x-2 w-full px-4 py-3 border rounded-lg text-sm transition-all shadow-sm",
+        "hover:bg-accent hover:text-accent-foreground hover:border-primary",
         isSelected
-          ? "bg-blue-100 border-blue-500 text-blue-900 font-semibold"
-          : "border-gray-200 text-gray-700 bg-white"
+          ? "bg-primary/10 border-primary text-primary font-semibold"
+          : "border-border bg-card text-card-foreground"
       )}
     >
-      {Icon && <Icon size={22} className="text-blue-500 flex-shrink-0" />}
+      {Icon && <Icon size={22} className="text-primary flex-shrink-0" />}
       <span className="truncate">{label}</span>
     </button>
   );

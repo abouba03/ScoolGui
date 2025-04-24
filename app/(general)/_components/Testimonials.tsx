@@ -56,13 +56,13 @@ export const Testimonials = () => {
   };
 
   return (
-    <section className="bg-white py-20 px-6" id="temoignages">
+    <section className="py-20 px-6 bg-primary/5 dark:bg-background transition-colors" id="temoignages">
       <div className="max-w-4xl mx-auto text-center">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-3xl font-bold text-gray-900 mb-10"
+          className="text-3xl font-bold text-foreground mb-10"
         >
           Ce que disent nos étudiants
         </motion.h2>
@@ -75,43 +75,42 @@ export const Testimonials = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -50 }}
               transition={{ duration: 0.6 }}
-              className="bg-gray-50 border border-gray-200 p-8 rounded-xl shadow-lg mx-4 sm:mx-0"
+              className="bg-background border border-border p-8 rounded-xl shadow-lg mx-4 sm:mx-0 transition-colors"
             >
-              <p className="text-gray-700 italic text-lg mb-4">
+              <p className="text-muted-foreground italic text-lg mb-4">
                 “{testimonials[current].text}”
               </p>
-              <h4 className="text-xl font-semibold text-gray-900">
+              <h4 className="text-xl font-semibold text-foreground">
                 {testimonials[current].name}
               </h4>
-              <p className="text-sm text-gray-500">{testimonials[current].school}</p>
+              <p className="text-sm text-muted-foreground">{testimonials[current].school}</p>
             </motion.div>
           </AnimatePresence>
 
           <div className="absolute top-1/2 -translate-y-1/2 left-0 ml-2">
             <button
               onClick={prev}
-              className="bg-white border shadow hover:bg-gray-100 p-2 rounded-full"
+              className="bg-background border border-border shadow hover:bg-primary/10 p-2 rounded-full transition"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-5 h-5 text-foreground" />
             </button>
           </div>
           <div className="absolute top-1/2 -translate-y-1/2 right-0 mr-2">
             <button
               onClick={next}
-              className="bg-white border shadow hover:bg-gray-100 p-2 rounded-full"
+              className="bg-background border border-border shadow hover:bg-primary/10 p-2 rounded-full transition"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-5 h-5 text-foreground" />
             </button>
           </div>
         </div>
 
-        {/* Indicateurs de position */}
         <div className="mt-6 flex justify-center gap-2">
           {testimonials.map((_, index) => (
             <div
               key={index}
-              className={`h-2 w-2 rounded-full ${
-                index === current ? "bg-green-600" : "bg-gray-300"
+              className={`h-2 w-2 rounded-full transition ${
+                index === current ? "bg-green-600" : "bg-muted-foreground/40"
               }`}
             />
           ))}

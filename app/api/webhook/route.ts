@@ -27,9 +27,7 @@ export async function POST(req: Request) {
 
   const session = event.data.object as Stripe.Checkout.Session;
 
-  // Log l'événement reçu
-  console.log("Webhook received:", event.type);
-  console.log("Session metadata:", session.metadata);
+
 
   // Gérer l'événement "checkout.session.completed"
   if (event.type === "checkout.session.completed") {

@@ -1,5 +1,3 @@
-// app/(course)/courses/[courseId]/chapters/[chapterId]/page.tsx
-
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { File } from "lucide-react";
@@ -40,52 +38,69 @@ const ChapterIdPage = async ({
 
   const isLocked = !chapter.isFree && !purchase;
   const completeOnEnd = !!purchase && !userProgress?.isCompleted;
-
   const showEnrollSection = !purchase;
 
   return (
-    <div>
+    <div className="bg-background text-foreground min-h-screen">
       {/* ✅ Notifications */}
       {userProgress?.isCompleted && (
         <Banner variant="success" label="✅ Vous avez terminé ce chapitre." />
       )}
 
-      {isLocked && (
-        <div className="relative isolate max-w-4xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
-          {/* Gradient animé en fond */}
-          <div className="absolute inset-0 bg-gradient-to-br from-red-400/20 via-yellow-300/10 to-orange-500/10 blur-2xl opacity-30 animate-pulse-slow -z-10 rounded-xl pointer-events-none" />
+{isLocked && (
+  <div className=" flex items-center justify-center px-6  bg-background text-foreground">
+    <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-primary/10 blur-xl opacity-20 -z-10" />
 
-          {/* Carte principale */}
-          <div className="relative bg-white/30 backdrop-blur-lg border border-white/20 rounded-2xl shadow-2xl p-8 sm:p-12 text-center space-y-6 transition-all animate-fade-in">
-            {/* Icône ou illustration */}
-            <div className="w-20 h-20 mx-auto bg-white border border-gray-300 rounded-full flex items-center justify-center shadow-md">
-              <span className="text-4xl">🔒</span>
-            </div>
+    <div className="w-full max-w-5xl space-y-12 text-center">
+      {/* Section principale */}
+      <div className="bg-card border border-border rounded-2xl shadow-xl px-6 py-10 sm:p-12 space-y-6">
 
-            {/* Titre */}
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 drop-shadow-md">
-              Ce chapitre est verrouillé
-            </h2>
+        {/* Titre & description */}
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">
+          {course.title}
+        </h1>
 
-            {/* Description */}
-            <p className="text-base sm:text-lg text-gray-700 max-w-xl mx-auto leading-relaxed">
-              Pour accéder à ce contenu, vous devez {course.isFree ? "vous inscrire gratuitement" : "acheter le cours"}.
-              Une fois inscrit, vous débloquerez toutes les fonctionnalités de ce chapitre.
-            </p>
+        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto">
+          {course.description}
+        </p>
 
-            {/* CTA */}
-            <div className="flex justify-center">
-              <CourseEnrollButton
-                courseId={course.id}
-                price={course.price}
-                isFree={course.isFree}
-              />
-            </div>
-          </div>
+        {/* Bouton inscription */}
+        <div className="pt-6">
+          <CourseEnrollButton
+            courseId={course.id}
+            price={course.price}
+            isFree={course.isFree}
+          />
         </div>
-      )}
+      </div>
 
-      {/* 🎬 Section de contenu visible uniquement si déverrouillé */}
+      {/* Avantages du cours */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-4">
+        <div className="bg-muted/10 p-6 rounded-xl border border-border text-left space-y-2 shadow-sm">
+          <h3 className="font-semibold text-lg text-primary">Accès complet</h3>
+          <p className="text-muted-foreground text-sm">
+            Découvrez tous les chapitres du cours à votre rythme, sans limite.
+          </p>
+        </div>
+        <div className="bg-muted/10 p-6 rounded-xl border border-border text-left space-y-2 shadow-sm">
+          <h3 className="font-semibold text-lg text-primary">Ressources pédagogiques</h3>
+          <p className="text-muted-foreground text-sm">
+            Téléchargez des annexes, supports de cours, documents utiles.
+          </p>
+        </div>
+        <div className="bg-muted/10 p-6 rounded-xl border border-border text-left space-y-2 shadow-sm">
+          <h3 className="font-semibold text-lg text-primary">Quiz & Tests interactifs</h3>
+          <p className="text-muted-foreground text-sm">
+            Testez vos connaissances avec des quiz et exercices intégrés.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+
+
       {!isLocked && (
         <div className="flex flex-col max-w-4xl mx-auto pb-20">
           <div className="p-4">
@@ -118,7 +133,7 @@ const ChapterIdPage = async ({
           <div>
             <div className="p-4 flex flex-col md:flex-row items-center justify-between">
               <h2 className="text-2xl font-semibold mb-2">{chapter.title}</h2>
-              {!purchase && (
+              {showEnrollSection && (
                 <CourseEnrollButton
                   courseId={course.id}
                   price={course.price}
@@ -137,7 +152,7 @@ const ChapterIdPage = async ({
             </div>
 
             <Separator />
-            <div className="p-4">
+            <div className="p-4 text-muted-foreground">
               <p>{chapter.description}</p>
             </div>
 
@@ -150,10 +165,10 @@ const ChapterIdPage = async ({
                       href={attachment.url}
                       target="_blank"
                       key={attachment.id}
-                      className="flex items-center p-3 w-full bg-primary border text-secondary rounded-md hover:underline"
+                      className="flex items-center p-3 w-full bg-primary/10 border border-border text-foreground rounded-md hover:underline"
                     >
                       <File className="w-4 h-4 mr-2" />
-                      <p className="line-clamp-1">{attachment.name}</p>
+                      <p className="line-clamp-1">Brochure avec le resumé du cours </p>
                     </a>
                   ))}
                 </div>

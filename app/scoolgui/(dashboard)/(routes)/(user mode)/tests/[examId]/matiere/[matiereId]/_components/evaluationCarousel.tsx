@@ -64,7 +64,7 @@ const EvaluationCarousel = ({
         }
       );
 
-      if (response.ok) console.log("✅ Temps et réponses enregistrés !");
+      if (response.ok) console.log("Temps et réponses enregistrés !");
       else console.error("❌ Erreur lors de l'envoi :", await response.json());
     } catch (error) {
       console.error("🚨 Erreur réseau :", error);

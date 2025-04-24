@@ -42,9 +42,6 @@ export async function POST(req: Request, { params }: { params: { quizId: string 
       }
     }
 
-    console.log("Total des points obtenus :", userScore);
-    console.log("Total des points disponibles :", maxScore);
-
     // Vérifiez si un résultat existe déjà pour cet utilisateur et ce quiz
     const existingResult = await prisma.userQuizResult.findFirst({
       where: {

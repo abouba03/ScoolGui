@@ -7,7 +7,6 @@ export async function POST(req: Request) {
         const user = await currentUser(); // Récupérer l'utilisateur authentifié
 
         if (!user || !user.id) {
-            console.log("Utilisateur non authentifié ou ID manquant");
             return new NextResponse("Unauthorized", { status: 401 }); // Retourner une erreur 401
         }
 
@@ -35,7 +34,6 @@ export async function POST(req: Request) {
 
         return NextResponse.json(course); // Retourner le cours créé
     } catch (error) {
-        console.log("[COURSES] Error:", error); // Log pour débogage
         return new NextResponse("Internal Error", { status: 500 });
     }
 }

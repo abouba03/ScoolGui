@@ -1,5 +1,6 @@
 "use client";
 
+import QuillViewer from "@/components/QuillViewer";
 import React from "react";
 
 interface QCMQuestionProps {
@@ -22,9 +23,9 @@ const QCMQuestion: React.FC<QCMQuestionProps> = ({ options, onAnswer }) => {
             onChange={() => onAnswer(option.texte)}
             className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
           />
-          <label
+            <QuillViewer
+            html={ option.texte || ""}
             className="ml-3  cursor-pointer flex-1"
-            dangerouslySetInnerHTML={{ __html: option.texte || "" }}
           />
         </div>
       ))}

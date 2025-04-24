@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth, useUser } from "@clerk/nextjs";
+import { currentUser, useAuth, useUser } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LogOut,
@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   BarChart,
   Home,
+  TrophyIcon,
 } from "lucide-react";
 
 import {
@@ -23,7 +24,11 @@ import {
 import { ModeToggle } from "./mode-toggle";
 import { MobileSidebar } from "@/app/scoolgui/(dashboard)/_components/mobile-sidebar";
 
-export const NavbarRoutes = () => {
+interface NavbarRoutesProps {
+  userId?: string;
+}
+
+export const NavbarRoutes = ({ userId }: { userId?: string }) => {
   const pathname = usePathname();
   const { signOut } = useAuth();
   const { user } = useUser();
@@ -37,15 +42,16 @@ export const NavbarRoutes = () => {
   const userEmail = user?.primaryEmailAddress?.emailAddress;
   const isAdminPage = pathname?.startsWith("/scoolgui/admin/");
   const isTeacherPage = pathname?.startsWith("/scoolgui/teacher");
+  
 
   return (
-    <div className="fixed top-0 left-0 w-full bg-primary/10 z-50 border-b shadow-sm">
+    <div className="fixed top-0 left-0 w-full bg-secondary z-50 border-b shadow-sm">
       <div className="flex items-center justify-between px-6 py-3 ">
         {/* Zone gauche (vide ou logo plus tard) */}
         {/* Mobile Sidebar */}
-      <div className="md:hidden">
-        <MobileSidebar />
-      </div>
+        <div className="md:hidden">
+          <MobileSidebar />
+        </div>
         <div />
 
         {/* Zone droite */}
@@ -85,15 +91,14 @@ export const NavbarRoutes = () => {
           >
             <Home className="w-6 h-6 transition" />
           </button>
-          
-          {/* Paramètres (⚙️) */}
+
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center">
               <Settings className="h-6 w-6 hover:opacity-50 transition" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="mt-4 text-sm w-52 rounded-md shadow-lg bg-primary/10"
+              className="mt-4 text-sm w-52 rounded-md shadow-lg bg-primary/10 backdrop-blur-md"
             >
               <DropdownMenuLabel>Paramètres</DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -117,6 +122,16 @@ export const NavbarRoutes = () => {
               >
                 <User className="w-4 h-4" />
                 Mon Profil
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
+                onClick={() => {
+                  if (userId) router.push(`/scoolgui/profile/${userId}`);
+                }}
+              >
+                <TrophyIcon className="w-4 h-4" />
+                Mes Scores
               </DropdownMenuItem>
 
               {/* Déconnexion */}

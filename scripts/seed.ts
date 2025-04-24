@@ -6,7 +6,6 @@ async function main() {
     try {
         // Supprimer toutes les catégories existantes
         await database.category.deleteMany();
-        console.log("Anciennes catégories supprimées avec succès.");
 
         // Liste des nouvelles catégories à créer
         const categories = [
@@ -65,9 +64,7 @@ async function main() {
             console.log(`Catégorie '${category.name}' créée.`);
         }
 
-        console.log("Seeding terminé avec succès. Toutes les catégories ont été remplacées.");
     } catch (error) {
-        console.log("Erreur lors du remplacement des catégories", error);
     } finally {
         await database.$disconnect();
     }

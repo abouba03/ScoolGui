@@ -154,3 +154,34 @@ ol li {
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .ql-toolbar {
+    @apply bg-muted border-b border-border px-4 py-2;
+  }
+
+  .ql-container {
+    @apply border-none dark:bg-zinc-900;
+  }
+
+  .ql-editor {
+    @apply text-foreground leading-relaxed dark:text-white;
+  }
+
+  .ql-editor.ql-blank::before {
+    @apply text-muted-foreground;
+  }
+}
+
+.ql-tooltip.ql-editing {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 50; /* au-dessus de tout */
+  background-color: hsl(var(--card));
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  width: auto;
+  max-width: 90vw;
+}

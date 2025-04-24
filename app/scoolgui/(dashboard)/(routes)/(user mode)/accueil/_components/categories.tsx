@@ -35,14 +35,20 @@ export const Categories = ({ items }: CategoriesProps) => {
 
   return (
     <div className="flex items-center gap-x-4">
+      {/* Bouton Ouvrir le menu */}
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
-          <button className="flex items-center gap-x-2 px-4 py-2 text-sm font-medium border border-gray-300 rounded-md shadow-sm hover:opacity-50 transition">
+          <button className="flex items-center gap-x-2 px-4 py-2 text-sm font-medium border border-border rounded-md shadow-sm hover:bg-accent hover:text-accent-foreground transition">
             <Menu className="w-4 h-4" />
             Catégories
           </button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-[320px] sm:w-[320px] p-4 overflow-x-auto">
+
+        {/* Panneau latéral avec les catégories */}
+        <SheetContent
+          side="left"
+          className="w-[320px] sm:w-[320px] p-4 overflow-x-auto bg-background text-foreground"
+        >
           <h2 className="text-lg font-semibold mb-4">Toutes les catégories</h2>
           <div className="grid gap-2">
             {items.map(item => (
@@ -50,7 +56,6 @@ export const Categories = ({ items }: CategoriesProps) => {
                 key={item.id}
                 label={item.name}
                 value={item.id}
-                icon={undefined}
                 onSelect={() => setIsOpen(false)}
               />
             ))}
@@ -58,12 +63,13 @@ export const Categories = ({ items }: CategoriesProps) => {
         </SheetContent>
       </Sheet>
 
+      {/* Badge catégorie sélectionnée */}
       {selectedCategory && (
-        <div className="flex items-center px-3 py-1 rounded-full border text-sm bg-blue-50 text-blue-700 border-blue-200 max-w-[240px] truncate">
+        <div className="flex items-center px-3 py-1 rounded-full border text-sm bg-accent text-accent-foreground border-border max-w-[240px] truncate">
           <span className="truncate">{selectedCategory.name}</span>
           <button
             onClick={handleClearCategory}
-            className="ml-2 text-blue-500 hover:text-red-500 transition"
+            className="ml-2 text-primary hover:text-destructive transition"
           >
             <X className="w-4 h-4" />
           </button>

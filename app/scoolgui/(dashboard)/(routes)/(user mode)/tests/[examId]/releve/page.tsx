@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/page-loader";
 
 interface UserEvaluation {
   evaluation: { nom: string };
@@ -48,7 +49,7 @@ const ReleveNotesPage = () => {
   }, [examId]);
 
   if (isLoading)
-    return <p className="pt-3 text-center text-muted-foreground">⏳ Chargement des notes...</p>;
+    return <PageLoader/>
   if (!data)
     return <p className="text-center text-destructive">❌ Aucune note trouvée.</p>;
 

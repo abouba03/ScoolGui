@@ -6,8 +6,6 @@ export const addUserToDatabase = async (clerkId?: string, firstName?: string, em
       throw new Error("clerkId est requis");
   }
 
-  console.log("✅ Données reçues pour l'ajout :", { clerkId, firstName, email, image });
-
   try {
       const user = await prisma.user.upsert({
           where: { clerkId },

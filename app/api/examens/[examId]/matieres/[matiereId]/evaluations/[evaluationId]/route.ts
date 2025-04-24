@@ -78,7 +78,6 @@ export async function PUT(
           include: { exercices: { include: { options: true } } }, // ✅ Inclure toutes les questions
       });
 
-      console.log("✅ Réponse API après mise à jour :", updatedEvaluation);
 
       return NextResponse.json(updatedEvaluation, { status: 200 });
 
@@ -161,8 +160,6 @@ export async function POST(
           where: { nom: title, matiereId },
           include: { exercices: { include: { options: true } } }, // ✅ Inclure toutes les questions
       });
-
-      console.log("✅ Réponse API après création :", createdEvaluation);
 
       return NextResponse.json(createdEvaluation, { status: 201 });
 

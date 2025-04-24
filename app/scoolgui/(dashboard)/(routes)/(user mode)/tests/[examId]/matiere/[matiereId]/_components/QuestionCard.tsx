@@ -7,6 +7,7 @@ import TrueFalseQuestion from "./TrueFalseQuestion";
 import AudioRecorder from "./AudioRecorder";
 import FileUpload from "./FileUpload";
 import QCMQuestion from "./QCMQuestion";
+import QuillViewer from "@/components/QuillViewer";
 
 const QuestionCard = ({
   exercice,
@@ -27,11 +28,9 @@ const QuestionCard = ({
             {exercice.points} point{exercice.points > 1 ? "s" : ""}
           </span>
         </p>
-        <div
-          className="prose font-semibold text-center" // Utilisez une classe comme "prose" pour styliser le contenu HTML
-          dangerouslySetInnerHTML={{
-            __html: exercice.texte || "Aucune description définie.",
-          }}
+        <QuillViewer
+          html={exercice.texte || "Aucune description définie."}
+          className="prose font-semibold text-center"
         />
       </div>
 

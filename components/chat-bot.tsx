@@ -135,7 +135,7 @@ export const Chatbot = ({ companyInfo, apiUrl }: ChatbotProps) => {
                 />
               </div>
               <p className="px-4 py-3 text-sm max-w-[75%] break-words bg-secondary rounded-tl-none rounded-tr-xl rounded-br-xl rounded-bl-xl">
-              Bonjour <br /> Comment puis-je vous aider aujourd'hui?                
+              Bonjour <br /> Comment puis-je vous aider aujourd&apos;hui?                
               </p>
             </div>
 

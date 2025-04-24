@@ -9,7 +9,6 @@ export async function GET(req: Request, { params }: { params: { examId: string }
             return NextResponse.json({ error: "Utilisateur non authentifié" }, { status: 401 });
         }
 
-        console.log("📌 Utilisateur connecté (Clerk ID) :", clerkId);
 
         // 🔍 Trouver l'ID interne de l'utilisateur
         const user = await prisma.user.findUnique({
@@ -71,7 +70,6 @@ export async function GET(req: Request, { params }: { params: { examId: string }
             graphData,
         };
 
-        console.log("✅ Résumé de l'examen :", result);
         return NextResponse.json(result);
     } catch (error) {
         console.error("❌ Erreur lors de la récupération des notes :", error);

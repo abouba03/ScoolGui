@@ -106,8 +106,6 @@ export async function POST(req: Request, { params }: { params: { examId: string 
       return NextResponse.json({ error: "Utilisateur non authentifié" }, { status: 401 });
     }
 
-    console.log("📌 Utilisateur connecté (Clerk ID) :", clerkId);
-
     // Vérifier que l'examenId est fourni
     if (!params.examId) {
       return NextResponse.json({ error: "Exam ID requis" }, { status: 400 });

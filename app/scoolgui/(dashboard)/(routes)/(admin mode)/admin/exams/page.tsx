@@ -7,6 +7,7 @@ import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { DataTable } from "./_components/data-table";
 import { columns } from "./_components/columns";
+import { PageLoader } from "@/components/page-loader";
 
 interface Exam {
   id: string;
@@ -37,12 +38,12 @@ export default function ExamenPage() {
     fetchExams();
   }, []);
 
-  if (loading) return <p className="pt-3 text-center text-primary">⏳ Chargement des examens...</p>;
-
+  if (loading) return <PageLoader />
+  
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold text-gray/10">📚 Gestion des Examens</h1>
+        <h1 className="text-2xl font-bold text-gray/10">Gestion des Examens</h1>
         <Link href="/scoolgui/admin/exams/create">
           <Button className="flex items-center gap-2 bg-blue-600 text-white">
             <PlusCircle className="w-5 h-5" />

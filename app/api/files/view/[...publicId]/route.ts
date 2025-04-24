@@ -17,10 +17,6 @@ export async function GET(
 ) {
   const user = await currentUser(); // ✅ await obligatoire ici
 
-  if (!user) {
-    return console.log("jjjjj");
-  }
-
   const publicId = params.publicId.join("/");
   const signedUrl = cloudinary.url(publicId, {
     type: "authenticated",
