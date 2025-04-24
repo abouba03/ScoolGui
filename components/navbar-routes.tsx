@@ -39,13 +39,13 @@ export const NavbarRoutes = () => {
   const isTeacherPage = pathname?.startsWith("/scoolgui/teacher");
 
   return (
-    <div className="fixed top-0 left-0 w-full bg-primary/10 z-50 border-b shadow-sm">
+    <div className="fixed top-0 left-0 w-full bg-secondary z-50 border-b shadow-sm">
       <div className="flex items-center justify-between px-6 py-3 ">
         {/* Zone gauche (vide ou logo plus tard) */}
         {/* Mobile Sidebar */}
-      <div className="md:hidden">
-        <MobileSidebar />
-      </div>
+        <div className="md:hidden">
+          <MobileSidebar />
+        </div>
         <div />
 
         {/* Zone droite */}
@@ -85,7 +85,7 @@ export const NavbarRoutes = () => {
           >
             <Home className="w-6 h-6 transition" />
           </button>
-          
+
           {/* Paramètres (⚙️) */}
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center">
@@ -93,7 +93,7 @@ export const NavbarRoutes = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="mt-4 text-sm w-52 rounded-md shadow-lg bg-primary/10"
+              className="mt-4 text-sm w-52 rounded-md shadow-lg bg-primary/10 backdrop-blur-md"
             >
               <DropdownMenuLabel>Paramètres</DropdownMenuLabel>
               <DropdownMenuSeparator />

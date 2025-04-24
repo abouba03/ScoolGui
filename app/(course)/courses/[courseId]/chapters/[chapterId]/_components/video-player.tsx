@@ -75,6 +75,7 @@ export const VideoPlayer = ({
           ref={videoRef}
           className={cn("w-full h-full object-cover rounded-md", !isReady && "hidden")}
           controls
+          controlsList="nodownload" // ✅ empêche le bouton de téléchargement
           autoPlay
           onCanPlay={() => setIsReady(true)}
           onEnded={onEnd}
@@ -82,6 +83,7 @@ export const VideoPlayer = ({
           <source src={videoUrl} type="video/mp4" />
           Votre navigateur ne supporte pas la lecture de vidéo.
         </video>
+
       )}
     </div>
   );

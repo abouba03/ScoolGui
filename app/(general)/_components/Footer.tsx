@@ -1,15 +1,14 @@
 "use client";
 
 import { Facebook, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export const Footer = () => {
   return (
-    <footer className="w-full bg-blue-950 backdrop-blur-lg border-t border-white/10 mt-24 text-slate-300">
+    <footer className="w-full bg-background text-foreground border-t border-border ">
       <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 text-sm">
         {/* Bloc logo */}
         <div>
-          <h2 className="text-xl font-bold mb-4">ScoolGui</h2>
+          <h2 className="text-xl font-bold mb-4 text-primary">ScoolGui</h2>
           <p className="text-muted-foreground">
             ScoolGui est votre partenaire éducatif en ligne, alliant innovation et accessibilité pour une expérience d’apprentissage unique.
           </p>
@@ -19,10 +18,10 @@ export const Footer = () => {
         <div>
           <h3 className="text-base font-semibold mb-3">Liens rapides</h3>
           <ul className="space-y-2">
-            <li><a href="#acceuil" className="hover:underline">Accueil</a></li>
-            <li><a href="#infos" className="hover:underline">Infos</a></li>
-            <li><a href="#services" className="hover:underline">Services</a></li>
-            <li><a href="#about" className="hover:underline">À propos</a></li>
+            <li><a href="#acceuil" className="hover:underline text-muted-foreground hover:text-primary">Accueil</a></li>
+            <li><a href="#infos" className="hover:underline text-muted-foreground hover:text-primary">Infos</a></li>
+            <li><a href="#services" className="hover:underline text-muted-foreground hover:text-primary">Services</a></li>
+            <li><a href="#about" className="hover:underline text-muted-foreground hover:text-primary">À propos</a></li>
           </ul>
         </div>
 
@@ -39,7 +38,7 @@ export const Footer = () => {
         {/* Réseaux sociaux */}
         <div>
           <h3 className="text-base font-semibold mb-3">Suivez-nous</h3>
-          <div className="flex space-x-4">
+          <div className="flex space-x-4 text-muted-foreground">
             <a href="#" className="hover:text-blue-500"><Facebook /></a>
             <a href="#" className="hover:text-sky-400"><Twitter /></a>
             <a href="#" className="hover:text-blue-700"><Linkedin /></a>
@@ -47,7 +46,7 @@ export const Footer = () => {
         </div>
       </div>
 
-      <div className="border-t border-white/10 text-center py-4 text-muted-foreground text-xs">
+      <div className="border-t border-border text-center py-4 text-xs text-muted-foreground">
         © {new Date().getFullYear()} ScoolGui. Tous droits réservés.
       </div>
     </footer>

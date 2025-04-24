@@ -20,7 +20,7 @@ export const Navbar = () => {
 
   return (
     <motion.header
-      className="w-full fixed top-0 z-50 backdrop-blur-lg bg-white/60 border-b border-white/20 shadow-sm"
+      className="w-full fixed top-0 z-50 backdrop-blur-lg bg-background/70 border-b border-border shadow-sm"
       initial={{ y: -50, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6 }}
@@ -36,19 +36,21 @@ export const Navbar = () => {
             <a
               key={link.label}
               href={link.href}
-              className="text-gray-800 hover:text-primary transition text-sm font-medium"
+              className="text-foreground hover:text-primary transition text-sm font-medium"
             >
               {link.label}
             </a>
           ))}
           <Link href="/scoolgui">
-            <Button size="sm" className="rounded-full px-5">Mon Compte</Button>
+            <Button size="sm" className="rounded-full px-5">
+              Mon Compte
+            </Button>
           </Link>
         </nav>
 
         {/* Mobile Menu */}
         <div className="md:hidden">
-          <button onClick={() => setIsOpen(!isOpen)} className="text-gray-800">
+          <button onClick={() => setIsOpen(!isOpen)} className="text-foreground">
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
@@ -60,14 +62,14 @@ export const Navbar = () => {
           initial={{ height: 0 }}
           animate={{ height: "auto" }}
           transition={{ duration: 0.3 }}
-          className="md:hidden bg-white/80 border-t border-white/20 backdrop-blur-md"
+          className="md:hidden bg-background/80 border-t border-border backdrop-blur-md"
         >
           <ul className="flex flex-col p-4 gap-3">
             {navLinks.map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}
-                  className="block text-sm text-gray-700 hover:text-primary transition"
+                  className="block text-sm text-muted-foreground hover:text-primary transition"
                   onClick={() => setIsOpen(false)}
                 >
                   {link.label}
@@ -76,7 +78,11 @@ export const Navbar = () => {
             ))}
             <li>
               <Link href="/scoolgui">
-                <Button size="sm" className="w-full rounded-full" onClick={() => setIsOpen(false)}>
+                <Button
+                  size="sm"
+                  className="w-full rounded-full"
+                  onClick={() => setIsOpen(false)}
+                >
                   Mon Compte
                 </Button>
               </Link>

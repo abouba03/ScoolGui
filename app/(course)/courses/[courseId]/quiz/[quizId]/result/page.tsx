@@ -36,25 +36,25 @@ export default function QuizResultPage() {
 
   if (!result) {
     return (
-      <div className="flex justify-center items-center h-screen text-gray/10 text-lg">
+      <div className="flex justify-center items-center h-screen text-muted-foreground text-lg">
         ⏳ Chargement des résultats...
       </div>
     );
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray/10 px-4">
-      <div className="bg-primary/10 shadow-lg rounded-lg p-8 text-center max-w-md w-full">
-        {/* ✅ Animation et icône */}
+    <div className="flex justify-center items-center min-h-screen bg-background px-4">
+      <div className="bg-muted shadow-lg rounded-lg p-8 text-center max-w-md w-full border border-border">
+        {/* ✅ Icône animée */}
         <CheckCircle className="text-green-500 w-16 h-16 mx-auto mb-4 animate-bounce" />
 
         {/* 🎉 Titre */}
-        <h2 className="text-2xl font-bold text-gray/10">🎉 Résultat du Quiz</h2>
-        <p className="text-gray/10 mt-2">Félicitations ! Voici votre note finale :</p>
+        <h2 className="text-2xl font-bold text-foreground">🎉 Résultat du Quiz</h2>
+        <p className="text-muted-foreground mt-2">Félicitations ! Voici votre note finale :</p>
 
-        {/* 🏆 Score Affiché */}
-        <div className="mt-6 bg-secondary py-3 px-4 rounded-lg shadow-sm text-lg font-medium text-gray/10 border border-primary/10">
-          🌟 <span className="text-blue-600">{result.score}</span> / 20
+        {/* 🏆 Score */}
+        <div className="mt-6 bg-background py-3 px-4 rounded-lg shadow-sm text-lg font-medium text-foreground border border-border">
+          🌟 <span className="text-blue-600 dark:text-blue-400">{result.score}</span> / 20
         </div>
 
         {/* 🔄 Retour au cours */}

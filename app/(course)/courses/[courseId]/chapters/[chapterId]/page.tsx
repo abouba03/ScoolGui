@@ -1,5 +1,3 @@
-// app/(course)/courses/[courseId]/chapters/[chapterId]/page.tsx
-
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { File } from "lucide-react";
@@ -40,11 +38,10 @@ const ChapterIdPage = async ({
 
   const isLocked = !chapter.isFree && !purchase;
   const completeOnEnd = !!purchase && !userProgress?.isCompleted;
-
   const showEnrollSection = !purchase;
 
   return (
-    <div>
+    <div className="bg-background text-foreground min-h-screen">
       {/* ✅ Notifications */}
       {userProgress?.isCompleted && (
         <Banner variant="success" label="✅ Vous avez terminé ce chapitre." />
@@ -52,28 +49,22 @@ const ChapterIdPage = async ({
 
       {isLocked && (
         <div className="relative isolate max-w-4xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
-          {/* Gradient animé en fond */}
-          <div className="absolute inset-0 bg-gradient-to-br from-red-400/20 via-yellow-300/10 to-orange-500/10 blur-2xl opacity-30 animate-pulse-slow -z-10 rounded-xl pointer-events-none" />
+          <div className="absolute inset-0 bg-primary/10 blur-2xl opacity-30 animate-pulse-slow -z-10 rounded-xl pointer-events-none" />
 
-          {/* Carte principale */}
-          <div className="relative bg-white/30 backdrop-blur-lg border border-white/20 rounded-2xl shadow-2xl p-8 sm:p-12 text-center space-y-6 transition-all animate-fade-in">
-            {/* Icône ou illustration */}
-            <div className="w-20 h-20 mx-auto bg-white border border-gray-300 rounded-full flex items-center justify-center shadow-md">
+          <div className="relative bg-card backdrop-blur-lg border border-border rounded-2xl shadow-2xl p-8 sm:p-12 text-center space-y-6 transition-all animate-fade-in">
+            <div className="w-20 h-20 mx-auto bg-background border border-border rounded-full flex items-center justify-center shadow-md">
               <span className="text-4xl">🔒</span>
             </div>
 
-            {/* Titre */}
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 drop-shadow-md">
+            <h2 className="text-3xl sm:text-4xl font-bold drop-shadow-md">
               Ce chapitre est verrouillé
             </h2>
 
-            {/* Description */}
-            <p className="text-base sm:text-lg text-gray-700 max-w-xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
               Pour accéder à ce contenu, vous devez {course.isFree ? "vous inscrire gratuitement" : "acheter le cours"}.
               Une fois inscrit, vous débloquerez toutes les fonctionnalités de ce chapitre.
             </p>
 
-            {/* CTA */}
             <div className="flex justify-center">
               <CourseEnrollButton
                 courseId={course.id}
@@ -85,7 +76,6 @@ const ChapterIdPage = async ({
         </div>
       )}
 
-      {/* 🎬 Section de contenu visible uniquement si déverrouillé */}
       {!isLocked && (
         <div className="flex flex-col max-w-4xl mx-auto pb-20">
           <div className="p-4">
@@ -118,7 +108,7 @@ const ChapterIdPage = async ({
           <div>
             <div className="p-4 flex flex-col md:flex-row items-center justify-between">
               <h2 className="text-2xl font-semibold mb-2">{chapter.title}</h2>
-              {!purchase && (
+              {showEnrollSection && (
                 <CourseEnrollButton
                   courseId={course.id}
                   price={course.price}
@@ -137,7 +127,7 @@ const ChapterIdPage = async ({
             </div>
 
             <Separator />
-            <div className="p-4">
+            <div className="p-4 text-muted-foreground">
               <p>{chapter.description}</p>
             </div>
 
@@ -150,7 +140,7 @@ const ChapterIdPage = async ({
                       href={attachment.url}
                       target="_blank"
                       key={attachment.id}
-                      className="flex items-center p-3 w-full bg-primary border text-secondary rounded-md hover:underline"
+                      className="flex items-center p-3 w-full bg-primary/10 border border-border text-foreground rounded-md hover:underline"
                     >
                       <File className="w-4 h-4 mr-2" />
                       <p className="line-clamp-1">{attachment.name}</p>

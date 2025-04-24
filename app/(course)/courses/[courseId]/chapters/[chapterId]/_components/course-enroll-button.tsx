@@ -25,7 +25,7 @@ export const CourseEnrollButton = ({
   const handleFreeEnroll = async () => {
     try {
       setIsLoading(true);
-      const response = await axios.post(`/api/courses/${courseId}/free-enroll`);
+      await axios.post(`/api/courses/${courseId}/free-enroll`);
       toast.success("✅ Inscription réussie !");
       window.location.reload();
     } catch {
@@ -74,8 +74,8 @@ export const CourseEnrollButton = ({
           S&apos;inscrire pour {formatPrice(price!)}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md text-center space-y-4">
-        <h2 className="text-xl font-bold text-gray-800">Choisissez votre méthode de paiement</h2>
+      <DialogContent className="max-w-md text-center space-y-4 bg-background text-foreground">
+        <h2 className="text-xl font-bold">Choisissez votre méthode de paiement</h2>
         <p className="text-sm text-muted-foreground">
           Vous pouvez payer directement via Stripe ou contacter notre équipe via WhatsApp pour un paiement manuel.
         </p>

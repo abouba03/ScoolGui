@@ -47,7 +47,6 @@ async function getAllQuizzes(courseId: string): Promise<string[]> {
     return [];
   }
 }
-
 export const CourseSidebar = async ({
   course,
   progressCount,
@@ -61,21 +60,18 @@ export const CourseSidebar = async ({
   const purchase = await prisma.purchase.findUnique({
     where: {
       clerkId_courseId: {
-        clerkId: userId, // Utilisez `clerkId` à la place de `userId`
+        clerkId: userId,
         courseId: course.id,
       },
     },
   });
-  
 
-  const quizIds = await getAllQuizzes(course.id); // Appel de la fonction pour récupérer les IDs des quizzes associés au cours
+  const quizIds = await getAllQuizzes(course.id);
 
   return (
-    <div className="h-full bg-primary/10 border-r flex flex-col overflow-y-auto">
-      <div className="p-4 pb-6 flex flex-col justify-center border-b items-center">
-        <h1 className="font-semibold  text-center">
-          {course.title}
-        </h1>
+    <div className="h-full bg-background/60 backdrop-blur-xl border-r border-border flex flex-col overflow-y-auto shadow-md">
+      <div className="p-4 pb-6 flex flex-col justify-center border-b border-border items-center">
+        <h1 className="font-semibold text-center text-foreground">{course.title}</h1>
         {purchase && (
           <div className="mt-4">
             <CourseProgress
@@ -85,7 +81,8 @@ export const CourseSidebar = async ({
           </div>
         )}
       </div>
-      <div className="flex flex-col w-full space-y-2">
+
+      <div className="flex flex-col w-full space-y-2 px-3 py-4">
         {course.chapters.map((chapter) => (
           <CourseSidebarItem
             key={chapter.id}
@@ -97,21 +94,21 @@ export const CourseSidebar = async ({
           />
         ))}
       </div>
-      
+
       {quizIds.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-lg font-semibold mb-4">Quiz disponibles</h2>
+        <div className="mt-8 px-4 pb-6">
+          <h2 className="text-lg font-semibold mb-4 text-foreground">Quiz disponibles</h2>
           <div className="flex flex-col space-y-2">
             {quizIds.map((quizId) => (
-              <QuizButton 
-                key={quizId} 
-                courseId={course.id} 
-                quizId={quizId} 
-              /> // Passer le quizId au composant QuizButton
+              <QuizButton
+                key={quizId}
+                courseId={course.id}
+                quizId={quizId}
+              />
             ))}
           </div>
         </div>
       )}
     </div>
-  )
-}
+  );
+};

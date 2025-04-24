@@ -19,7 +19,7 @@ const partners = [
 
 export const StatsAndPartners = () => {
   return (
-    <section className="bg-white py-6 px-6 md:px-10">
+    <section className="py-12 px-6 md:px-10 bg-primary/5 dark:bg-background border-t border-border transition-colors">
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -31,19 +31,25 @@ export const StatsAndPartners = () => {
           {stats.map((stat, index) => (
             <div key={index} className="flex flex-col items-center">
               <p className="text-3xl font-bold text-primary">{stat.value}</p>
-              <p className="text-gray-500 text-sm">{stat.label}</p>
+              <p className="text-muted-foreground text-sm">{stat.label}</p>
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-3 md:grid-cols-5 items-center justify-center gap-2">
+        <div className="grid grid-cols-3 md:grid-cols-5 items-center justify-center gap-4">
           {partners.map((logo, index) => (
             <motion.div
               key={index}
               whileHover={{ scale: 1.1 }}
               className="flex justify-center"
             >
-              <Image src={logo} alt={`logo-${index}`} width={100} height={40} />
+              <Image
+                src={logo}
+                alt={`logo-${index}`}
+                width={100}
+                height={40}
+                className="opacity-80 hover:opacity-100 transition"
+              />
             </motion.div>
           ))}
         </div>

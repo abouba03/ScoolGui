@@ -23,12 +23,15 @@ const features = [
 
 export const WhyChooseUs = () => {
   return (
-    <section className="py-5 border px-6 md:px-10 bg-gradient-to-br from-white to-slate-100 dark:from-black dark:to-slate-900" id="why">
+    <section
+      id="why"
+      className="py-16 px-6 md:px-10 bg-primary/5 dark:bg-background border-t border-border transition-colors"
+    >
       <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-          Pourquoi <span className="text-green-600">nous choisir</span> ?
+        <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+          Pourquoi <span className="text-primary">nous choisir</span> ?
         </h2>
-        <p className="mt-4 text-gray-600 dark:text-gray-300 max-w-xl mx-auto">
+        <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
           ScoolGui se distingue par son innovation, sa fiabilité et son approche centrée sur l&apos;étudiant.
         </p>
       </div>
@@ -41,15 +44,15 @@ export const WhyChooseUs = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: index * 0.2 }}
             viewport={{ once: true }}
-            className="bg-white/10 backdrop-blur-md border border-white/20 dark:bg-white/5 dark:border-white/10 p-6 rounded-xl shadow-lg hover:scale-[1.03] transition-transform duration-300 text-center"
+            className="bg-background border border-border p-6 rounded-xl shadow-md hover:scale-[1.03] transition-transform duration-300 text-center"
           >
             <div className="flex justify-center mb-4">
               {feature.icon}
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 className="text-xl font-semibold text-foreground mb-2">
               {feature.title}
             </h3>
-            <p className="text-gray-600 dark:text-gray-300">
+            <p className="text-muted-foreground">
               {feature.description}
             </p>
           </motion.div>
