@@ -38,7 +38,7 @@ export const columns: ColumnDef<any>[] = [
     header: "Prix",
     cell: ({ row }) => {
       const prix = row.getValue("prix");
-      return prix ? `${prix}€` : "Gratuit";
+      return prix ? `${prix} GNF` : "Gratuit";
     },
   },
   {

@@ -6,6 +6,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { useUser } from "@clerk/nextjs";
 import { CheckCircle, ChevronRight } from "lucide-react";
+import { PageLoader } from "@/components/page-loader";
 
 interface Quiz {
   title: string;
@@ -58,7 +59,7 @@ export default function QuizPage() {
   };
 
   if (!quiz) {
-    return <div className="flex justify-center items-center h-screen text-muted-foreground">Chargement...</div>;
+    return <PageLoader/>
   }
 
   const totalQuestions = quiz.questions.length;
