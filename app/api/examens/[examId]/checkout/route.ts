@@ -54,7 +54,7 @@ export async function POST(
       {
         quantity: 1,
         price_data: {
-          currency: "EUR", // ou "USD" selon ta devise
+          currency: "GNF", 
           product_data: {
             name: examen.nom,
             description: examen.description || "Accès à l'examen",
