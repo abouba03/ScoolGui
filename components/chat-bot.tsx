@@ -84,7 +84,7 @@ export const Chatbot = ({ companyInfo, apiUrl }: ChatbotProps) => {
         <Button
           variant="default"
           size="icon"
-          className="fixed bottom-8 right-8 rounded-full h-12 w-12 shadow-lg"
+          className="fixed bottom-8 left-8 rounded-full h-12 w-12 shadow-lg z-50"
         >
           {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
         </Button>
