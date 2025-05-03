@@ -10,7 +10,7 @@ export const Hero = () => {
   return (
     <section
       id="home"
-      className="min-h-screen pt-16 px-6 lg:px-16 bg-primary/5 dark:bg-background transition-colors"
+      className="mt-16 px-6 lg:px-16 bg-primary/5 dark:bg-background transition-colors"
     >
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
         <motion.div
@@ -38,7 +38,7 @@ export const Hero = () => {
         </motion.div>
 
         <motion.div
-          className="relative w-full max-w-lg"
+          className="relative w-full max-w-lg "
           initial={{ opacity: 0, x: 60 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6 }}
