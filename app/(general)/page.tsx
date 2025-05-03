@@ -15,12 +15,11 @@ export default function LandingPage() {
       <Navbar />
       <Hero />
       <WhyChooseUs />
-      <StatsAndPartners />
+      {/* <StatsAndPartners /> */}
       <Testimonials />
       <Pricing/>
       <Faq/>
       <Footer />
-      {/* 👉 autres composants viendront ici */}
     </>
   )
 }

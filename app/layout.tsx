@@ -6,6 +6,9 @@ import {
   UserButton
 } from '@clerk/nextjs'
 
+import { Chatbot } from "@/components/chat-bot";
+import { scoolGuiInfo } from "@/components/chat-data-info";
+
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
@@ -19,6 +22,9 @@ export const metadata: Metadata = {
   title: "ScoolGui",
   description: "La plateforme d'etude pour une Guinée meilleure",
 };
+
+const ApiBot = process.env.NEXT_PUBLIC_CHAT_API_URL;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -39,6 +45,10 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             {children}
+            <Chatbot
+        apiUrl={ApiBot || ""}
+        companyInfo={scoolGuiInfo}
+      />
             <Toaster />
           </ThemeProvider>
         </body>
