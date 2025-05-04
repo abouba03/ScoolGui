@@ -1,6 +1,6 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\components\ui\toaster.tsx
 "use client"
 
-import { useToast } from "@/components/hooks/use-toast"
 import {
   Toast,
   ToastClose,
@@ -9,6 +9,7 @@ import {
   ToastTitle,
   ToastViewport,
 } from "@/components/ui/toast"
+import { useToast } from "@/hooks/use-toast"
 
 export function Toaster() {
   const { toasts } = useToast()

@@ -1,3 +1,5 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\next.config.mjs
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {

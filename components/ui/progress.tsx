@@ -44,7 +44,7 @@ const Progress = React.forwardRef<
       style={{ 
         transform: value === 100 ? "none" : 
         `translateX(-${100 - (value || 0)}%)`,
-        position: "",
+        position: "relative",
         zIndex: 0,
       }}
     />
