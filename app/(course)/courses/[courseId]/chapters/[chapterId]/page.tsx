@@ -1,3 +1,5 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\(course)\courses\[courseId]\chapters\[chapterId]\page.tsx
+
 import { auth } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { File } from "lucide-react";
@@ -12,11 +14,15 @@ import { CourseProgressButton } from "./_components/course-progress-button";
 import { ChapterDisplayType } from "@prisma/client";
 import { CourseEnrollButton } from "./_components/course-enroll-button";
 
-const ChapterIdPage = async ({
-  params,
-}: {
-  params: { courseId: string; chapterId: string };
-}) => {
+// ✅ Déclaration du bon type pour les props
+interface PageProps {
+  params: {
+    courseId: string;
+    chapterId: string;
+  };
+}
+
+const ChapterIdPage = async ({ params }: PageProps) => {
   const { userId: clerkId } = auth();
 
   if (!clerkId) return redirect("/");
@@ -42,7 +48,6 @@ const ChapterIdPage = async ({
 
   return (
     <div className="bg-background text-foreground min-h-screen">
-      {/* ✅ Notifications */}
       {userProgress?.isCompleted && (
         <Banner variant="success" label="✅ Vous avez terminé ce chapitre." />
       )}
