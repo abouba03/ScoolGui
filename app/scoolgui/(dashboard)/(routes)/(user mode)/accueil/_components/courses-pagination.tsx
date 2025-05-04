@@ -16,10 +16,10 @@ interface CoursesPaginationProps {
 }
 
 export const CoursesPagination = ({ items }: CoursesPaginationProps) => {
-  const [visibleCount, setVisibleCount] = useState(6);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const handleShowMore = () => {
-    setVisibleCount((prev) => prev + 6);
+    setVisibleCount((prev) => prev + 12);
   };
 
   const visibleItems = items.slice(0, visibleCount);
