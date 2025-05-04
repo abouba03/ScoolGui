@@ -10,7 +10,7 @@ export const Hero = () => {
   return (
     <section
       id="home"
-      className="mt-16 px-6 lg:px-16 bg-primary/5 dark:bg-background transition-colors"
+      className=" py-10 pt-20 px-6 lg:px-16 bg-primary/5 dark:bg-background transition-colors"
     >
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
         <motion.div

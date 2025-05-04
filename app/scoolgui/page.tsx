@@ -28,7 +28,7 @@ export default async function FormationPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center flex-col bg-background px-6 py-12">
+    <main className="max-h-screen flex items-center justify-center flex-col bg-background px-6 pt-16">
       <div className="max-w-3xl w-full bg-card text-card-foreground shadow-xl rounded-xl p-10 text-center space-y-6 border border-border">
         {/* ✅ Avatar */}
         <div className="flex justify-center">

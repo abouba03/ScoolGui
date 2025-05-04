@@ -1,58 +1,102 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
+import { motion, useMotionValue, useSpring, useTransform, useInView } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { Users, BookOpenCheck, Brain } from "lucide-react";
 
 const stats = [
-  { label: "Vues", value: "20M+" },
-  { label: "Étudiants", value: "50K+" },
-  { label: "Certificats", value: "4K+" },
+  {
+    icon: Users,
+    label: "Étudiants actifs",
+    value: 1000,
+  },
+  {
+    icon: BookOpenCheck,
+    label: "Cours suivis",
+    value: 3000,
+  },
+  {
+    icon: Brain,
+    label: "IA éducative",
+    value: "Gratuite",
+  },
 ];
 
-const partners = [
-  "/partenaires/5.png",
-  "/partenaires/4.png",
-  "/partenaires/3.png",
-  "/partenaires/2.png",
-  "/partenaires/1.png",
-];
+// ✅ Composant de compteur animé
+const AnimatedCounter = ({ target }: { target: number }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const motionVal = useMotionValue(0);
+  const springVal = useSpring(motionVal, { duration: 2 });
+  const displayVal = useTransform(springVal, (latest) =>
+    Math.floor(latest).toLocaleString("fr-FR")
+  );
 
-export const StatsAndPartners = () => {
+  useEffect(() => {
+    if (isInView) {
+      motionVal.set(target);
+    }
+  }, [isInView, motionVal, target]);
+
   return (
-    <section className="py-12 px-6 md:px-10 bg-primary/5 dark:bg-background border-t border-border transition-colors">
+    <motion.span ref={ref}>
+      {displayVal}
+    </motion.span>
+  );
+};
+
+export const StatsAndCommunity = () => {
+  return (
+    <section className="relative py-4  px-6 sm:px-10 bg-gradient-to-b from-primary/5 via-background to-background dark:from-background dark:via-background dark:to-black transition-colors border-t border-border">
       <motion.div
-        initial={{ opacity: 0, y: 40 }}
+        initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
+        transition={{ duration: 0.6 }}
         viewport={{ once: true }}
-        className="text-center"
+        className="max-w-5xl mx-auto text-center space-y-14"
       >
-        <div className="flex flex-wrap justify-center gap-8 mb-10">
-          {stats.map((stat, index) => (
-            <div key={index} className="flex flex-col items-center">
-              <p className="text-3xl font-bold text-primary">{stat.value}</p>
-              <p className="text-muted-foreground text-sm">{stat.label}</p>
-            </div>
-          ))}
+        <div className="space-y-3">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Une communauté éducative qui grandit chaque jour
+          </h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base">
+            Notre mission est de démocratiser l&apos;accès à une éducation de qualité avec des outils modernes et accessibles à tous.
+          </p>
         </div>
 
-        <div className="grid grid-cols-3 md:grid-cols-5 items-center justify-center gap-4">
-          {partners.map((logo, index) => (
+        {/* 📊 Statistiques */}
+        <div className="grid gap-8 sm:grid-cols-1 md:grid-cols-3">
+          {stats.map((stat, i) => (
             <motion.div
-              key={index}
-              whileHover={{ scale: 1.1 }}
-              className="flex justify-center"
+              key={i}
+              whileHover={{ scale: 1.05 }}
+              transition={{ type: "spring", stiffness: 300 }}
+              className="rounded-xl bg-card shadow-lg border border-border p-6 space-y-4 text-center hover:shadow-xl transition"
             >
-              <Image
-                src={logo}
-                alt={`logo-${index}`}
-                width={100}
-                height={40}
-                className="opacity-80 hover:opacity-100 transition"
-              />
+              <div className="flex items-center justify-center mx-auto w-14 h-14 rounded-full bg-primary/10 dark:bg-white/10">
+                <stat.icon className="w-6 h-6 text-primary" />
+              </div>
+
+              <p className="text-2xl font-bold text-foreground">
+                {typeof stat.value === "number" ? (
+                  <AnimatedCounter target={stat.value} />
+                ) : (
+                  stat.value
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground">{stat.label}</p>
             </motion.div>
           ))}
         </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="text-sm text-muted-foreground italic"
+        >
+          🤝 <span className="text-foreground font-medium">Les premiers partenaires officiels arrivent bientôt</span> – et vous pourriez en faire partie !
+        </motion.div>
       </motion.div>
     </section>
   );
