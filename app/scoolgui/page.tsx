@@ -72,11 +72,11 @@ export default async function FormationPage() {
         </div>
       </div>
 
-      {/* ✅ Chatbot (conservé) */}
-      <Chatbot
+      {/* Chatbot (conservé) */}
+      {/* <Chatbot
         apiUrl={ApiBot || ""}
         companyInfo={scoolGuiInfo}
-      />
+      /> */}
     </main>
   );
 }

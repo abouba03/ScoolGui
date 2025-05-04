@@ -28,6 +28,11 @@ interface NavbarRoutesProps {
   userId?: string;
 }
 
+const teacherEmails = [
+  "abouba1703@gmail.com",
+  // "inacioraimundodev@gmail.com",
+];
+
 export const NavbarRoutes = ({ userId }: { userId?: string }) => {
   const pathname = usePathname();
   const { signOut } = useAuth();
@@ -40,8 +45,10 @@ export const NavbarRoutes = ({ userId }: { userId?: string }) => {
   };
 
   const userEmail = user?.primaryEmailAddress?.emailAddress;
+  const isTeacher = !!teacherEmails.includes(userEmail || "");
   const isAdminPage = pathname?.startsWith("/scoolgui/admin/");
   const isTeacherPage = pathname?.startsWith("/scoolgui/teacher");
+  const isAdmin = userEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL;
   
 
   return (
@@ -57,7 +64,7 @@ export const NavbarRoutes = ({ userId }: { userId?: string }) => {
         {/* Zone droite */}
         <div className="flex items-center gap-x-3">
           {/* Switch Prof/Étudiant */}
-          {!isAdminPage && (
+          {!isAdminPage && isTeacher && (
             <button
               className="flex items-center px-3 py-1.5 text-sm font-medium text-primary hover:opacity-50 transition"
               onClick={() =>
@@ -104,7 +111,7 @@ export const NavbarRoutes = ({ userId }: { userId?: string }) => {
               <DropdownMenuSeparator />
 
               {/* Admin */}
-              {userEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL &&
+              {isAdmin &&
                 !isAdminPage && (
                   <DropdownMenuItem
                     className="flex gap-2 items-center cursor-pointer hover:bg-secondary"

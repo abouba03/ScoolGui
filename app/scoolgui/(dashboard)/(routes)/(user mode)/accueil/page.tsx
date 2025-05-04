@@ -7,8 +7,8 @@ import { SearchInput } from "@/components/search-input";
 import { Categories } from "./_components/categories";
 import { ClassSelect } from "./_components/class-select";
 import { Banner } from "@/components/banner";
-import { Chatbot } from "@/components/chat-bot";
-import { scoolGuiInfo } from "@/components/chat-data-info";
+import { CoursesPagination } from "./_components/courses-pagination";
+import { shuffleArray } from "@/lib/utils"
 
 interface AcceuilPageProps {
   searchParams: {
@@ -24,7 +24,6 @@ const Acceuil = async ({ searchParams }: AcceuilPageProps) => {
   if (!userId) {
     return redirect("/");
   }
-  const ApiBot = process.env.NEXT_PUBLIC_CHAT_API_URL;
 
   const [categories, classes, courses] = await Promise.all([
     prisma.category.findMany({
@@ -44,6 +43,8 @@ const Acceuil = async ({ searchParams }: AcceuilPageProps) => {
     searchParams.categoryId && "Catégorie",
     searchParams.classId && "Classe",
   ].filter(Boolean);
+
+  const shuffledCourses = shuffleArray(courses);
 
   return (
     <div className="space-y-6 p-4 bg-background text-foreground min-h-screen">
@@ -78,7 +79,7 @@ const Acceuil = async ({ searchParams }: AcceuilPageProps) => {
 
       {/* Résultats */}
       {courses.length > 0 ? (
-        <CoursesList items={courses} />
+        <CoursesPagination items={shuffledCourses} />
       ) : (
         <Banner
           variant="warning"
@@ -86,12 +87,9 @@ const Acceuil = async ({ searchParams }: AcceuilPageProps) => {
         />
       )}
 
-      <Chatbot
-              apiUrl={ApiBot || ""}
-              companyInfo={scoolGuiInfo}
-            />
+      
     </div>
-    
+
   );
 };
 

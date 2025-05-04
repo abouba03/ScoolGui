@@ -1,6 +1,6 @@
 "use client";
 
-import { Facebook, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { Facebook, Mail, Phone, MapPin, Instagram } from "lucide-react";
 
 export const Footer = () => {
   return (
@@ -39,9 +39,10 @@ export const Footer = () => {
         <div>
           <h3 className="text-base font-semibold mb-3">Suivez-nous</h3>
           <div className="flex space-x-4 text-muted-foreground">
-            <a href="#" className="hover:text-blue-500"><Facebook /></a>
-            <a href="#" className="hover:text-sky-400"><Twitter /></a>
-            <a href="#" className="hover:text-blue-700"><Linkedin /></a>
+            <a href="https://www.facebook.com/share/16dY3LPp7K/?mibextid=wwXIfr" target="_blank" className="hover:text-blue-500"><Facebook /></a>
+            <a href="https://www.instagram.com/scoolgui?igsh=MWRieHRpZ2JkcWdwZA%3D%3D&utm_source=qr" target="_blank" className="hover:text-blue-500"><Instagram /></a>
+            {/* <a href="#" className="hover:text-sky-400"><Twitter /></a> */}
+            {/* <a href="#" className="hover:text-blue-700"><Linkedin /></a> */}
           </div>
         </div>
       </div>

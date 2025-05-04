@@ -49,13 +49,13 @@ export const CourseSidebarItem = ({
           isCompleted
             ? "bg-gradient-to-b from-blue-800 to-emerald-700"
             : isActive
-            ? "bg-gradient-to-b from-blue-500 to-green-600"
-            : "bg-muted"
+              ? "bg-gradient-to-b from-blue-500 to-green-600"
+              : "bg-muted"
         )}
       />
 
       {/* Icône + Titre */}
-      <div className="flex-1 flex items-center gap-3">
+      <div className="flex-1 flex items-center gap-3 whitespace-nowrap overflow-hidden text-ellipsis">
         <Icon
           size={20}
           className={cn(
@@ -63,8 +63,8 @@ export const CourseSidebarItem = ({
             isCompleted
               ? "text-emerald-700"
               : isActive
-              ? "text-blue-700"
-              : "text-muted-foreground"
+                ? "text-blue-700"
+                : "text-muted-foreground"
           )}
         />
         <span

@@ -38,7 +38,7 @@ export const Hero = () => {
         </motion.div>
 
         <motion.div
-          className="relative w-full max-w-lg"
+          className="relative w-full max-w-lg "
           initial={{ opacity: 0, x: 60 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6 }}

@@ -20,7 +20,6 @@ export default function LandingPage() {
       <Pricing/>
       <Faq/>
       <Footer />
-      {/* 👉 autres composants viendront ici */}
     </>
   )
 }
