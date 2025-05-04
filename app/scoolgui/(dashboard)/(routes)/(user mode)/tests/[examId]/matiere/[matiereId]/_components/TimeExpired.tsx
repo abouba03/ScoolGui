@@ -14,7 +14,7 @@ const TimeExpired = ({ onNext }: { onNext: () => void }) => {
             Vous avez dépassé le temps imparti pour cette question.
           </p>
           <p className="mt-1">
-            Cliquez sur <span className="font-bold">"Suivant"</span> pour continuer.
+            Cliquez sur <span className="font-bold">&quot;Suivant&quot;</span> pour continuer.
           </p>
         </div>
 
