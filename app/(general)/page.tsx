@@ -3,7 +3,7 @@ import { Footer } from "./_components/Footer";
 import { Hero } from "./_components/Hero";
 import { Navbar } from "./_components/Navbar";
 import { Pricing } from "./_components/Pricing";
-import { StatsAndPartners } from "./_components/StatsAndPartners";
+import { StatsAndCommunity } from "./_components/StatsAndPartners";
 import { Testimonials } from "./_components/Testimonials";
 import { TracksSection } from "./_components/TracksSection";
 import { WhyChooseUs } from "./_components/WhyChooseUs";
@@ -15,7 +15,7 @@ export default function LandingPage() {
       <Navbar />
       <Hero />
       <WhyChooseUs />
-      <StatsAndPartners />
+      <StatsAndCommunity />
       <Testimonials />
       <Pricing/>
       <Faq/>

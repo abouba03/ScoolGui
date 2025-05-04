@@ -1,67 +1,129 @@
-// C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\api\ranking\route.ts
+// app/api/ranking/route.ts
 import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
 
-export async function GET() {
-    try {
-        const leaderboard = await prisma.userEvaluation.findMany({
-            where: { score: { not: null } },
-            include: {
-                user: {
-                    select: {
-                        id: true, // ✅ Ajout de l'id
-                        firstName: true,
-                        lastName: true,
-                        academicLevel: true,
-                        image: true,
-                    },
-                },
-            },
-        });
+export async function GET(req: Request) {
+  try {
+    const url = new URL(req.url);
+    const type = url.searchParams.get("type"); // exam | quiz | all (or null)
 
-        type UserScoreData = {
-            id: string;
-            name: string;
-            class: string;
-            avatar: string;
-            scores: number[];
+    // Pondération : examen = 1, quiz = 0.5
+    const weightExam = 1;
+    const weightQuiz = 0.5;
+
+    const examResults = await prisma.userEvaluation.findMany({
+      where: { score: { not: null } },
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            academicLevel: true,
+            image: true,
+          },
+        },
+      },
+    });
+
+    const quizResults = await prisma.userQuizResult.findMany({
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            academicLevel: true,
+            image: true,
+          },
+        },
+      },
+    });
+
+    type UserScoreData = {
+      id: string;
+      name: string;
+      class: string;
+      avatar: string;
+      examScores: number[];
+      quizScores: number[];
+    };
+
+    const userScores: Record<string, UserScoreData> = {};
+
+    // Regrouper les scores d'examens
+    for (const entry of examResults) {
+      const u = entry.user;
+      if (!userScores[u.id]) {
+        userScores[u.id] = {
+          id: u.id,
+          name: `${u.firstName ?? "Inconnu"} ${u.lastName ?? ""}`,
+          class: u.academicLevel || "inconnu",
+          avatar: u.image || "/default-avatar.png",
+          examScores: [],
+          quizScores: [],
         };
-
-        const userScores: Record<string, UserScoreData> = {};
-
-        leaderboard.forEach((entry) => {
-            const user = entry.user;
-            if (!userScores[user.id]) {
-                userScores[user.id] = {
-                    id: user.id,
-                    name: `${user.firstName ?? "Inconnu"} ${user.lastName ?? ""}`,
-                    class: user.academicLevel || "Inconnu",
-                    avatar: user.image || "/default-avatar.png",
-                    scores: [],
-                };
-            }
-            if (entry.score !== null) {
-                userScores[user.id].scores.push(entry.score);
-            }
-        });
-
-        const ranking = Object.values(userScores)
-            .map((user) => ({
-                ...user,
-                averageScore: user.scores.length > 0 
-                    ? (user.scores.reduce((sum, s) => sum + s, 0) / user.scores.length).toFixed(2)
-                    : "0.00",
-                bestScore: user.scores.length > 0 
-                    ? Math.max(...user.scores).toFixed(2)
-                    : "0.00",
-                examsCompleted: user.scores.length,
-            }))
-            .sort((a, b) => parseFloat(b.averageScore) - parseFloat(a.averageScore))
-            .map((user, index) => ({ rank: index + 1, ...user }));
-
-        return NextResponse.json(ranking);
-    } catch (error) {
-        console.error("❌ Erreur API Classement :", error);
-        return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
+      }
+      userScores[u.id].examScores.push(entry.score ?? 0);
     }
+
+    // Regrouper les scores de quiz
+    for (const entry of quizResults) {
+      const u = entry.user;
+      if (!userScores[u.id]) {
+        userScores[u.id] = {
+          id: u.id,
+          name: `${u.firstName ?? "Inconnu"} ${u.lastName ?? ""}`,
+          class: u.academicLevel || "inconnu",
+          avatar: u.image || "/default-avatar.png",
+          examScores: [],
+          quizScores: [],
+        };
+      }
+      userScores[u.id].quizScores.push(entry.score);
+    }
+
+    const ranking = Object.values(userScores)
+      .map((user) => {
+        const exams = user.examScores;
+        const quizzes = user.quizScores;
+
+        const totalExam = exams.reduce((sum, s) => sum + s, 0);
+        const totalQuiz = quizzes.reduce((sum, s) => sum + s, 0);
+
+        const weightedTotal = totalExam * weightExam + totalQuiz * weightQuiz;
+        const weightedCount = exams.length * weightExam + quizzes.length * weightQuiz;
+
+        let relevantScores: number[] = [];
+        if (type === "exam") relevantScores = exams;
+        else if (type === "quiz") relevantScores = quizzes;
+        else relevantScores = [...exams, ...quizzes];
+
+        return {
+          ...user,
+          averageScore: relevantScores.length > 0
+            ? (relevantScores.reduce((sum, s) => sum + s, 0) / relevantScores.length).toFixed(2)
+            : "0.00",
+          bestScore: relevantScores.length > 0
+            ? Math.max(...relevantScores).toFixed(2)
+            : "0.00",
+          examsCompleted: exams.length,
+          quizzesCompleted: quizzes.length,
+          totalCompleted: exams.length + quizzes.length,
+          weightedAverage: weightedCount > 0
+            ? (weightedTotal / weightedCount).toFixed(2)
+            : "0.00",
+        };
+      })
+      .sort((a, b) => parseFloat(b.weightedAverage) - parseFloat(a.weightedAverage))
+      .map((user, index) => ({
+        rank: index + 1,
+        ...user,
+      }));
+
+    return NextResponse.json(ranking);
+  } catch (error) {
+    console.error("❌ Erreur API Classement :", error);
+    return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
+  }
 }

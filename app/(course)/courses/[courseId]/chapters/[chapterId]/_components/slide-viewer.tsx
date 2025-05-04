@@ -79,7 +79,7 @@ export const SlideViewer = ({
   return (
     <div className="flex flex-col space-y-1 w-full max-w-5xl mx-auto">
       {/* Zone d'affichage du slide */}
-      <div className="flex items-center justify-center min-h-[390px] max-h-[calc(100vh-200px)] overflow-auto border border-slate-900 rounded-lg bg-white dark:bg-slate-900 p-3">
+      <div className="flex items-center justify-center min-h-[390px] max-h-[calc(100vh-200px)] overflow-auto border border-slate-900 rounded-lg bg-white dark:text-gray-300 p-3">
       <QuillViewer
       html={slides[currentIndex]?.content || "<p>Slide vide</p>"}
       className="prose-sm sm:prose lg:prose-lg dark:bg-slate-900 rounded-md p-4 max-h-[390px]"

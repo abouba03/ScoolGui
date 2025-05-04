@@ -55,9 +55,26 @@ interface QuizFormProps {
   courseId: string;
 }
 
+type LoadedQuiz = {
+  id: string;
+  title: string;
+  description?: string;
+  questions: {
+    text: string;
+    questionType: "multiple" | "trueFalse";
+    points: number;
+    isTrue?: boolean;
+    answers: {
+      text: string;
+      isCorrect: boolean;
+      feedback?: string;
+    }[];
+  }[];
+};
+
 export const QuizForm = ({ courseId }: QuizFormProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [existingQuiz, setExistingQuiz] = useState<QuizWithId | null>(null);
+  const [existingQuiz, setExistingQuiz] = useState<LoadedQuiz | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
@@ -90,7 +107,24 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
   // Synchroniser les valeurs du formulaire si un quiz existant est chargé
   useEffect(() => {
     if (existingQuiz) {
-      form.reset(existingQuiz);
+      form.reset({
+        title: existingQuiz.title,
+        description: existingQuiz.description || "",
+        questions: existingQuiz.questions.map((q) => ({
+          text: q.text,
+          questionType: q.questionType,
+          isTrue:
+            q.questionType === "trueFalse"
+              ? q.answers.find((a) => a.text === "Vrai")?.isCorrect ?? undefined
+              : undefined,
+          options: q.answers?.map((a) => ({
+            text: a.text,
+            isCorrect: a.isCorrect,
+            feedback: a.feedback || "",
+          })) || [],
+          points: q.points,
+        })),
+      });
     }
   }, [existingQuiz, form]);
 
@@ -161,15 +195,14 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
                 </p>
                 <p className="text-sm text-primary">Points : {q.points}</p>
 
-                {q.questionType === "multiple" && q.options && (
+                {q.questionType === "multiple" && q.answers && (
                   <div className="mt-2">
                     <p className="font-semibold text-primary">Options :</p>
                     <ul className="list-disc ml-6">
-                      {q.options.map((opt, optIdx) => (
+                      {q.answers.map((opt, optIdx) => (
                         <li
                           key={optIdx}
-                          className={`${opt.isCorrect ? "text-green-600 font-semibold" : "text-primary"
-                            }`}
+                          className={opt.isCorrect ? "text-green-600 font-semibold" : "text-primary"}
                         >
                           {opt.text}
                           {opt.isCorrect && " (Correct)"}
@@ -180,11 +213,17 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
                   </div>
                 )}
 
-                {q.questionType === "trueFalse" && (
+
+                {q.questionType === "trueFalse" && q.answers && (
                   <p className="text-sm text-primary">
-                    Réponse correcte : <span className="font-semibold">{q.isTrue ? "Vrai" : "Faux"}</span>
+                    Réponse correcte :
+                    <span className="font-semibold">
+                      {" "}
+                      {q.answers.find((a) => a.isCorrect)?.text === "Vrai" ? "Vrai" : "Faux"}
+                    </span>
                   </p>
                 )}
+
               </li>
             ))}
           </ul>
@@ -331,26 +370,30 @@ export const QuizForm = ({ courseId }: QuizFormProps) => {
                       name={`questions.${questionIndex}.isTrue`}
                       render={({ field }) => (
                         <FormItem>
-                          <label className="flex items-center gap-4">
-                            <input
-                              type="radio"
-                              value="true"
-                              checked={field.value === true}
-                              onChange={() => field.onChange(true)}
-                              disabled={isLoading}
-                            />
-                            Vrai
-                          </label>
-                          <label className="flex items-center gap-4">
-                            <input
-                              type="radio"
-                              value="false"
-                              checked={field.value === false}
-                              onChange={() => field.onChange(false)}
-                              disabled={isLoading}
-                            />
-                            Faux
-                          </label>
+                          <div className="flex gap-4">
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                name={field.name}
+                                value="true"
+                                checked={field.value === true}
+                                onChange={() => field.onChange(true)} // Force bool
+                                disabled={isLoading}
+                              />
+                              Vrai
+                            </label>
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                name={field.name}
+                                value="false"
+                                checked={field.value === false}
+                                onChange={() => field.onChange(false)} // Force bool
+                                disabled={isLoading}
+                              />
+                              Faux
+                            </label>
+                          </div>
                         </FormItem>
                       )}
                     />
