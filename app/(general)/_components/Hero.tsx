@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { CirclePlay } from "lucide-react"
+import Link from "next/link"
 
 export const Hero = () => {
   return (
@@ -28,7 +29,9 @@ export const Hero = () => {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
             <Button className="rounded-full px-6 py-3 text-lg">
-              Commencer maintenant
+              <Link href="/scoolgui">
+                Commencer maintenant
+              </Link>
             </Button>
             <div className="flex items-center gap-2 cursor-pointer text-primary hover:underline">
               <CirclePlay className="w-6 h-6" />
