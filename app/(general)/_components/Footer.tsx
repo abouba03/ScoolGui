@@ -29,8 +29,8 @@ export const Footer = () => {
         <div>
           <h3 className="text-base font-semibold mb-3">Contact</h3>
           <ul className="space-y-2 text-muted-foreground">
-            <li className="flex items-center gap-2"><Mail className="w-4 h-4" /> support@scoolgui.com</li>
-            <li className="flex items-center gap-2"><Phone className="w-4 h-4" /> +224 123 456 789</li>
+            <li className="flex items-center gap-2"><Mail className="w-4 h-4" /> contact@scoolgui.com</li>
+            <li className="flex items-center gap-2"><Phone className="w-4 h-4" /> +224 627 08 10 29</li>
             <li className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Conakry, Guinée</li>
           </ul>
         </div>

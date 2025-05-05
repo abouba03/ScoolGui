@@ -30,7 +30,7 @@ export const ContactSection = () => {
           <Phone className="w-5 h-5 text-green-600" />
           <p>
             <span className="font-medium text-foreground">WhatsApp :</span>{" "}
-            +224 620 00 00 00
+            +224 627 08 10 29
           </p>
         </div>
 

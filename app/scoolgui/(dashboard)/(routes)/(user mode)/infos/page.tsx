@@ -26,11 +26,13 @@ const InfosPage = () => {
                 transition={{ duration: 0.4 }}
                 className="text-4xl md:text-5xl font-extrabold text-center bg-gradient-to-r from-blue-700 to-green-500 bg-clip-text text-transparent"
             >
-                <span></span> Bienvenue sur ScoolGui
+                Bienvenue sur ScoolGui
             </motion.h1>
 
             <Tabs defaultValue="about" className="w-full">
-                <TabsList className="flex flex-wrap justify-center gap-3 bg-background/50 backdrop-blur-sm border rounded-xl p-2">
+                <TabsList
+                    className="sticky top-0 z-10 flex gap-2 overflow-x-auto whitespace-nowrap rounded-xl p-2 bg-background/50 backdrop-blur-sm border mb-4 sm:justify-center scrollbar-hide"
+                >
                     <TabsTrigger value="about">🧠 À propos</TabsTrigger>
                     <TabsTrigger value="social">🌐 Réseaux</TabsTrigger>
                     <TabsTrigger value="howto">📚 Utilisation</TabsTrigger>
@@ -38,7 +40,7 @@ const InfosPage = () => {
                     <TabsTrigger value="contact">📞 Contact</TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="about">
+                <TabsContent value="about" className="pt-2">
                     <InfoSection
                         title="🌍 Notre mission"
                         content="ScoolGui est une plateforme éducative guinéenne innovante, pensée pour les collégiens, lycéens et étudiants. Elle combine des cours interactifs, des quiz corrigés automatiquement, des examens blancs, et une intelligence artificielle pour apprendre plus efficacement."
@@ -49,11 +51,11 @@ const InfosPage = () => {
                     />
                 </TabsContent>
 
-                <TabsContent value="howto">
+                <TabsContent value="howto" className="pt-2">
                     <HowToUse />
                 </TabsContent>
 
-                <TabsContent value="privacy">
+                <TabsContent value="privacy" className="pt-2">
                     <InfoSection
                         title="🔐 Données & vie privée"
                         content="Nous protégeons tes données avec les meilleures pratiques de sécurité. Tu as le contrôle total sur ton compte et tes informations. Tu peux tout supprimer à tout moment."
@@ -64,11 +66,11 @@ const InfosPage = () => {
                     />
                 </TabsContent>
 
-                <TabsContent value="social">
+                <TabsContent value="social" className="pt-2">
                     <SocialBanner />
                 </TabsContent>
 
-                <TabsContent value="contact">
+                <TabsContent value="contact" className="pt-2">
                     <ContactSection />
                 </TabsContent>
             </Tabs>
