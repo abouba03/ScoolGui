@@ -1,5 +1,5 @@
 import { SVGProps } from "react";
-import ChatBotIcon from "@/public/hero1bot.png"
+import ChatBotIcon from "@/public/bot.png"
 
 
 export const ChatbotIcon = (props: SVGProps<SVGSVGElement>) => {

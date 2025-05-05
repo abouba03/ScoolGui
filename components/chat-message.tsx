@@ -44,7 +44,7 @@ export const ChatMessage = ({ chat }: ChatMessageProps) => {
       {chat.role === "model" && (
         <div className="flex-shrink-0 w-12 h-12 rounded-full bg-background flex items-center justify-center border border-gray-400">
           <Image
-            src="/hero1bot.png"
+            src="/bot.png"
             width={30}
             height={30}
             alt=""

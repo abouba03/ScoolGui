@@ -89,25 +89,18 @@ export const Chatbot = ({ companyInfo, apiUrl }: ChatbotProps) => {
           {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md p-0 rounded-lg overflow-hidden sm:max-w-[425px]">
+      <DialogContent className="p-0 rounded-lg overflow-hidden w-full sm:max-w-[425px] max-h-screen">
         <DialogHeader className="sr-only">
           <DialogTitle>ScoolGui Bot</DialogTitle>
-          <DialogDescription>
-            Assistente virtual da ScoolGui
-          </DialogDescription>
+          <DialogDescription>Assistente virtuel de ScoolGui</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col h-[600px]">
+        <div className="flex flex-col h-[100dvh] max-h-screen sm:h-[600px] sm:rounded-lg overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between p-4 bg-primary text-primary-foreground">
             <div className="flex items-center gap-3">
               <div className="flex-shrink-0 w-9 h-9 rounded-full bg-background flex items-center justify-center">
-                <Image
-                  src="/hero1bot.png"
-                  width={30}
-                  height={30}
-                  alt=""
-                />
+                <Image src="/bot.png" width={30} height={30} alt="Bot" />
               </div>
               <h2 className="font-semibold text-lg">ScoolGui Bot</h2>
             </div>
@@ -123,19 +116,14 @@ export const Chatbot = ({ companyInfo, apiUrl }: ChatbotProps) => {
 
           <div
             ref={chatBodyRef}
-            className="flex-1 overflow-y-auto p-6 space-y-4 bg-background"
+            className="flex-1 overflow-y-auto p-4 space-y-4 bg-background overscroll-contain"
           >
             <div className="flex gap-3 items-end">
               <div className="flex-shrink-0 w-12 h-12 rounded-full bg-background flex items-center justify-center border border-gray-400">
-              <Image
-                  src="/hero1bot.png"
-                  width={35}
-                  height={35}
-                  alt=""
-                />
+                <Image src="/bot.png" width={35} height={35} alt="" />
               </div>
               <p className="px-4 py-3 text-sm max-w-[75%] break-words bg-secondary rounded-tl-none rounded-tr-xl rounded-br-xl rounded-bl-xl">
-              Bonjour <br /> Comment puis-je vous aider aujourd&apos;hui?                
+                Bonjour <br /> Comment puis-je vous aider aujourd&apos;hui?
               </p>
             </div>
 

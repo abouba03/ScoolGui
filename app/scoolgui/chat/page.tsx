@@ -352,7 +352,7 @@ export default function ChatPage() {
           <div className="flex items-center gap-3">
             <div className="flex-shrink-0 w-12 h-12 rounded-full bg-background flex items-center justify-center border border-gray-400">
               <Image
-                src="/hero1bot.png"
+                src="/bot.png"
                 width={30}
                 height={30}
                 alt="Chatbot ScoolGui"
@@ -361,9 +361,7 @@ export default function ChatPage() {
             </div>
             <h1 className="font-semibold text-xl">ScoolGuiBot</h1>
           </div>
-          <div className="text-sm text-muted-foreground">
-            {user?.firstName ? <div>Connecté en tant que <span className='font-bold'>{user.firstName}</span></div> : "Non connecté"}
-          </div>
+        
         </header>
 
         {/* Área de mensagens */}

@@ -35,7 +35,7 @@ export default function RootLayout({
       <html lang="fr">
         <head>
           {/* ✅ Favicon ici */}
-          <link className='w-[100%]' rel="icon" href="/favicon/favicon.png" type="image/png" />
+          <link  rel="icon" href="/favicon.png" type="image/png" />
         </head>
         <body className={inter.className}>
           <ThemeProvider
