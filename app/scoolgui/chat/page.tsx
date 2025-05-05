@@ -390,7 +390,7 @@ export default function ChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Écrivez votre message ici..."
-              className="min-h-[120px] text-base"
+              className="min-h-[120px] text-[16px] leading-relaxed"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();

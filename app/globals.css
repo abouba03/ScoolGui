@@ -65,6 +65,22 @@ body,
   height: 100%;
 }
 
+html,
+body {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  height: 100%;
+}
+
+
+textarea,
+input,
+select,
+button {
+  font-size: 16px !important;
+}
+
+
 @media (max-width: 1080px) {
   html {
       font-size: 93.75%;
