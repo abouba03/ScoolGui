@@ -83,8 +83,9 @@ export const CourseEnrollButton = ({
         <div className="flex flex-col space-y-3">
           <Button
             variant="default"
-            onClick={handleStripeEnroll}
-            disabled={isLoading}
+            onClick={() => {}}
+            disabled
+            className="opacity-50 cursor-not-allowed"
           >
             💳 Payer par carte bancaire
           </Button>
