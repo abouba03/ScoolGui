@@ -11,6 +11,7 @@ import { scoolGuiInfo } from "@/components/chat-data-info";
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { GoogleAnalytics } from '@next/third-parties/google'
 
 import "./globals.css";
 import { ThemeProvider } from '@/components/theme-provider';
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
 };
 
 const ApiBot = process.env.NEXT_PUBLIC_CHAT_API_URL;
+const AnalyticsID = process.env.GOOGLE_ANALYTICS_ID;
 
 export default function RootLayout({
   children,
@@ -52,6 +54,7 @@ export default function RootLayout({
             <Toaster />
           </ThemeProvider>
         </body>
+        <GoogleAnalytics gaId={`${AnalyticsID}`} />
       </html>
     </ClerkProvider>
   );
