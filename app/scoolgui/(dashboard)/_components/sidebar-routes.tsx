@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart, ClipboardList, Layout, LibraryBig, List, Medal, Trophy, Settings, MessageCircleCodeIcon, Info } from "lucide-react";
+import { BarChart, ClipboardList, Layout, LibraryBig, List, Medal, Trophy, Settings, MessageCircleCodeIcon, Info, School } from "lucide-react";
 import { SidebarItem } from "./sidebar-item";
 import { usePathname } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -11,6 +11,7 @@ const guestRoutes = [
   { icon: LibraryBig, label: "Mes cours", href: "/scoolgui/my-courses" },
   { icon: Trophy, label: "Tableau de Scores", href: "/scoolgui/ranking" },
   { icon: ClipboardList, label: "Examens", href: "/scoolgui/tests" },
+  { icon: School, label: "Classe Virtuelle", href: "/scoolgui/classes-virtuelles" },
   { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" },
   { icon: Info, label: "infos", href: "/scoolgui/infos" }
 

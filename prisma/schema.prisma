@@ -37,13 +37,168 @@ model User {
   createAt       DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
   classe         Classe?             @relation(fields: [classeId], references: [id])
+
+  // 🔹 Nouvelles relations
+  ownedClassrooms       VirtualClassroom[]          @relation("OwnedClassrooms")
+  teachingInClassrooms  VirtualClassroomTeacher[]
+  enrolledClassroom     VirtualClassroomEnrollment?
+  assignmentSubmissions AssignmentSubmission[]
+  virtualChatMessages   VirtualChatMessage[]
+  progressRecords       CourseProgress[]
+  announcementsSeen     AnnouncementSeen[]
 }
 
 enum Role {
   STUDENT
   TEACHER
+  ADMIN
+  VISITOR
+  USER
 }
 
+//=================================Virtual Classroom =========================================
+
+model VirtualClassroom {
+  id                 String                       @id @default(uuid())
+  name               String
+  description        String
+  level              String
+  price              Decimal                      @default(0)
+  imageUrl           String?
+  isActive           Boolean                      @default(true)
+  admin              User                         @relation("OwnedClassrooms", fields: [adminId], references: [id])
+  adminId            String
+  teachers           VirtualClassroomTeacher[]
+  courses            VirtualCourse[]
+  enrollments        VirtualClassroomEnrollment[]
+  assignments        Assignment[]
+  chatMessages       ChatMessage[]
+  announcements      Announcement[]
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
+  VirtualChatMessage VirtualChatMessage[]
+}
+
+model VirtualClassroomTeacher {
+  id          String           @id @default(uuid())
+  classroom   VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  classroomId String
+  teacher     User             @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacherId   String
+  assignedAt  DateTime         @default(now())
+
+  @@unique([classroomId, teacherId])
+}
+
+model VirtualClassroomEnrollment {
+  id                String           @id @default(uuid())
+  student           User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId         String           @unique
+  classroom         VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  classroomId       String
+  paymentStatus     PaymentStatus    @default(PENDING)
+  paymentId         String?
+  enrollmentDate    DateTime         @default(now())
+  completionPercent Int              @default(0)
+  isActive          Boolean          @default(true)
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  FAILED
+}
+
+model VirtualCourse {
+  id          String           @id @default(uuid())
+  title       String
+  description String
+  content     Json
+  order       Int
+  isPublished Boolean          @default(false)
+  classroom   VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  classroomId String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  progress    CourseProgress[]
+}
+
+model CourseProgress {
+  id         String        @id @default(uuid())
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  course     VirtualCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId   String
+  progress   Json
+  completed  Boolean       @default(false)
+  lastAccess DateTime      @default(now())
+
+  @@unique([userId, courseId])
+}
+
+model Assignment {
+  id          String                 @id @default(uuid())
+  title       String
+  description String
+  attachments Json?
+  dueDate     DateTime
+  classroom   VirtualClassroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  classroomId String
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  submissions AssignmentSubmission[]
+}
+
+model AssignmentSubmission {
+  id           String     @id @default(uuid())
+  content      String
+  attachments  Json?
+  grade        Float?
+  feedback     String?
+  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId    String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  assignmentId String
+  submittedAt  DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([studentId, assignmentId])
+}
+
+model VirtualChatMessage {
+  id          String           @id @default(uuid())
+  content     String
+  sender      User             @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderId    String
+  classroom   VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  classroomId String
+  sentAt      DateTime         @default(now())
+}
+
+model Announcement {
+  id          String             @id @default(uuid())
+  title       String
+  content     String
+  classroom   VirtualClassroom   @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  classroomId String
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  seenBy      AnnouncementSeen[]
+}
+
+model AnnouncementSeen {
+  id             String       @id @default(uuid())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  announcementId String
+  seenAt         DateTime     @default(now())
+
+  @@unique([userId, announcementId])
+}
+
+//=========================================Courses =======================================
 model Course {
   id          String  @id @default(uuid())
   userId      String
@@ -71,6 +226,7 @@ model Course {
 
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
+
   @@index([categoryId])
 }
 
@@ -81,10 +237,10 @@ model Category {
 }
 
 model Classe {
-  id      String   @id @default(uuid())
-  nom     String   @unique
-  users   User[] // Liste des utilisateurs de cette classe
-  courses Course[] @relation("CourseClasses")
+  id       String   @id @default(uuid())
+  nom      String   @unique
+  users    User[] // Liste des utilisateurs de cette classe
+  courses  Course[] @relation("CourseClasses")
   courseId String?
 }
 
@@ -443,12 +599,14 @@ model ChatConversation {
 }
 
 model ChatMessage {
-  id             String           @id @default(uuid())
-  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  conversationId String
-  role           String
-  content        String
-  createdAt      DateTime         @default(now())
+  id                 String            @id @default(uuid())
+  conversation       ChatConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId     String
+  role               String
+  content            String
+  createdAt          DateTime          @default(now())
+  VirtualClassroom   VirtualClassroom? @relation(fields: [virtualClassroomId], references: [id])
+  virtualClassroomId String?
 }
 
 enum EvalStatus {
