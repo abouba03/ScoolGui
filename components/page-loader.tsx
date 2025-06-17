@@ -4,16 +4,17 @@ import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
+const tips = [
+  "Suivez-nous sur les réseaux sociaux pour gagner des prix !",
+  "Découvrez nos nouvelles fonctionnalités en avant-première",
+  "Participez à nos sondages pour améliorer la plateforme",
+  "Des cadeaux exclusifs pour nos abonnés Facebook & Instagram",
+  "Participez à nos defis pour gagner des prix",
+  "Le premier du classement gagne un prix special chaque moi",
+];
+
 export const PageLoader = () => {
   const [progress, setProgress] = useState(75);
-  const [tips, setTips] = useState([
-    "Suivez-nous sur les réseaux sociaux pour gagner des prix !",
-    "Découvrez nos nouvelles fonctionnalités en avant-première",
-    "Participez à nos sondages pour améliorer la plateforme",
-    "Des cadeaux exclusifs pour nos abonnés Facebook & Instagram",
-    "Participez à nos defis pour gagner des prix",
-    "Le premier du classement gagne un prix special chaque moi",
-  ]);
   const [currentTip, setCurrentTip] = useState("");
 
   useEffect(() => {

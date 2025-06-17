@@ -11,7 +11,7 @@ export const CloudinaryFileUpload = ({ onChange }: CloudinaryFileUploadProps) =>
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("filename", file.name); // 👈 Important pour conserver l'extension
+    formData.append("filename", file.name); 
 
     const res = await fetch("/api/upload/attachment", {
       method: "POST",

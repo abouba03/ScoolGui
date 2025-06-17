@@ -1,0 +1,143 @@
+import { checkAdminAccess, getCurrentUser } from "@/lib/utils/auth";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { prisma } from "@/lib/db";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+
+export default async function CreateAssignmentPage() {
+  // Check admin access
+  await checkAdminAccess();
+  
+  // Get current user
+  const user = await getCurrentUser();
+  if (!user) return null;
+  
+  // Get all active classrooms for selection
+  const classrooms = await prisma.virtualClassroom.findMany({
+    where: {
+      isActive: true
+    }
+  });
+  
+  return (
+      <div className="p-6">
+        <div className="mb-6">
+          <div className="flex items-center gap-4">
+            <Link href="/scoolgui/admin/assignments">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Retour
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold">Créer un Devoir</h1>
+              <p className="text-muted-foreground">Créez un nouveau devoir pour une classe virtuelle</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="max-w-3xl">
+          <Card>
+            <form>
+              <CardHeader>
+                <CardTitle>Détails du Devoir</CardTitle>
+                <CardDescription>
+                  Remplissez les informations ci-dessous pour créer un nouveau devoir.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="title">Titre du Devoir</Label>
+                  <Input 
+                    id="title" 
+                    name="title" 
+                    placeholder="ex: Projet Final - Site Web Personnel" 
+                    required 
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder="Décrivez les objectifs et les exigences du devoir..."
+                    rows={4}
+                    required
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="classroomId">Classe Virtuelle</Label>
+                  <select 
+                    id="classroomId"
+                    name="classroomId"
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    required
+                  >
+                    <option value="">Sélectionnez une classe</option>
+                    {classrooms.map((classroom) => (
+                      <option key={classroom.id} value={classroom.id}>
+                        {classroom.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="dueDate">Date Limite</Label>
+                  <Input 
+                    id="dueDate" 
+                    name="dueDate" 
+                    type="datetime-local" 
+                    required 
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Pièces Jointes (Optionnel)</Label>
+                  <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                    <Button variant="outline" type="button">
+                      Ajouter des Fichiers
+                    </Button>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Glissez-déposez des fichiers ici ou cliquez pour parcourir
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="maxPoints">Points Maximum</Label>
+                  <Input 
+                    id="maxPoints" 
+                    name="maxPoints" 
+                    type="number" 
+                    min="0"
+                    placeholder="100" 
+                    required 
+                  />
+                </div>
+              </CardContent>
+              <CardFooter className="flex justify-between">
+                <Button variant="outline" asChild>
+                  <Link href="/scoolgui/admin/assignments">Annuler</Link>
+                </Button>
+                <Button type="submit">Créer le Devoir</Button>
+              </CardFooter>
+            </form>
+          </Card>
+        </div>
+      </div>
+  );
+}

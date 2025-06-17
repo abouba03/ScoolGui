@@ -1,76 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
-}
-
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  clerkId       String?   @unique
-  password      String?
-  firstName     String?
-  lastName      String?
-  image         String?
-  dateOfBirth   DateTime?
-  phone         String?
-  city          String?
-  school        String?
-  academicLevel String?
-  role          Role?
-  classeId      String?
-
-  courses        Course[] // Relation sans spécifier un enseignant
-  purchases      Purchase[]
-  progress       UserProgress[]      @relation("UserProgresses")
-  quizResults    UserQuizResult[]    @relation("UserQuizResults")
-  userScores     UserScore[]
-  comments       Comment[]
-  likes          Like[]
-  ratings        Rating[]            @relation("UserRatings")
-  stripeCustomer StripeCustomer?     @relation("UserStripeCustomer")
-  evaluations    UserEvaluation[] // 🔹 Relation inverse avec UserEvaluation
-  reponses       EvaluationReponse[] // Relation avec EvaluationReponse
-  createAt       DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  classe         Classe?             @relation(fields: [classeId], references: [id])
-}
-
-enum Role {
-  STUDENT
-  TEACHER
+  id                         String                      @id @default(cuid())
+  email                      String                      @unique
+  password                   String?
+  firstName                  String?
+  lastName                   String?
+  dateOfBirth                DateTime?
+  phone                      String?
+  city                       String?
+  school                     String?
+  academicLevel              String?
+  role                       Role?
+  createAt                   DateTime                    @default(now())
+  updatedAt                  DateTime                    @updatedAt
+  clerkId                    String?                     @unique
+  image                      String?
+  classeId                   String?
+  AnnouncementSeen           AnnouncementSeen[]
+  AssignmentSubmission       AssignmentSubmission[]
+  comments                   Comment[]
+  courses                    Course[]
+  CourseProgress             CourseProgress[]
+  reponses                   EvaluationReponse[]
+  likes                      Like[]
+  purchases                  Purchase[]
+  ratings                    Rating[]                    @relation("UserRatings")
+  stripeCustomer             StripeCustomer?             @relation("UserStripeCustomer")
+  classe                     Classe?                     @relation(fields: [classeId], references: [id])
+  evaluations                UserEvaluation[]
+  progress                   UserProgress[]              @relation("UserProgresses")
+  quizResults                UserQuizResult[]            @relation("UserQuizResults")
+  userScores                 UserScore[]
+  VirtualChatMessage         VirtualChatMessage[]
+  VirtualClassroom           VirtualClassroom[]
+  VirtualClassroomEnrollment VirtualClassroomEnrollment?
+  VirtualClassroomTeacher    VirtualClassroomTeacher[]
+  ChallengeAttempt           ChallengeAttempt[]
 }
 
 model Course {
-  id          String  @id @default(uuid())
+  id          String       @id @default(uuid())
   userId      String
-  clerkId     String // Garder ce champ clerkId
-  title       String  @db.Text
-  description String? @db.Text
-  imageUrl    String? @db.Text
+  title       String
+  description String?
+  isPublished Boolean      @default(false)
+  categoryId  String?
+  createAt    DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  clerkId     String
+  isFree      Boolean      @default(true)
+  imageUrl    String?
   price       Float?
-  isFree      Boolean @default(true)
-  isPublished Boolean @default(false)
-
-  categoryId String?
-  category   Category? @relation(fields: [categoryId], references: [id])
-  classes    Classe[]  @relation("CourseClasses")
-
-  chapters    Chapter[]
   attachments Attachment[]
+  chapters    Chapter[]
+  comments    Comment[]
+  category    Category?    @relation(fields: [categoryId], references: [id])
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes       Like[]
   purchases   Purchase[]
   quizzes     Quiz[]
-  comments    Comment[]
-  likes       Like[]
   ratings     Rating[]     @relation("CourseRatings")
+  classes     Classe[]     @relation("CourseClasses")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade) // Ajouter cette ligne
-
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
   @@index([categoryId])
 }
 
@@ -81,56 +80,42 @@ model Category {
 }
 
 model Classe {
-  id      String   @id @default(uuid())
-  nom     String   @unique
-  users   User[] // Liste des utilisateurs de cette classe
-  courses Course[] @relation("CourseClasses")
+  id       String   @id @default(uuid())
+  nom      String   @unique
   courseId String?
+  users    User[]
+  courses  Course[] @relation("CourseClasses")
 }
 
 model Chapter {
-  id           String             @id @default(uuid())
-  title        String
-  description  String?            @db.Text
-  videoUrl     String?            @db.Text
-  position     Int
-  isPublished  Boolean            @default(false)
-  isFree       Boolean            @default(false)
-  slideContent Json? // 👈 Le contenu des slides (format JSON)
-  displayType  ChapterDisplayType @default(VIDEO) // 👈 VIDEO ou SLIDES
-  // muxData MuxData?
-
-  courseId String
-  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-
+  id             String             @id @default(uuid())
+  title          String
+  description    String?
+  videoUrl       String?
+  position       Int
+  isPublished    Boolean            @default(false)
+  isFree         Boolean            @default(false)
+  courseId       String
+  createAt       DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  displayType    ChapterDisplayType @default(VIDEO)
+  slideContent   Json?
+  course         Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
   userProgresses UserProgress[]
-
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
   @@index([courseId])
 }
-
-// model MuxData {
-//   id         String  @id @default(uuid())
-//   assetId    String
-//   playbackId String?
-
-//   chapterId String  @unique
-//   chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-// }
 
 model Quiz {
   id          String           @id @default(uuid())
   title       String
   description String?
   courseId    String
-  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createAt    DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   questions   Question[]
+  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   userResults UserQuizResult[]
-
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
   @@index([courseId])
 }
@@ -139,12 +124,12 @@ model Question {
   id           String   @id @default(uuid())
   text         String
   quizId       String
-  points       Int      @default(1) // Nouveau champ pour les points associés à la question
-  questionType String // Type de question (multiple, trueFalse)
-  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  answers      Answer[]
   createAt     DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  points       Int      @default(1)
+  questionType String
+  answers      Answer[]
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
 
   @@index([quizId])
 }
@@ -154,141 +139,125 @@ model Answer {
   text       String
   isCorrect  Boolean
   questionId String
-  feedback   String? // Nouveau champ pour les commentaires sur les réponses
-  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   createAt   DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  feedback   String?
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@index([questionId])
 }
 
 model UserQuizResult {
-  id       String @id @default(uuid())
-  userId   String
-  clerkId  String // Garder ce champ clerkId
-  quizId   String
-  user     User   @relation("UserQuizResults", fields: [userId], references: [id], onDelete: Cascade)
-  quiz     Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  score    Float
-  maxScore Float // Stocke le total des points du quiz
-
+  id        String   @id @default(uuid())
+  userId    String
+  quizId    String
+  score     Float
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
+  clerkId   String
+  maxScore  Float
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user      User     @relation("UserQuizResults", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([quizId])
   @@index([userId, quizId])
 }
 
 model UserScore {
-  id     String @id @default(uuid())
-  userId String
-  points Int
-
+  id        String   @id @default(uuid())
+  userId    String
+  points    Int
   createAt  DateTime @default(now())
   updatedAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
 model Attachment {
-  id   String @id @default(uuid())
-  name String
-  url  String @db.Text
-
-  courseId String
-  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-
+  id        String   @id @default(uuid())
+  name      String
+  url       String
+  courseId  String
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@index([courseId])
 }
 
 model Purchase {
   id        String   @id @default(uuid())
+  courseId  String?
   clerkId   String
-  courseId  String? // Facultatif pour permettre l'achat d'un examen
-  examenId  String? // Facultatif pour permettre l'achat d'un cours
   createdAt DateTime @default(now())
+  examenId  String?
+  user      User     @relation(fields: [clerkId], references: [clerkId])
+  course    Course?  @relation(fields: [courseId], references: [id])
+  examen    Examen?  @relation("ExamenPurchases", fields: [examenId], references: [id])
 
-  user   User    @relation(fields: [clerkId], references: [clerkId])
-  course Course? @relation(fields: [courseId], references: [id])
-  examen Examen? @relation(fields: [examenId], references: [id], name: "ExamenPurchases") // Nom de la relation
-
-  @@unique([clerkId, courseId]) // Un utilisateur ne peut acheter un même cours qu'une fois
-  @@unique([clerkId, examenId]) // Un utilisateur ne peut acheter un même examen qu'une fois
+  @@unique([clerkId, courseId])
+  @@unique([clerkId, examenId])
 }
 
 model UserProgress {
-  id        String  @id @default(uuid())
-  clerkId   String
-  chapterId String
-  user      User    @relation("UserProgresses", fields: [clerkId], references: [id], onDelete: Cascade)
-  chapter   Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-
+  id          String   @id @default(uuid())
+  chapterId   String
   isCompleted Boolean
-
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createAt    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  clerkId     String
+  chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  user        User     @relation("UserProgresses", fields: [clerkId], references: [id], onDelete: Cascade)
 
   @@unique([clerkId, chapterId])
   @@index([chapterId])
 }
 
 model StripeCustomer {
-  id               String @id @default(uuid())
-  clerkId          String @unique
-  stripeCustomerId String @unique
-
-  user User @relation("UserStripeCustomer", fields: [clerkId], references: [clerkId], onDelete: Cascade)
-
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String   @id @default(uuid())
+  stripeCustomerId String   @unique
+  createAt         DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  clerkId          String   @unique
+  user             User     @relation("UserStripeCustomer", fields: [clerkId], references: [clerkId], onDelete: Cascade)
 }
 
 model Comment {
-  id       String @id @default(uuid())
-  content  String @db.Text
-  userId   String
-  courseId String
-
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-
+  id        String   @id @default(uuid())
+  content   String
+  userId    String
+  courseId  String
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([courseId])
 }
 
 model Like {
-  id       String @id @default(uuid())
-  userId   String
-  courseId String
-
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-
+  id        String   @id @default(uuid())
+  userId    String
+  courseId  String
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
   @@index([courseId])
 }
 
 model Rating {
-  id       String @id @default(uuid())
-  value    Int    @default(0)
-  userId   String
-  courseId String
-
-  user   User   @relation("UserRatings", fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation("CourseRatings", fields: [courseId], references: [id], onDelete: Cascade)
-
+  id        String   @id @default(uuid())
+  value     Int      @default(0)
+  userId    String
+  courseId  String
   createAt  DateTime @default(now())
   updatedAt DateTime @updatedAt
+  course    Course   @relation("CourseRatings", fields: [courseId], references: [id], onDelete: Cascade)
+  user      User     @relation("UserRatings", fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
   @@index([courseId])
@@ -298,28 +267,28 @@ model Examen {
   id             String           @id @default(uuid())
   nom            String
   type           TypeExamen
-  classe         String // Classe associée
-  options        String? // Option pour le BAC (SM, SE, SS)
-  description    String? // Description de l'examen
-  img            String? // URL de l'image
-  prix           Float? // Prix de l'examen (null si gratuit)
-  isFree         Boolean          @default(true)
-  matieres       Matiere[]
+  options        String?
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
+  classe         String
+  description    String?
+  img            String?
+  prix           Float?
+  isFree         Boolean          @default(true)
+  matieres       Matiere[]
+  purchases      Purchase[]       @relation("ExamenPurchases")
   UserEvaluation UserEvaluation[]
-  purchases      Purchase[]       @relation("ExamenPurchases") // Relation inverse vers Purchase
 }
 
 model Matiere {
   id          String       @id @default(uuid())
-  nom         String // Nom de la matière (ex : Mathématiques)
-  description String?
+  nom         String
   examenId    String
-  evaluations Evaluation[] // Ajout de la relation inverse avec EvaluationF
+  duree       Int
+  description String?
+  evaluations Evaluation[]
+  questions   Exercice[]
   examen      Examen       @relation(fields: [examenId], references: [id], onDelete: Cascade)
-  questions   Exercice[] // Questions associées à cette matière
-  duree       Int // Durée en minutes pour cette épreuve
 }
 
 model Evaluation {
@@ -328,41 +297,39 @@ model Evaluation {
   description        String?
   duree              Int
   matiereId          String
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   matiere            Matiere             @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  evaluationReponses EvaluationReponse[]
   exercices          Exercice[]
-  userEvaluations    UserEvaluation[] // Relation avec UserEvaluation
-  evaluationReponses EvaluationReponse[] // Relation avec EvaluationReponse
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userEvaluations    UserEvaluation[]
 }
 
 model Exercice {
   id                 String              @id @default(cuid())
   texte              String
   type               ExerciceType
-  points             Int                 @default(1)
-  isTrue             Boolean? // Pour les questions TRUE_FALSE
   matiereId          String
-  evaluationId       String? // Ajout pour connecter à Evaluation
-  matiere            Matiere             @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  points             Int                 @default(1)
+  updatedAt          DateTime            @updatedAt
+  evaluationId       String?
+  createdAt          DateTime            @default(now())
+  isTrue             Boolean?
+  evaluationReponses EvaluationReponse[]
   evaluation         Evaluation?         @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
-  options            Option[] // Les options possibles pour les QCM
-  reponses           Reponse[] // Les réponses attendues
-  evaluationReponses EvaluationReponse[] // Relation avec EvaluationReponse
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  matiere            Matiere             @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  options            Option[]
+  reponses           Reponse[]
 }
 
 model Reponse {
   id         String   @id @default(cuid())
-  texte      String // Texte de la réponse
-  isCorrect  Boolean // Indique si la réponse est correcte
+  texte      String
+  isCorrect  Boolean
   exerciceId String
-  exercice   Exercice @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  exercice   Exercice @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
 }
 
 model Option {
@@ -370,60 +337,52 @@ model Option {
   texte      String
   isCorrect  Boolean  @default(false)
   exerciceId String
-  exercice   Exercice @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+  exercice   Exercice @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
 }
 
 model UserEvaluation {
-  id           String     @id @default(cuid())
-  userId       String // L'utilisateur qui participe
-  evaluationId String // L'évaluation à laquelle il participe
-  status       EvalStatus @default(EN_ATTENTE) // Statut de l'évaluation
-  score        Float? // Score total obtenu par l'utilisateur
-  commentaire  String? // Commentaire général sur la participation
-  startedAt    DateTime? // Date et heure de début
-  completedAt  DateTime? // Date et heure de fin (optionnel)
-  examenId     String? // 🔹 Ajout d'un lien direct avec Examen
-  timeSpent    Int? // ⏳ Temps total en secondes
+  id           String              @id @default(cuid())
+  userId       String
+  evaluationId String
+  status       EvalStatus          @default(EN_ATTENTE)
+  score        Float?
+  commentaire  String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  startedAt    DateTime?
+  completedAt  DateTime?
+  examenId     String?
+  timeSpent    Int?
+  reponses     EvaluationReponse[]
+  evaluation   Evaluation          @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  examen       Examen?             @relation(fields: [examenId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // Relations
-  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade) // L'utilisateur
-  evaluation Evaluation          @relation(fields: [evaluationId], references: [id], onDelete: Cascade) // L'évaluation
-  reponses   EvaluationReponse[] // Liste des réponses de l'utilisateur pour cette évaluation
-  examen     Examen?             @relation(fields: [examenId], references: [id], onDelete: Cascade) // 🔹 Nouvelle relation
-
-  // Métadonnées
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([userId]) // Pour faciliter les requêtes par utilisateur
-  @@index([evaluationId]) // Pour faciliter les requêtes par évaluation
-  @@index([examenId]) // 🔹 Ajout de l'index pour faciliter les requêtes
+  @@index([userId])
+  @@index([evaluationId])
+  @@index([examenId])
 }
 
 model EvaluationReponse {
-  id               String  @id @default(cuid())
-  userId           String // Identifiant de l'utilisateur
-  evaluationId     String // Identifiant de l'évaluation
-  exerciceId       String // Identifiant de la question
-  userEvaluationId String? // Identifiant de la participation
-
-  texte       String? // Réponse textuelle
-  fichierUrl  String? // URL d'un fichier soumis
-  audioUrl    String? // Ajout du champ audioUrl
-  isCorrect   Boolean? // Indique si la réponse est correcte (pour QCM/TRUE_FALSE)
-  note        Int? // Note attribuée
-  commentaire String? // Commentaire pour cette réponse
-
-  // Relations
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  evaluation     Evaluation      @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
-  exercice       Exercice        @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
-  userEvaluation UserEvaluation? @relation(fields: [userEvaluationId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String          @id @default(cuid())
+  userId           String
+  evaluationId     String
+  exerciceId       String
+  userEvaluationId String?
+  texte            String?
+  fichierUrl       String?
+  isCorrect        Boolean?
+  note             Int?
+  commentaire      String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  audioUrl         String?
+  evaluation       Evaluation      @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  exercice         Exercice        @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
+  userEvaluation   UserEvaluation? @relation(fields: [userEvaluationId], references: [id], onDelete: Cascade)
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([evaluationId])
@@ -443,12 +402,233 @@ model ChatConversation {
 }
 
 model ChatMessage {
-  id             String           @id @default(uuid())
-  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  conversationId String
-  role           String
-  content        String
-  createdAt      DateTime         @default(now())
+  id                 String            @id @default(uuid())
+  conversationId     String
+  role               String
+  content            String
+  createdAt          DateTime          @default(now())
+  virtualClassroomId String?
+  conversation       ChatConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  VirtualClassroom   VirtualClassroom? @relation(fields: [virtualClassroomId], references: [id])
+}
+
+model Announcement {
+  id               String             @id
+  title            String
+  content          String
+  classroomId      String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime
+  VirtualClassroom VirtualClassroom   @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  AnnouncementSeen AnnouncementSeen[]
+}
+
+model AnnouncementSeen {
+  id             String       @id
+  userId         String
+  announcementId String
+  seenAt         DateTime     @default(now())
+  Announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  User           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, announcementId])
+}
+
+model Assignment {
+  id                   String                 @id
+  title                String
+  description          String
+  attachments          String?
+  dueDate              DateTime
+  classroomId          String
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime
+  VirtualClassroom     VirtualClassroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  AssignmentSubmission AssignmentSubmission[]
+}
+
+model AssignmentSubmission {
+  id           String     @id
+  content      String
+  attachments  Json?
+  grade        Float?
+  feedback     String?
+  studentId    String
+  assignmentId String
+  submittedAt  DateTime   @default(now())
+  updatedAt    DateTime
+  Assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  User         User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, assignmentId])
+}
+
+model CourseProgress {
+  id            String        @id
+  userId        String
+  courseId      String
+  progress      Json
+  completed     Boolean       @default(false)
+  lastAccess    DateTime      @default(now())
+  VirtualCourse VirtualCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  User          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+model VirtualChatMessage {
+  id               String           @id
+  content          String
+  senderId         String
+  classroomId      String
+  sentAt           DateTime         @default(now())
+  VirtualClassroom VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  User             User             @relation(fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model VirtualClassroom {
+  id                         String                       @id
+  name                       String
+  description                String
+  level                      String
+  price                      Decimal                      @default(0)
+  imageUrl                   String?
+  isActive                   Boolean                      @default(true)
+  adminId                    String?
+  createdAt                  DateTime                     @default(now())
+  updatedAt                  DateTime
+  Announcement               Announcement[]
+  Assignment                 Assignment[]
+  ChatMessage                ChatMessage[]
+  VirtualChatMessage         VirtualChatMessage[]
+  User                       User?                        @relation(fields: [adminId], references: [id])
+  VirtualClassroomEnrollment VirtualClassroomEnrollment[]
+  VirtualClassroomTeacher    VirtualClassroomTeacher[]
+  VirtualCourse              VirtualCourse[]
+}
+
+model VirtualClassroomEnrollment {
+  id                String           @id @default(uuid())
+  studentId         String           @unique
+  classroomId       String
+  paymentStatus     PaymentStatus    @default(PENDING)
+  paymentId         String?
+  enrollmentDate    DateTime         @default(now())
+  completionPercent Int              @default(0)
+  isActive          Boolean          @default(true)
+  VirtualClassroom  VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  User              User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model VirtualClassroomTeacher {
+  id               String           @id
+  classroomId      String
+  teacherId        String
+  assignedAt       DateTime         @default(now())
+  VirtualClassroom VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  User             User             @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, teacherId])
+}
+
+model VirtualCourse {
+  id               String                 @id @default(uuid())
+  title            String
+  description      String?
+  content          Json
+  order            Int
+  isPublished      Boolean                @default(false)
+  classroomId      String
+  chapters         VirtualCourseChapter[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  CourseProgress   CourseProgress[]
+  VirtualClassroom VirtualClassroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+}
+
+model VirtualCourseChapter {
+  id           String             @id @default(uuid())
+  title        String
+  description  String?
+  videoUrl     String?
+  position     Int
+  isPublished  Boolean            @default(false)
+  isFree       Boolean            @default(false)
+  displayType  ChapterDisplayType @default(VIDEO)
+  slideContent Json?
+  courseId     String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  VirtualCourse VirtualCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+}
+
+model Challenge {
+  id          String              @id @default(uuid())
+  title       String
+  description String
+  icon        String?
+  reward      String?
+  progress    Int                 @default(0)
+  classroomId String
+  createdBy   String
+  questions   ChallengeQuestion[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  attempts    ChallengeAttempt[]  @relation("ChallengeAttempts")
+
+}
+
+model ChallengeQuestion {
+  id          String   @id @default(uuid())
+  challengeId String
+  type        String // "qcm", "vrai-faux", "texte"
+  text        String
+  options     String? // JSON.stringify(["A", "B", "C", "D"]) pour QCM
+  answer      String // Bonne réponse ou texte attendu
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  Challenge Challenge @relation(fields: [challengeId], references: [id])
+}
+
+model ChallengeUserProgress {
+  id          String   @id @default(uuid())
+  challengeId String
+  userId      String
+  progress    Int      @default(0)
+  completed   Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model ChallengeAttempt {
+  id          String            @id @default(uuid())
+  userId      String
+  user        User              @relation(fields: [userId], references: [id])
+  challengeId String
+  challenge   Challenge         @relation("ChallengeAttempts", fields: [challengeId], references: [id])
+  score       Int
+  createdAt   DateTime          @default(now())
+  answers     ChallengeAnswer[]
+}
+
+model ChallengeAnswer {
+  id               String           @id @default(uuid())
+  attemptId        String
+  questionId       String
+  answer           String
+  ChallengeAttempt ChallengeAttempt @relation(fields: [attemptId], references: [id])
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+  VISITOR
+  USER
 }
 
 enum EvalStatus {
@@ -474,4 +654,11 @@ enum TypeExamen {
 enum ChapterDisplayType {
   VIDEO
   SLIDES
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  FAILED
 }

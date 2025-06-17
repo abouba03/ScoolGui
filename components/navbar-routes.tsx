@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\components\navbar-routes.tsx
 "use client";
 
 import { currentUser, useAuth, useUser } from "@clerk/nextjs";
@@ -151,9 +152,6 @@ export const NavbarRoutes = ({ userId }: { userId?: string }) => {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          {/* 🏠 Bouton Accueil */}
-
           <ModeToggle />
         </div>
       </div>
