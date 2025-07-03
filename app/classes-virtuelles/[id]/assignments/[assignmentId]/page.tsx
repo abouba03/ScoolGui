@@ -298,7 +298,7 @@ export default async function AssignmentDetailsPage({ params }: PageProps) {
                     <div className="mt-6 flex justify-end">
                       <Button
                         type="submit"
-                        className="bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90 text-white font-bold shadow-md hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200"
+                        className="bg-gradient-to-r from-primary/90 to-green-800 text-white font-bold shadow-md hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200"
                       >
                         Soumettre le Devoir
                       </Button>
@@ -327,7 +327,7 @@ export default async function AssignmentDetailsPage({ params }: PageProps) {
                       </div>
                       <div>
                         <p className="font-medium">Votre Note</p>
-                        <p className="text-sm text-muted-foreground">Sur 100 points</p>
+                        <p className="text-sm text-muted-foreground">Sur 20 points</p>
                       </div>
                     </div>
                     <div className="bg-muted/40 p-4 rounded-md">
@@ -407,8 +407,8 @@ export default async function AssignmentDetailsPage({ params }: PageProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button className="w-full bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90 text-white font-bold shadow-md hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200" asChild>
-                  <Link href={`/user/mentor?assignmentId=${assignmentId}`}>
+                <Button className="w-full bg-gradient-to-r from-primary/90 to-green-800 text-white font-bold shadow-md hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200" asChild>
+                  <Link href={`/classes-virtuelles/${enrollment.classroomId}/mentor`}>
                     Demander de l'Aide au Mentor IA
                   </Link>
                 </Button>

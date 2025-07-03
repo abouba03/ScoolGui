@@ -136,7 +136,7 @@ export default async function AdminVirtualClassroomDetailsPage({ params }: PageP
         </TabsContent>
 
         <TabsContent value="challenges" className="mt-6">
-          <div className="max-w-3xl mx-auto">
+          <div className=" mx-auto">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold">Challenges de la classe</h2>
               <Button asChild>
@@ -167,24 +167,33 @@ export default async function AdminVirtualClassroomDetailsPage({ params }: PageP
                     <TableHead>Titre</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead>Récompense</TableHead>
+                    <TableHead>Statut</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {challenges.map((challenge) => (
-                    <TableRow key={challenge.id}>
-                      <TableCell className="font-medium">{challenge.title}</TableCell>
-                      <TableCell>{challenge.description}</TableCell>
-                      <TableCell>{challenge.reward}</TableCell>
-                      <TableCell className="text-right">
-                        <Button asChild size="sm" variant="ghost">
-                          <Link href={`/scoolgui/admin/virtual-classrooms/${id}/challenges/${challenge.id}`}>
-                            Gérer
-                          </Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {challenges.map((challenge) => {
+                    const expired = challenge.expiresAt && new Date(challenge.expiresAt) < new Date();
+                    return (
+                      <TableRow key={challenge.id}>
+                        <TableCell className="font-medium">{challenge.title}</TableCell>
+                        <TableCell>{challenge.description}</TableCell>
+                        <TableCell>{challenge.reward}</TableCell>
+                        <TableCell>
+                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${expired ? "bg-destructive/10 text-destructive" : "bg-green-100 text-green-700"}`}>
+                            {expired ? "Expiré" : "Actif"}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button asChild size="sm" variant="ghost">
+                            <Link href={`/scoolgui/admin/virtual-classrooms/${id}/challenges/${challenge.id}`}>
+                              Gérer
+                            </Link>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             )}

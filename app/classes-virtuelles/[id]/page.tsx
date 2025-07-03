@@ -19,9 +19,12 @@ import {
   GraduationCap,
   Mail,
   Calendar,
-  Edit
+  Edit,
+  Lock,
+  AlertTriangle
 } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { getActualStatus } from "@/lib/utils/enrollment-status";
 
 interface PageProps {
   params: {
@@ -33,13 +36,13 @@ interface PageProps {
 export default async function StudentProfilePage({ params }: PageProps) {
   const { id: classroomId, studentId } = params;
 
-  await checkAdminAccess();
   const user = await getCurrentUser();
   if (!user) return null;
 
+  // Vérification d'abonnement à la classe virtuelle
   const enrollment = await prisma.virtualClassroomEnrollment.findFirst({
     where: {
-      studentId,
+      studentId: user.id,
       classroomId,
     },
     include: {
@@ -47,21 +50,110 @@ export default async function StudentProfilePage({ params }: PageProps) {
     },
   });
 
-  if (!user || !enrollment) {
+  // ✅ NOUVELLE LOGIQUE : Vérification du statut actif
+  if (!enrollment) {
     return (
-      <div className="p-6">
-        <div className="flex items-center mb-6">
-          <Link href={`/scoolgui/admin/virtual-classrooms/${classroomId}/students`}>
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour aux Étudiants
-            </Button>
-          </Link>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10">
+        <div className="bg-white/80 dark:bg-zinc-900/80 rounded-2xl shadow-xl p-8 max-w-lg text-center ring-1 ring-primary/10 dark:ring-secondary/20">
+          <Lock className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold mb-4 text-primary dark:text-white">Accès refusé</h2>
+          <p className="text-muted-foreground mb-6">
+            Vous n'êtes pas inscrit à cette classe virtuelle.<br />
+            Veuillez souscrire à un abonnement pour accéder à cette page.
+          </p>
+          <Button asChild>
+            <Link href="/scoolgui/accueil">
+              Retour à l'accueil
+            </Link>
+          </Button>
         </div>
+      </div>
+    );
+  }
 
-        <div className="flex flex-col items-center justify-center py-12 bg-muted/30 rounded-lg border border-dashed">
-          <h3 className="text-xl font-medium mb-2">Étudiant Non Trouvé</h3>
-          <p className="text-muted-foreground mb-4">Aucune inscription trouvée pour cet étudiant dans cette classe.</p>
+  // Vérifier le statut réel de l'abonnement
+  const actualStatus = getActualStatus(enrollment);
+  
+  if (actualStatus !== "ACTIVE") {
+    const statusMessages = {
+      "EXPIRED": "Votre abonnement a expiré",
+      "PAUSE": "Votre abonnement est en pause", 
+      "NOT": "Vous n'avez pas d'abonnement actif"
+    };
+
+    const statusIcons = {
+      "EXPIRED": <AlertTriangle className="h-16 w-16 text-red-400 mx-auto mb-4" />,
+      "PAUSE": <Clock className="h-16 w-16 text-amber-400 mx-auto mb-4" />,
+      "NOT": <Lock className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+    };
+
+    const daysLeft = enrollment.endDate 
+      ? Math.ceil((new Date(enrollment.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
+      : null;
+
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10">
+        <div className="bg-white/80 dark:bg-zinc-900/80 rounded-2xl shadow-xl p-8 max-w-lg text-center ring-1 ring-primary/10 dark:ring-secondary/20">
+          {statusIcons[actualStatus as keyof typeof statusIcons]}
+          
+          <h2 className="text-2xl font-bold mb-4 text-primary dark:text-white">
+            {statusMessages[actualStatus as keyof typeof statusMessages]}
+          </h2>
+          
+          <div className="mb-6 space-y-2">
+            <p className="text-muted-foreground">
+              Classe : <span className="font-semibold">{enrollment.VirtualClassroom.name}</span>
+            </p>
+            
+            {actualStatus === "EXPIRED" && enrollment.endDate && (
+              <p className="text-red-600 text-sm">
+                Expiré le {new Date(enrollment.endDate).toLocaleDateString('fr-FR')}
+                {daysLeft !== null && (
+                  <span className="block">il y a {Math.abs(daysLeft)} jour(s)</span>
+                )}
+              </p>
+            )}
+            
+            {actualStatus === "PAUSE" && (
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4">
+                <p className="text-amber-800 text-sm">
+                  Votre abonnement est temporairement suspendu. Contactez l'administrateur pour le réactiver.
+                </p>
+              </div>
+            )}
+            
+            {actualStatus === "NOT" && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
+                <p className="text-blue-800 text-sm">
+                  Souscrivez à un abonnement pour accéder aux contenus de cette classe.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            {actualStatus === "EXPIRED" && (
+              <Button asChild className="w-full">
+                <Link href="/payment/renewal">
+                  Renouveler l'abonnement
+                </Link>
+              </Button>
+            )}
+            
+            {actualStatus === "NOT" && (
+              <Button asChild className="w-full">
+                <Link href="/payment/subscribe">
+                  Souscrire un abonnement
+                </Link>
+              </Button>
+            )}
+            
+            <Button variant="outline" asChild className="w-full">
+              <Link href="/scoolgui/accueil">
+                Retour à l'accueil
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -69,12 +161,31 @@ export default async function StudentProfilePage({ params }: PageProps) {
 
   return (
     <div className="p-6">
-          <Link href={`/scoolgui/admin/virtual-classrooms/${classroomId}/students`}>
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour
-            </Button>
-          </Link>
+      {/* Status Badge pour les utilisateurs actifs */}
+      <div className="mb-4 flex items-center justify-between">
+        <Badge className="bg-green-100 text-green-800 border-green-200">
+          <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+          Abonnement Actif
+        </Badge>
+        
+        {enrollment.endDate && (
+          <div className="text-sm text-gray-600">
+            <Clock className="h-4 w-4 inline mr-1" />
+            {(() => {
+              const daysLeft = Math.ceil((new Date(enrollment.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+              return daysLeft > 0 ? `${daysLeft} jours restants` : 'Expire aujourd\'hui';
+            })()}
+          </div>
+        )}
+      </div>
+
+      <Link href={`/scoolgui/admin/virtual-classrooms/${classroomId}/students`}>
+        <Button variant="outline" size="sm">
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Retour
+        </Button>
+      </Link>
+      
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div>

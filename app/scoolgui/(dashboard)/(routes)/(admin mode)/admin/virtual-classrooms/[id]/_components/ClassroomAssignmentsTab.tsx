@@ -24,6 +24,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTransition } from "react";
 
 interface Assignment {
   id: string;
@@ -37,6 +38,18 @@ interface Props {
 }
 
 export function ClassroomAssignmentsTab({ classroomId, assignments }: Props) {
+  const [isPending, startTransition] = useTransition();
+
+  async function handleDeleteAssignment(assignmentId: string) {
+    startTransition(async () => {
+      await fetch(
+        `/api/admin/virtual-classrooms/${classroomId}/assignments/${assignmentId}/delete`,
+        { method: "POST" }
+      );
+      window.location.reload();
+    });
+  }
+
   return (
     <Card>
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -110,8 +123,12 @@ export function ClassroomAssignmentsTab({ classroomId, assignments }: Props) {
                               Modifier
                             </Link>
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">
-                            Supprimer
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => handleDeleteAssignment(assignment.id)}
+                            disabled={isPending}
+                          >
+                            {isPending ? "Suppression..." : "Supprimer"}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

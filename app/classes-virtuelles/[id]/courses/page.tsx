@@ -11,7 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { BookOpen, Clock, GraduationCap } from "lucide-react";
 import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
-import prisma from "@/lib/prisma";
+import { prisma } from "@/lib/db";
+import RedirectPayment from "../_components/redirect-payement";
+import { getActualStatus } from "@/lib/utils/enrollment-status";
 
 export default async function CoursesPage({ params }: { params: { id: string } }) {
   const user = await getCurrentUser();
@@ -19,12 +21,16 @@ export default async function CoursesPage({ params }: { params: { id: string } }
 
   const enrollment = await getUserEnrollment();
 
+  // ✅ Vérification simplifiée - le composant RedirectPayment gère la logique
   if (!enrollment || enrollment.VirtualClassroom.id !== params.id) {
-    return (
-      <div className="p-6 text-center text-muted-foreground">
-        Vous n'êtes pas inscrit à cette classe ou elle n'existe pas.
-      </div>
-    );
+    return <RedirectPayment />;
+  }
+
+  // Vérifier le statut réel de l'abonnement
+  const actualStatus = getActualStatus(enrollment);
+  
+  if (actualStatus !== "ACTIVE") {
+    return <RedirectPayment />;
   }
 
   // Fetch courses with chapters included
@@ -47,7 +53,7 @@ export default async function CoursesPage({ params }: { params: { id: string } }
         <div className="w-full h-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors duration-500" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
       </div>
-      <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto">
+      <div className="relative z-10 p-4 sm:p-8  mx-auto">
         <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <h1 className="text-4xl font-extrabold mb-2 text-primary dark:text-white tracking-tight drop-shadow-lg">
@@ -137,7 +143,7 @@ export default async function CoursesPage({ params }: { params: { id: string } }
                   </CardHeader>
                   <CardContent className="flex-grow flex flex-col justify-between space-y-4">
                     <div>
-                      <div className="flex justify-between mb-1 text-sm font-semibold text-primary dark:text-secondary">
+                      <div className="flex justify-between mb-1 text-sm font-semibold text-primary ">
                         <span>Progression</span>
                         <span>{progressPercent}%</span>
                       </div>
@@ -151,14 +157,14 @@ export default async function CoursesPage({ params }: { params: { id: string } }
                     </div>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground dark:text-gray-400">
                       <Clock className="h-4 w-4" />
-                      <span>Durée estimée: <span className="font-semibold text-primary dark:text-secondary">+8 heures</span></span>
+                      <span>Durée estimée: <span className="font-semibold text-primary">+8 heures</span></span>
                     </div>
                     <div className="pt-2">
                       <Link
                         href={`/classes-virtuelles/${enrollment.VirtualClassroom.id}/courses/${course.id}`}
                         className={`
                           inline-block w-full text-center rounded-lg
-                          bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90
+                          bg-gradient-to-r from-primary/90 to-green-800 
                           text-white text-base py-2 font-bold shadow-md
                           hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl
                           transition-all duration-200

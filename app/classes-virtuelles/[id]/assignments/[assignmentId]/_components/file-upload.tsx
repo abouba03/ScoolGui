@@ -72,7 +72,7 @@ const FileUpload = ({
               open();
             }}
             disabled={isUploading}
-            className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90 text-white font-semibold shadow-lg hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-primary/90 to-green-800 text-white font-semibold shadow-lg hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Upload className="w-5 h-5" />
             {isUploading ? "Téléchargement..." : "Ajouter un fichier"}

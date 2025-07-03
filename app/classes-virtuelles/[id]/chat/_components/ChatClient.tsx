@@ -45,8 +45,8 @@ export default function ChatClient({
       .on("postgres_changes", {
         event: "INSERT",
         schema: "public",
-        table: "virtual_chat_messages",
-        filter: `classroom_id=eq.${classroomId}`
+        table: "VirtualChatMessage", // ✅ Correction du nom de table
+        filter: `classroomId=eq.${classroomId}`
       }, payload => {
         const newMsg = payload.new as Message;
         mutate((msgs = []) =>
@@ -97,7 +97,7 @@ export default function ChatClient({
         <div className="w-full h-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors duration-500" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
       </div>
-      <div className="relative z-10  mx-auto">
+      <div className="relative z-10 mx-auto">
         <Card className="h-[calc(100vh-10rem)] flex flex-col shadow-2xl rounded-2xl border-none backdrop-blur-md bg-white/80 dark:bg-background/80 ring-1 ring-primary/10 dark:ring-secondary/20">
           <CardHeader className="border-b bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-t-2xl flex flex-row items-center justify-between gap-2 min-h-[64px]">
             {showSearch ? (
@@ -129,7 +129,9 @@ export default function ChatClient({
               <>
                 <div>
                   <CardTitle className="text-xl text-primary dark:text-white">{classroomName}</CardTitle>
-                  <CardDescription className="text-muted-foreground dark:text-gray-300">Discussion en temps réel</CardDescription>
+                  <CardDescription className="text-muted-foreground dark:text-gray-300">
+                    Discussion en temps réel • Abonnement actif
+                  </CardDescription>
                 </div>
                 <Button
                   variant="ghost"
@@ -148,8 +150,12 @@ export default function ChatClient({
             <ScrollArea className="flex-1 px-4 py-2 overflow-y-auto bg-background/60 dark:bg-background/80 rounded-b-xl">
               <div className="space-y-4 pb-4 h-[350px]">
                 {filtered.length === 0 && (
-                  <div className="flex items-center justify-center h-full text-muted-foreground text-lg font-medium">
-                    Aucun message pour le moment.
+                  <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+                    <div className="text-6xl mb-4">💬</div>
+                    <p className="text-lg font-medium mb-2">Commencez la conversation</p>
+                    <p className="text-sm text-center max-w-md">
+                      Échangez avec vos camarades de classe et votre professeur en temps réel.
+                    </p>
                   </div>
                 )}
                 {filtered.map(msg => {
@@ -167,7 +173,7 @@ export default function ChatClient({
                             : 'bg-primary/10 text-primary dark:bg-secondary/20 dark:text-secondary'}
                         `}>
                           <span className="text-xs font-semibold">
-                            {msg.User.id.substring(0, 2).toUpperCase()}
+                            {userName.substring(0, 2).toUpperCase() || 'U'}
                           </span>
                         </div>
                         <div>
@@ -200,12 +206,13 @@ export default function ChatClient({
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 autoComplete="off"
+                maxLength={500}
               />
               <Button
                 type="submit"
                 size="icon"
                 disabled={!input.trim()}
-                className="shadow bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90 text-white hover:scale-110 transition-all"
+                className="shadow bg-gradient-to-r from-primary/90 to-green-800 text-white hover:scale-110 transition-all"
                 aria-label="Envoyer"
               >
                 <Send className="h-4 w-4" />

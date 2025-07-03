@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { checkAdminAccess, getCurrentUser } from "@/lib/utils/auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import {
   Card,
@@ -120,11 +121,12 @@ export default async function AssignmentDetailPage({ params }: PageProps) {
             </Link>
           </Button>
 
+          {/* Redirection vers la page des soumissions */}
           <Button asChild>
             <Link
               href={`/scoolgui/admin/virtual-classrooms/${params.id}/assignments/${assignment.id}/submissions`}
             >
-              Voir les Soumissions
+              Voir les Devoirs Rendus
             </Link>
           </Button>
         </CardFooter>

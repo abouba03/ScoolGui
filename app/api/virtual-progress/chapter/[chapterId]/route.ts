@@ -36,9 +36,6 @@ export async function PUT(req: NextRequest, { params }: { params: { chapterId: s
       [params.chapterId]: !!isCompleted,
     };
 
-    // Optionnel : vérifie si tous les chapitres sont complétés pour mettre completed à true
-    // (à adapter selon ta logique métier)
-
     await prisma.courseProgress.update({
       where: {
         userId_courseId: {

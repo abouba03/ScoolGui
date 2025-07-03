@@ -3,6 +3,7 @@ import { getCurrentUser, checkAdminAccess } from "@/lib/utils/auth";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
 
 interface PageProps {
   params: { id: string; challengeId: string };
@@ -15,6 +16,7 @@ export default async function ManageChallengePage({ params }: PageProps) {
   const user = await getCurrentUser();
   if (!user) redirect("/unauthorized");
 
+  // Inclure expiresAt explicitement dans select
   const challenge = await prisma.challenge.findUnique({
     where: { id: challengeId, classroomId },
     include: { questions: true },
@@ -43,12 +45,12 @@ export default async function ManageChallengePage({ params }: PageProps) {
     "use server";
     const title = formData.get("title") as string;
     const description = formData.get("description") as string;
-    const icon = formData.get("icon") as string;
-    const reward = formData.get("reward") as string;
+    const expiresAtStr = formData.get("expiresAt") as string;
+    const expiresAt = expiresAtStr ? new Date(expiresAtStr) : null;
 
     await prisma.challenge.update({
       where: { id: challengeId },
-      data: { title, description, icon, reward },
+      data: { title, description, expiresAt },
     });
 
     redirect(`/scoolgui/admin/virtual-classrooms/${classroomId}/challenges/${challengeId}`);
@@ -90,15 +92,34 @@ export default async function ManageChallengePage({ params }: PageProps) {
     redirect(`/scoolgui/admin/virtual-classrooms/${classroomId}/challenges/${challengeId}`);
   }
 
+  // Calcul automatique de la récompense
+  const rewardValue = `${challenge.questions.length * 5}`;
+
+  // Détermine le statut du challenge
+  const now = new Date();
+  const expired = challenge.expiresAt && new Date(challenge.expiresAt) < now;
+  const statusLabel = expired ? "Expiré" : "Actif";
+
   return (
-    <div className="max-w-3xl mx-auto p-6">
-      <div className="mb-6 flex items-center gap-4">
-        <Button asChild variant="ghost">
+    <div className="mx-auto p-6 ">
+      <div className="flex items-center gap-2 mb-4">
+        <Button className="bg-primary/10" asChild variant="ghost">
           <Link href={`/scoolgui/admin/virtual-classrooms/${classroomId}?tab=challenges`}>
             Retour
           </Link>
         </Button>
+        <form action={deleteChallenge} className="ml-auto">
+          <Button type="submit" variant="destructive" className="flex items-center gap-2">
+            <Trash2 className="h-4 w-4" />
+            Supprimer 
+          </Button>
+        </form>
+      </div>
+      <div className="mb-6 pt-4 flex items-center gap-4">
         <h1 className="text-2xl font-bold">Gérer le challenge</h1>
+        <span className={`ml-4 px-3 py-1 rounded-full text-xs font-semibold ${expired ? "bg-destructive/10 text-destructive" : "bg-green-100 text-green-700"}`}>
+          Statut : {statusLabel}
+        </span>
       </div>
       {/* Formulaire d'édition du challenge */}
       <form action={updateChallenge} className="space-y-4 bg-muted/30 rounded-xl p-6 shadow mb-8">
@@ -121,20 +142,25 @@ export default async function ManageChallengePage({ params }: PageProps) {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Icône (nom Lucide ou URL)</label>
+          <label className="block text-sm font-medium mb-1">Date d'expiration</label>
           <input
-            name="icon"
-            defaultValue={challenge.icon || ""}
+            name="expiresAt"
+            type="datetime-local"
+            defaultValue={challenge.expiresAt ? new Date(challenge.expiresAt).toISOString().slice(0, 16) : ""}
             className="w-full rounded border px-3 py-2"
           />
+          <span className="text-xs text-muted-foreground">Après cette date, le challenge sera marqué comme expiré.</span>
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Récompense</label>
           <input
             name="reward"
-            defaultValue={challenge.reward || ""}
-            className="w-full rounded border px-3 py-2"
+            value={rewardValue}
+            className="w-full rounded border px-3 py-2 bg-muted cursor-not-allowed"
+            readOnly
+            tabIndex={-1}
           />
+          <span className="text-xs text-muted-foreground">La récompense est automatiquement calculée : nombre de questions × 5</span>
         </div>
         <Button type="submit" className="mt-2 w-full">
           Enregistrer les modifications
@@ -212,12 +238,6 @@ export default async function ManageChallengePage({ params }: PageProps) {
           </ol>
         )}
       </div>
-      {/* Suppression du challenge */}
-      <form action={deleteChallenge}>
-        <Button type="submit" variant="destructive" className="w-full">
-          Supprimer ce challenge
-        </Button>
-      </form>
     </div>
   );
 }

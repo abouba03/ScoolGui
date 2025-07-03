@@ -205,7 +205,7 @@ model UserProgress {
   chapterId   String
   isCompleted Boolean
   createAt    DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  updatedAt    DateTime @updatedAt
   clerkId     String
   chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   user        User     @relation("UserProgresses", fields: [clerkId], references: [id], onDelete: Cascade)
@@ -516,8 +516,21 @@ model VirtualClassroomEnrollment {
   enrollmentDate    DateTime         @default(now())
   completionPercent Int              @default(0)
   isActive          Boolean          @default(true)
+  // Ajout pour la gestion de l'abonnement :
+  status            EnrollmentStatus @default(ACTIVE) // "ACTIVE", "PAUSE", "NOT"
+  startDate         DateTime?        
+  endDate           DateTime?        
+  durationMonths    Int?             
+
   VirtualClassroom  VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   User              User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+// Enum pour le statut d'abonnement
+enum EnrollmentStatus {
+  ACTIVE
+  PAUSE
+  NOT
 }
 
 model VirtualClassroomTeacher {
@@ -569,7 +582,6 @@ model Challenge {
   id          String              @id @default(uuid())
   title       String
   description String
-  icon        String?
   reward      String?
   progress    Int                 @default(0)
   classroomId String
@@ -577,6 +589,7 @@ model Challenge {
   questions   ChallengeQuestion[]
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
+  expiresAt   DateTime?
 
   attempts    ChallengeAttempt[]  @relation("ChallengeAttempts")
 

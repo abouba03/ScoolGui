@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { AlertCircle } from "lucide-react";
 
 interface PageProps {
   params: { id: string };
@@ -14,14 +15,20 @@ export default function CreateChallengePage({ params }: PageProps) {
   // États pour chaque champ du challenge
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [icon, setIcon] = useState("");
-  const [reward, setReward] = useState("");
+  const [expiresAt, setExpiresAt] = useState<string>("");
   const [questions, setQuestions] = useState<any[]>([]);
 
   // Pour la génération IA
   const [aiPrompt, setAiPrompt] = useState("");
   const [nbQuestions, setNbQuestions] = useState(5);
   const [loadingAI, setLoadingAI] = useState(false);
+
+  // Pour l'affichage du statut
+  const expired = expiresAt && new Date(expiresAt) < new Date();
+  const statusLabel = expired ? "Expiré" : "Actif";
+
+  // Calcul automatique de la récompense
+  const rewardValue = `${questions.length * 5}`;
 
   async function handleAIGenerate(e: React.FormEvent) {
     e.preventDefault();
@@ -46,9 +53,9 @@ export default function CreateChallengePage({ params }: PageProps) {
       body: JSON.stringify({
         title,
         description,
-        icon,
-        reward,
+        reward: rewardValue,
         classroomId,
+        expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
         questions,
       }),
     });
@@ -56,14 +63,17 @@ export default function CreateChallengePage({ params }: PageProps) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="mb-6 flex items-center gap-4">
-        <Button asChild variant="ghost">
+    <div className=" mx-auto p-6">
+        <Button className="bg-primary/10" asChild variant="ghost">
           <Link href={`/scoolgui/admin/virtual-classrooms/${classroomId}?tab=challenges`}>
             Retour
           </Link>
         </Button>
+      <div className="mb-6 px-5 flex items-center gap-4">
         <h1 className="text-2xl font-bold">Créer un challenge</h1>
+        <span className={`ml-auto px-3 py-1 rounded-full text-xs font-semibold ${expired ? "bg-destructive/10 text-destructive" : "bg-green-100 text-green-700"}`}>
+          Statut : {statusLabel}
+        </span>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4 bg-muted/30 rounded-xl p-6 shadow">
         {/* Génération IA */}
@@ -112,22 +122,26 @@ export default function CreateChallengePage({ params }: PageProps) {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Icône (nom Lucide ou URL)</label>
+          <label className="block text-sm font-medium mb-1">Date d'expiration</label>
           <input
-            name="icon"
+            name="expiresAt"
+            type="datetime-local"
+            value={expiresAt}
+            onChange={e => setExpiresAt(e.target.value)}
             className="w-full rounded border px-3 py-2"
-            value={icon}
-            onChange={e => setIcon(e.target.value)}
           />
+          <span className="text-xs text-muted-foreground">Après cette date, le challenge sera marqué comme expiré.</span>
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Récompense</label>
           <input
             name="reward"
-            className="w-full rounded border px-3 py-2"
-            value={reward}
-            onChange={e => setReward(e.target.value)}
+            value={rewardValue}
+            className="w-full rounded border px-3 py-2 bg-muted cursor-not-allowed"
+            readOnly
+            tabIndex={-1}
           />
+          <span className="text-xs text-muted-foreground">La récompense est automatiquement calculée : nombre de questions × 5</span>
         </div>
         {/* Aperçu des questions générées */}
         {questions.length > 0 && (
@@ -137,7 +151,7 @@ export default function CreateChallengePage({ params }: PageProps) {
               {questions.map((q, i) => (
                 <li key={i}>
                   <div>
-                    <span className="font-medium">{q.type.toUpperCase()} :</span> {q.text}
+                    <span className="font-medium">{q.type?.toUpperCase()} :</span> {q.text}
                   </div>
                   {q.type === "qcm" && (
                     <ul className="list-disc ml-6">

@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 const ChapterModal = dynamic(() => import("../_components/chapter-modal").then(m => m.ChapterModal), { ssr: false });
+const ChapterQuizModal = dynamic(() => import("../_components/chapter-quiz-modal").then(m => m.ChapterQuizModal), { ssr: false });
 
 export default function CourseDetailsClient({ course, resources, courseProgress, progressPercent, params }: any) {
   const router = useRouter();
@@ -19,13 +20,37 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
   const [selectedIsCompleted, setSelectedIsCompleted] = useState(false);
   const [selectedNextChapterId, setSelectedNextChapterId] = useState<string | undefined>(undefined);
   const [descExpanded, setDescExpanded] = useState(false);
+  const [openQuizModal, setOpenQuizModal] = useState(false);
+  const [selectedQuizChapter, setSelectedQuizChapter] = useState<any>(null);
+  const [quizKey, setQuizKey] = useState(0);
 
   const progressObj = courseProgress?.progress ?? {};
 
+  // Uniquement le quiz réussi du chapitre précédent déverrouille le suivant
+  const chapterUnlockStatus = course.chapters.map((chapter: any, idx: number) => {
+    if (idx === 0) return true;
+    const prevChapter = course.chapters[idx - 1];
+    return !!progressObj[prevChapter.id];
+  });
+
+  // Ne marque plus le chapitre comme complété ici (regarder vidéo/slides ne débloque rien)
   const handleChapterCompleted = () => {
     setOpenModal(false);
     router.refresh();
   };
+
+  // Quand le quiz est réussi, on marque le chapitre comme complété (déverrouille le suivant)
+  async function handleQuizSuccess(chapterId: string) {
+    await fetch(`/api/virtual-progress/chapter/${chapterId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        isCompleted: true,
+        courseId: course.id,
+      }),
+    });
+    router.refresh();
+  }
 
   // Nettoyer la description pour retirer les balises <p>...</p> et autres balises HTML
   let desc = course.description ?? "";
@@ -110,7 +135,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                 <div className="space-y-6">
                   <div>
                     <div className="flex justify-between mb-2">
-                      <span className="text-sm font-medium text-primary dark:text-secondary">
+                      <span className="text-sm font-medium text-primary ">
                         Votre Progression
                       </span>
                       <span className="text-sm font-medium text-primary dark:text-secondary">
@@ -133,13 +158,28 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
               style={{ boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.10)" }}
             >
               <CardHeader>
-                <CardTitle className="text-xl font-bold text-primary dark:text-white">Chapitres du Cours</CardTitle>
-                <CardDescription className="text-base text-muted-foreground dark:text-gray-300">
+                <CardTitle className="text-xl font-bold text-primary dark:text-white flex flex-wrap items-center gap-3">
+                  Chapitres du Cours
+                  <span className="ml-2 text-xs font-semibold bg-primary/10 text-primary  px-3 py-1 rounded-full shadow">
+                    {course.chapters.length} chapitres
+                  </span>
+                  <span className="ml-2 text-xs font-semibold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 px-3 py-1 rounded-full shadow">
+                    {Object.values(progressObj).filter(Boolean).length} terminés
+                  </span>
+                </CardTitle>
+                <CardDescription className="text-base text-muted-foreground dark:text-gray-300 mt-2">
                   Visualisez et progressez dans chaque chapitre
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-primary/30">
+                <div
+                  className="flex flex-col gap-4 px-4 scrollbar-thin scrollbar-thumb-primary/30"
+                  style={{
+                    maxHeight: 420,
+                    overflowY: "auto",
+                    overscrollBehavior: "contain",
+                  }}
+                >
                   {course.chapters.length === 0 && (
                     <div className="text-muted-foreground text-center">
                       Aucun chapitre pour ce cours.
@@ -162,46 +202,61 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                     } catch {
                       hasSlides = false;
                     }
+                    const isUnlocked = chapterUnlockStatus[index];
+
+                    // Nettoyer et tronquer la description pour le responsive
+                    let desc = chapter.description ?? "";
+                    let plainDesc = desc.replace(/<\/?p[^>]*>/gi, "").replace(/<[^>]+>/g, "");
+                    let truncatedDesc = plainDesc.length > 80 ? plainDesc.slice(0, 80) + "..." : plainDesc;
 
                     return (
                       <div
                         key={chapter.id}
                         className={`
-                          group flex items-center gap-4 rounded-xl border border-border shadow-sm transition
-                          hover:shadow-lg hover:border-primary/60 px-3 py-2
-                          ${isCompleted
-                            ? "bg-gradient-to-r from-primary/10 to-white dark:from-primary/20 dark:to-zinc-900"
-                            : "bg-white/80 dark:bg-zinc-900/80"}
+                          group flex flex-col md:flex-row items-stretch gap-3 rounded-xl border border-border shadow-sm transition
+                          hover:shadow-xl hover:border-primary/60 px-3 py-3
                           relative
+                          ${isCompleted
+                            ? "bg-gradient-to-r from-green-100/80 to-green-50/80 dark:from-green-900/40 dark:to-green-800/30 border-green-400/40 ring-2 ring-green-400/40"
+                            : "bg-white/80 dark:bg-zinc-900/80"}
+                          ${!isUnlocked ? "opacity-60 pointer-events-none select-none" : ""}
+                          ${isCompleted ? "scale-[1.01] shadow-2xl" : ""}
+                          w-full
                         `}
                         style={{
                           backdropFilter: "blur(4px)",
+                          borderWidth: isCompleted ? 2 : 1,
+                          borderColor: isCompleted ? "#22c55e" : undefined,
+                          boxShadow: isCompleted
+                            ? "0 8px 32px 0 rgba(34,197,94,0.10)"
+                            : "0 8px 32px 0 rgba(31,38,135,0.10)",
+                          transition: "all 0.2s cubic-bezier(.4,0,.2,1)",
+                          minWidth: 0,
                         }}
                       >
-                        {/* Timeline/Step indicator */}
-                        <div className="flex flex-col items-center">
+                        {/* Colonne gauche: Timeline/Step indicator */}
+                        <div className="flex flex-row md:flex-col items-center md:items-center gap-2 md:gap-0 md:mr-2">
                           <div className={`
-                            h-8 w-8 rounded-full flex items-center justify-center border-2
+                            h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center border-2
                             ${isCompleted
-                              ? "border-primary bg-primary/20 text-primary"
+                              ? "border-green-500 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 animate-pulse"
                               : "border-muted-foreground/30 bg-muted-foreground/10 text-muted-foreground"}
                             font-bold text-base transition
                             shadow
                           `}>
-                            {isCompleted ? <CheckCircle className="h-5 w-5" /> : index + 1}
+                            {isCompleted ? <CheckCircle className="h-5 w-5 text-green-500" /> : index + 1}
                           </div>
                           {index < course.chapters.length - 1 && (
-                            <div className={`w-px flex-1 ${isCompleted ? "bg-primary/30" : "bg-muted-foreground/20"} mt-1 mb-1`} />
+                            <div className={`hidden md:block w-px flex-1 ${isCompleted ? "bg-green-400/40" : "bg-muted-foreground/20"} mt-1 mb-1`} />
                           )}
                         </div>
-
-                        {/* Main content */}
-                        <div className="flex-1 min-w-0">
+                        {/* Colonne centrale: Infos chapitre */}
+                        <div className="flex-1 min-w-0 flex flex-col justify-between">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className={`
                               px-2 py-0.5 rounded-full text-xs font-semibold
                               ${isCompleted
-                                ? "bg-primary/10"
+                                ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border border-green-400/40"
                                 : "bg-muted text-muted-foreground"}
                               shadow-sm
                             `}>
@@ -220,44 +275,73 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                             <span className="text-xs text-muted-foreground ml-2">
                               {chapter.duration ? `Durée : ${chapter.duration}` : ""}
                             </span>
+                            {!isUnlocked && (
+                              <span className="ml-2 px-2 py-0.5 rounded-full text-xs font-semibold bg-destructive/10 text-destructive shadow-sm">
+                                Verrouillé
+                              </span>
+                            )}
                           </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="truncate">
-                              <h3 className={`font-semibold text-base truncate ${isCompleted ? "text-primary" : ""}`}>
-                                {chapter.title}
-                              </h3>
-                              {chapter.description && (
-                                <p className="text-xs text-muted-foreground truncate">{chapter.description}</p>
-                              )}
-                            </div>
+                          <div className="flex flex-col gap-1">
+                            <h3 className={`
+                              font-semibold text-base truncate
+                              ${isCompleted ? "text-green-700 dark:text-green-300" : "text-primary"}
+                            `}>
+                              {chapter.title}
+                            </h3>
+                            {truncatedDesc && (
+                              <p className="text-xs text-muted-foreground truncate">{truncatedDesc}</p>
+                            )}
+                          </div>
+                        </div>
+                        {/* Colonne droite: Actions */}
+                        <div className="flex flex-row md:flex-col gap-2 items-end md:items-center justify-end md:justify-center min-w-[110px] flex-wrap">
+                          <Button
+                            variant={isCompleted ? "secondary" : "default"}
+                            size="sm"
+                            className={`
+                              shadow group-hover:scale-105 transition
+                              ${isCompleted ? "bg-green-500/90 text-white hover:bg-green-600" : ""}
+                              px-3 min-w-[90px] max-w-[120px] truncate
+                            `}
+                            onClick={() => {
+                              setSelectedChapter(chapter);
+                              setSelectedIsCompleted(isCompleted);
+                              setSelectedNextChapterId(nextChapterId);
+                              setOpenModal(true);
+                            }}
+                            disabled={!isUnlocked}
+                          >
+                            {isCompleted ? (
+                              <>
+                                <CheckCircle className="h-4 w-4 mr-1" />
+                                Revoir
+                              </>
+                            ) : (
+                              <>
+                                <BookOpen className="h-4 w-4 mr-1" />
+                                Start
+                              </>
+                            )}
+                          </Button>
+                          {/* Le quiz est le seul moyen de déverrouiller */}
+                          {isUnlocked && (
                             <Button
-                              variant={isCompleted ? "secondary" : "default"}
+                              variant="outline"
                               size="sm"
-                              className="ml-2 shadow group-hover:scale-105 transition"
+                              className="shadow group-hover:scale-105 transition px-3 min-w-[70px] max-w-[90px] truncate"
                               onClick={() => {
-                                setSelectedChapter(chapter);
-                                setSelectedIsCompleted(isCompleted);
-                                setSelectedNextChapterId(nextChapterId);
-                                setOpenModal(true);
+                                setSelectedQuizChapter(chapter);
+                                setQuizKey(prev => prev + 1);
+                                setOpenQuizModal(true);
                               }}
                             >
-                              {isCompleted ? (
-                                <>
-                                  <CheckCircle className="h-4 w-4 mr-1" />
-                                  Revoir
-                                </>
-                              ) : (
-                                <>
-                                  <BookOpen className="h-4 w-4 mr-1" />
-                                  Commencer
-                                </>
-                              )}
+                              Quiz
                             </Button>
-                          </div>
+                          )}
                         </div>
                         {/* Progress bar for completed chapters */}
                         {isCompleted && (
-                          <div className="absolute left-0 bottom-0 h-1 w-full bg-primary/60 rounded-b-lg animate-pulse" />
+                          <div className="absolute left-0 bottom-0 h-1 w-full bg-green-400/80 rounded-b-lg animate-pulse" />
                         )}
                       </div>
                     );
@@ -330,9 +414,14 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button className="w-full bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90 text-white font-bold shadow-md hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200">
-                  <HelpCircle className="h-4 w-4 mr-2" />
-                  Poser une Question
+                <Button
+                  className="w-full bg-gradient-to-r from-primary/90 to-green-800 text-white font-bold shadow-md hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200"
+                  asChild
+                >
+                  <Link href={`/classes-virtuelles/${params?.id}/mentor`}>
+                    <HelpCircle className="h-4 w-4 mr-2" />
+                    Poser une Question
+                  </Link>
                 </Button>
               </CardContent>
             </Card>
@@ -349,6 +438,21 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
             nextChapterId={selectedNextChapterId}
             isCompleted={selectedIsCompleted}
             onCompleted={handleChapterCompleted}
+            courseTitle={course.title}
+          />
+        )}
+        {/* Modal pour le quiz du chapitre */}
+        {selectedQuizChapter && (
+          <ChapterQuizModal
+            key={selectedQuizChapter.id + "-" + quizKey}
+            open={openQuizModal}
+            onOpenChange={setOpenQuizModal}
+            chapter={selectedQuizChapter}
+            courseTitle={course.title}
+            classroomName={params?.id}
+            onQuizSuccess={async () => {
+              await handleQuizSuccess(selectedQuizChapter.id);
+            }}
           />
         )}
       </div>

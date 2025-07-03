@@ -26,6 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTransition } from "react";
 
 interface ClassroomCoursesTabProps {
   courses: VirtualCourse[];
@@ -36,6 +37,23 @@ export default function ClassroomCoursesTab({
   courses,
   classroomId,
 }: ClassroomCoursesTabProps) {
+  // Utilise useTransition pour la suppression
+  const [isPending, startTransition] = useTransition();
+
+  // Appelle l'API server action via fetch (évite les server actions inline)
+  async function handleDeleteCourse(courseId: string) {
+    startTransition(async () => {
+      await fetch(
+        `/api/admin/virtual-classrooms/${classroomId}/courses/${courseId}/delete`,
+        {
+          method: "POST",
+        }
+      );
+      // Rafraîchit la page pour voir la liste à jour
+      window.location.reload();
+    });
+  }
+
   return (
     <Card className="w-full overflow-x-auto">
       <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -100,8 +118,12 @@ export default function ClassroomCoursesTab({
                             Ouvrir
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">
-                          Supprimer
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => handleDeleteCourse(course.id)}
+                          disabled={isPending}
+                        >
+                          {isPending ? "Suppression..." : "Supprimer"}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

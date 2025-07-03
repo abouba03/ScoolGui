@@ -12,6 +12,8 @@ import Link from "next/link";
 import { FileText, Clock, AlertCircle, ArrowRight, CheckCircle, XCircle, Filter } from "lucide-react";
 import clsx from "clsx";
 import { useState } from "react";
+import RedirectPayment from "../../_components/redirect-payement";
+import { getActualStatus } from "@/lib/utils/enrollment-status";
 
 const FILTERS = [
   { label: "Tous", value: "all" },
@@ -47,6 +49,18 @@ function AssignmentFilterBar({ filter, setFilter }: { filter: string, setFilter:
 export default function DetailsPage({ assignments, enrollment }: { assignments: any[], enrollment: any }) {
   const [filter, setFilter] = useState("all");
 
+  // ✅ Vérification d'abonnement comme dans le dashboard
+  if (!enrollment) {
+    return <RedirectPayment />;
+  }
+
+  // Vérifier le statut réel de l'abonnement
+  const actualStatus = getActualStatus(enrollment);
+  
+  if (actualStatus !== "ACTIVE") {
+    return <RedirectPayment />;
+  }
+
   const filteredAssignments = assignments.filter((assignment) => {
     const isSubmitted = assignment.AssignmentSubmission.length > 0;
     const isLate = new Date(assignment.dueDate) < new Date() && !isSubmitted;
@@ -60,38 +74,16 @@ export default function DetailsPage({ assignments, enrollment }: { assignments: 
     return true;
   });
 
-  if (!enrollment) {
-    return (
-      <div className="relative min-h-[60vh] flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors">
-        <div className="absolute inset-0 z-0 pointer-events-none" />
-        <AlertCircle className="h-10 w-10 text-destructive mb-4" />
-        <h1 className="text-3xl font-bold mb-2 text-primary dark:text-white">Mes Devoirs</h1>
-        <p className="text-muted-foreground mb-6">
-          Gérez vos devoirs et soumissions
-        </p>
-        <Card className="max-w-md w-full bg-white/80 dark:bg-zinc-900/80 border-none rounded-2xl shadow-xl backdrop-blur-md ring-1 ring-primary/10 dark:ring-secondary/20">
-          <CardHeader>
-            <CardTitle>Aucune inscription</CardTitle>
-            <CardDescription>
-              Vous n'êtes pas encore inscrit à une classe virtuelle.<br />
-              Veuillez vous inscrire à une classe pour voir les devoirs.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
-
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors">
       <div className="absolute inset-0 z-0 pointer-events-none" />
-      <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto">
+      <div className="relative z-10 p-4 sm:p-8 mx-auto">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-8">
           <FileText className="h-10 w-10 text-primary shrink-0" />
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-primary dark:text-white drop-shadow-lg">Mes Devoirs</h1>
             <p className="text-muted-foreground text-base dark:text-gray-300">
-              Gérez vos devoirs, soumissions et notes de façon moderne.
+              Gérez vos devoirs, soumissions et notes dans « {enrollment.VirtualClassroom.name} »
             </p>
           </div>
         </div>
@@ -106,7 +98,10 @@ export default function DetailsPage({ assignments, enrollment }: { assignments: 
                 <CardTitle>Aucun devoir</CardTitle>
               </div>
               <CardDescription>
-                Aucun devoir ne correspond à ce filtre.
+                {filter === "all" 
+                  ? "Aucun devoir n'a encore été assigné dans cette classe."
+                  : "Aucun devoir ne correspond à ce filtre."
+                }
               </CardDescription>
             </CardHeader>
           </Card>
@@ -198,10 +193,10 @@ export default function DetailsPage({ assignments, enrollment }: { assignments: 
                         </button>
                       ) : (
                         <Link
-                          href={`/classes-virtuelles/${enrollment.classroomId}/assignments/${assignment.id}`}
+                          href={`/classes-virtuelles/${enrollment.VirtualClassroom.id}/assignments/${assignment.id}`}
                           className={clsx(
                             `inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg mt-2 transition-all shadow
-                            bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90 text-white
+                            bg-gradient-to-r from-primary/90 to-green-800  text-white
                             hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl duration-200`,
                             isSubmitted &&
                               "bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/40 dark:text-green-200 dark:hover:bg-green-900/60"

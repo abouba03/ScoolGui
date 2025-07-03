@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ChevronLeft, ChevronRight, CheckCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import RedirectPayment from "../../_components/redirect-payement";
 
 interface Question {
   id: string;
@@ -37,28 +38,63 @@ export default function ChallengeSolvePage({ params }: PageProps) {
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<{ [questionId: string]: string }>({});
   const [submitting, setSubmitting] = useState(false);
+  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+  const [enrollment, setEnrollment] = useState<any>(null);
 
-  // Charge les données du challenge côté client
   useEffect(() => {
     async function fetchData() {
-      // Vérifie si l'utilisateur a déjà tenté ce challenge
-      const attemptRes = await fetch(
-        `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}/attempt`
-      );
-      if (attemptRes.ok) {
-        setAttempted(true);
+      try {
+        const enrollmentRes = await fetch('/api/user/enrollment');
+        if (!enrollmentRes.ok) {
+          setHasAccess(false);
+          setLoading(false);
+          return;
+        }
+
+        const enrollmentData = await enrollmentRes.json();
+        
+        if (!enrollmentData || enrollmentData.VirtualClassroom?.id !== classroomId) {
+          setHasAccess(false);
+          setLoading(false);
+          return;
+        }
+
+        const now = new Date();
+        const endDate = enrollmentData.endDate ? new Date(enrollmentData.endDate) : null;
+        const isExpired = endDate && now > endDate;
+        const actualStatus = isExpired ? "EXPIRED" : enrollmentData.status;
+
+        if (actualStatus !== "ACTIVE") {
+          setHasAccess(false);
+          setLoading(false);
+          return;
+        }
+
+        setEnrollment(enrollmentData);
+        setHasAccess(true);
+
+        const attemptRes = await fetch(
+          `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}/attempt`
+        );
+        if (attemptRes.ok) {
+          setAttempted(true);
+          setLoading(false);
+          return;
+        }
+        
+        const challengeRes = await fetch(
+          `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}`
+        );
+        if (challengeRes.ok) {
+          const challengeData = await challengeRes.json();
+          setChallenge(challengeData.challenge);
+        }
         setLoading(false);
-        return;
+      } catch (error) {
+        console.error("Erreur lors de la vérification d'accès:", error);
+        setHasAccess(false);
+        setLoading(false);
       }
-      // Sinon, charge le challenge
-      const challengeRes = await fetch(
-        `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}`
-      );
-      if (challengeRes.ok) {
-        const challengeData = await challengeRes.json();
-        setChallenge(challengeData.challenge);
-      }
-      setLoading(false);
     }
     fetchData();
   }, [classroomId, challengeId]);
@@ -67,9 +103,13 @@ export default function ChallengeSolvePage({ params }: PageProps) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
         <Loader2 className="animate-spin h-8 w-8 mb-4 text-primary" />
-        <div className="text-muted-foreground">Chargement du challenge...</div>
+        <div className="text-muted-foreground">Vérification de votre abonnement...</div>
       </div>
     );
+  }
+
+  if (hasAccess === false) {
+    return <RedirectPayment />;
   }
 
   if (attempted) {

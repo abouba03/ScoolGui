@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import CourseDetailsClient from "./_components/course-details-client";
+import RedirectPayment from "../../_components/redirect-payement";
 import {
   Card,
   CardContent,
@@ -30,16 +31,13 @@ export default async function CourseDetailsPage({ params }: PageProps) {
     },
   });
 
+  // Vérification d'accès à la classe (paiement)
   if (
     !enrollment ||
     !enrollment.VirtualClassroom ||
     enrollment.VirtualClassroom.id !== params.id
   ) {
-    return (
-      <div className="p-6 text-center text-muted-foreground">
-        Vous n'êtes pas inscrit à cette classe ou elle n'existe pas.
-      </div>
-    );
+    return <RedirectPayment />;
   }
 
   const course = await prisma.virtualCourse.findUnique({

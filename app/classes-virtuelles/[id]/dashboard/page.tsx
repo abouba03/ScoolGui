@@ -13,12 +13,30 @@ import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
 import { getClassroomAssignments } from "@/lib/actions/assignment";
 import { getChatMessages } from "@/lib/actions/chat";
 import DashboardDonutChart from "./DashboardDonutChart";
+import RedirectPayment from "../_components/redirect-payement";
+import { updateExpiredSubscriptions, isSubscriptionValid } from "@/lib/utils/subscription";
+import { getActualStatus } from "@/lib/utils/enrollment-status";
 
-export default async function UserDashboardPage() {
+export default async function UserDashboardPage({ params }: { params: { id: string } }) {
   const user = await getCurrentUser();
   if (!user) return null;
 
+  // Vérifier et mettre à jour les abonnements expirés
+  await updateExpiredSubscriptions();
+
   const enrollment = await getUserEnrollment();
+
+  // ✅ Vérification stricte du statut actif
+  if (!enrollment || enrollment.VirtualClassroom.id !== params.id) {
+    return <RedirectPayment />;
+  }
+
+  // Vérifier le statut réel de l'abonnement
+  const actualStatus = getActualStatus(enrollment);
+  
+  if (actualStatus !== "ACTIVE") {
+    return <RedirectPayment />;
+  }
 
   const allAssignments = enrollment
     ? await getClassroomAssignments(enrollment.classroomId)
@@ -66,11 +84,11 @@ export default async function UserDashboardPage() {
   const isActive = enrollment?.isActive;
   const className = enrollment?.VirtualClassroom?.name || "Classe virtuelle";
   const totalAssignments = allAssignments.length;
-  const totalLate = assignmentsLate.length;
-  const totalSubmitted = assignmentsSubmitted.length;
-  const totalToDo = assignmentsToDo.length;
 
   // Chart data
+  const totalSubmitted = assignmentsSubmitted.length;
+  const totalToDo = assignmentsToDo.length;
+  const totalLate = assignmentsLate.length;
   const donutSeries = [totalSubmitted, totalToDo, totalLate];
   const donutLabels = ["Soumis", "À rendre", "En retard"];
 
@@ -85,7 +103,7 @@ export default async function UserDashboardPage() {
         <div className="w-full h-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors duration-500" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
       </div>
-      <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto">
+      <div className="relative z-10 p-4 sm:p-8 mx-auto">
         {/* Header */}
         <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>

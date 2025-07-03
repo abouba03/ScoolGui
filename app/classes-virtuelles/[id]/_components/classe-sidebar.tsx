@@ -10,8 +10,11 @@ import {
   Trophy,
   HelpCircle,
 } from "lucide-react";
+import Image from "next/image";
+
 
 import { ClasseSidebarItem } from "./classe-sidebar-item"; // <-- Utilise le bon composant
+import { Logo } from "@/app/scoolgui/(dashboard)/_components/logo";
 
 export function VirtualClassSidebar({ classroomId }: { classroomId: string }) {
   const sidebarItems = [
@@ -24,12 +27,12 @@ export function VirtualClassSidebar({ classroomId }: { classroomId: string }) {
   ];
 
   return (
-    <aside className="h-full w-64 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col py-8 px-4 shadow-lg">
-      <div className="mb-8 flex items-center gap-2 px-2">
-        <Laptop className="h-7 w-7 text-blue-700" />
-        <span className="text-xl font-bold text-blue-700 tracking-tight">Classe Virtuelle</span>
+    <aside className="h-full w-64 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col px-0 shadow-lg">
+      <div className="h-[65px] pl-6 flex justify-start items-center">
+          <Logo/>
       </div>
-      <nav className="flex flex-col gap-2">
+      
+      <nav className="flex  flex-col gap-0">
         {sidebarItems.map((item) => (
           <ClasseSidebarItem key={item.href} {...item} />
         ))}

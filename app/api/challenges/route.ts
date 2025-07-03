@@ -3,16 +3,16 @@ import { prisma } from "@/lib/db";
 import { getChallengesForClass } from "@/lib/actions/challenge";
 
 export async function POST(req: Request) {
-  const { title, description, icon, reward, classroomId, questions } = await req.json();
+  const { title, description, reward, classroomId, expiresAt, questions } = await req.json();
 
   const challenge = await prisma.challenge.create({
     data: {
       title,
       description,
-      icon,
       reward,
       classroomId,
       createdBy: "admin", // adapte selon ton auth
+      expiresAt: expiresAt ? new Date(expiresAt) : null,
       questions: {
         create: questions.map((q: any) => ({
           type: q.type,

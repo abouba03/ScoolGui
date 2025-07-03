@@ -35,27 +35,7 @@ export const VideoPlayer = ({
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const onEnd = async () => {
-    try {
-      if (completeOnEnd) {
-        await axios.put(`/api/virtual-progress/chapter/${chapterId}`, {
-          isCompleted: true,
-          courseId: courseId,
-        });
-
-        if (!nextChapterId) {
-          confetti.onOpen();
-        }
-
-        toast.success("Progress updated");
-        router.refresh();
-
-        if (onCompleted) onCompleted();
-
-       
-      }
-    } catch {
-      toast.error("Something went wrong");
-    }
+    // NE PAS compléter ici, le quiz est obligatoire
   };
 
   return (

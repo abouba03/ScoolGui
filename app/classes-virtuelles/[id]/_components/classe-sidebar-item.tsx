@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
 
+// Unifie le design avec SidebarItem
 interface ClasseSidebarItemProps {
   label: string;
   href: string;
@@ -18,7 +19,11 @@ export const ClasseSidebarItem = ({
   const pathname = usePathname();
   const router = useRouter();
 
-  const isActive = pathname.startsWith(href);
+  // Même logique d'activation que SidebarItem
+  const isActive =
+    (pathname === "/" && href === "/") ||
+    pathname === href ||
+    pathname?.startsWith(`${href}/`);
 
   const onClick = () => {
     router.push(href);
@@ -29,14 +34,22 @@ export const ClasseSidebarItem = ({
       onClick={onClick}
       type="button"
       className={cn(
-        "group w-full text-left flex items-center gap-3 py-2 px-4 rounded-lg transition-all font-medium",
-        isActive
-          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-200 shadow"
-          : "text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/50"
+        "flex items-center gap-x-2 text-sm font-[500] pl-6 transition-all text-muted-foreground hover:text-primary hover:bg-primary/10",
+        isActive && "text-primary bg-primary/10"
       )}
     >
-      <span className="shrink-0">{icon}</span>
-      <span className="truncate">{label}</span>
+      <div className="truncate whitespace-nowrap overflow-hidden flex items-center gap-x-2 overflow-x-hidden py-4">
+        <span className={cn("text-slate-500", isActive && "text-sky-700")}>
+          {icon}
+        </span>
+        {label}
+      </div>
+      <div
+        className={cn(
+          "ml-auto opacity-0 border-2 border-primary/10 h-full transition-all",
+          isActive && "opacity-100"
+        )}
+      />
     </button>
   );
 };

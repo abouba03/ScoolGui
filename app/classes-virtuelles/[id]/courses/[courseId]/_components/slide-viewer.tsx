@@ -39,23 +39,24 @@ export const SlideViewer = ({
     const next = currentIndex + 1;
 
     if (next >= slides.length) {
-      if (completeOnEnd) {
-        try {
-          await axios.put(`/api/virtual-progress/chapter/${chapterId}`, {
-            isCompleted: true,
-            courseId: courseId,
-          });
-          toast.success("Chapitre terminé !");
-          if (!nextChapterId) confetti.onOpen();
-          if (onCompleted) onCompleted();
-          if (nextChapterId) {
-          } else {
-            router.refresh();
-          }
-        } catch {
-          toast.error("Une erreur s’est produite");
-        }
-      }
+      // NE PAS compléter ici, le quiz est obligatoire
+      // if (completeOnEnd) {
+      //   try {
+      //     await axios.put(`/api/virtual-progress/chapter/${chapterId}`, {
+      //       isCompleted: true,
+      //       courseId: courseId,
+      //     });
+      //     toast.success("Chapitre terminé !");
+      //     if (!nextChapterId) confetti.onOpen();
+      //     if (onCompleted) onCompleted();
+      //     if (nextChapterId) {
+      //     } else {
+      //       router.refresh();
+      //     }
+      //   } catch {
+      //     toast.error("Une erreur s’est produite");
+      //   }
+      // }
     } else {
       setCurrentIndex(next);
     }

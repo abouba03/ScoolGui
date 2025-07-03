@@ -24,7 +24,8 @@ export function ChapterModal({
   nextChapterId,
   isCompleted,
   onCompleted,
-}: ChapterModalProps) {
+  courseTitle,
+}: ChapterModalProps & { courseTitle?: string }) {
   let slides: { content: string }[] = [];
   try {
     if (chapter.slideContent) {
@@ -71,7 +72,7 @@ export function ChapterModal({
               chapterId={chapter.id}
               nextChapterId={nextChapterId}
               isLocked={false}
-              completeOnEnd={true}
+              completeOnEnd={false} // <--- NE PAS compléter ici
               title={chapter.title}
               onCompleted={onCompleted}
             />
@@ -82,7 +83,7 @@ export function ChapterModal({
               chapterId={chapter.id}
               nextChapterId={nextChapterId}
               isLocked={false}
-              completeOnEnd={true}
+              completeOnEnd={false} // <--- NE PAS compléter ici
               isCompleted={isCompleted}
               onCompleted={onCompleted}
             />
@@ -92,22 +93,7 @@ export function ChapterModal({
             </div>
           )}
         </div>
-        <div className="px-6 pb-6">
-          <DialogClose asChild>
-            <Button
-              variant="outline"
-              className={`
-                w-full mt-2 rounded-lg font-semibold
-                bg-gradient-to-r from-primary/90 to-secondary/90 dark:from-secondary/90 dark:to-primary/90
-                text-white shadow-md border-none
-                hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl
-                transition-all duration-200
-              `}
-            >
-              Fermer
-            </Button>
-          </DialogClose>
-        </div>
+        
       </DialogContent>
     </Dialog>
   );
