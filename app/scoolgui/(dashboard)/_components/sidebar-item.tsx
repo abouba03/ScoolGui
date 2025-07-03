@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\app\scoolgui\(dashboard)\_components\sidebar-item.tsx
 "use client"
 
 import { LucideIcon } from "lucide-react"
@@ -36,7 +37,7 @@ const onClick = () => {
                 isActive && "text-primary bg-primary/10"
             )}
         >
-        <div className="flex items-center gap-x-2 py-4">
+        <div className=" truncate whitespace-nowrap overflow-hidden flex items-center gap-x-2 overflow-x-hidden  py-4">
             <Icon 
                 size={22}
                 className={ cn (
@@ -47,7 +48,7 @@ const onClick = () => {
             {label}
         </div>
         <div className= {cn (
-            "ml-auto opacity-0 border-2 border-primary/10 h-full transition-all",
+            "ml-auto  opacity-0 border-2 border-primary/10 h-full transition-all",
             isActive && "opacity-100"
         )}/>
         </button>

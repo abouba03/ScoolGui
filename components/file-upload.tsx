@@ -1,3 +1,4 @@
+//C:\Users\aboub\OneDrive\Desktop\ScoolGui\components\file-upload.tsx
 "use client";
 
 import { UploadDropzone } from "@/lib/uploadthing";

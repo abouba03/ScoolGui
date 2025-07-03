@@ -1,0 +1,50 @@
+import { auth } from "@clerk/nextjs";
+import { Chapter, Course, UserProgress, Quiz } from "@prisma/client";
+import { redirect } from "next/navigation";
+import {
+  Home,
+  Laptop,
+  BookOpen,
+  FileText,
+  MessageSquare,
+  Trophy,
+  HelpCircle,
+} from "lucide-react";
+import Image from "next/image";
+
+
+import { ClasseSidebarItem } from "./classe-sidebar-item"; // <-- Utilise le bon composant
+import { Logo } from "@/app/scoolgui/(dashboard)/_components/logo";
+
+export function VirtualClassSidebar({ classroomId }: { classroomId: string }) {
+  const sidebarItems = [
+    { label: "Tableau de Bord", href: `/classes-virtuelles/${classroomId}/dashboard`, icon: <Home className="h-5 w-5" /> },
+    { label: "Mes Cours", href: `/classes-virtuelles/${classroomId}/courses`, icon: <BookOpen className="h-5 w-5" /> },
+    { label: "Mes Devoirs", href: `/classes-virtuelles/${classroomId}/assignments`, icon: <FileText className="h-5 w-5" /> },
+    { label: "Chat de Classe", href: `/classes-virtuelles/${classroomId}/chat`, icon: <MessageSquare className="h-5 w-5" /> },
+    { label: "Défis et Classement", href: `/classes-virtuelles/${classroomId}/challenges`, icon: <Trophy className="h-5 w-5" /> },
+    { label: "Mentor IA", href: `/classes-virtuelles/${classroomId}/mentor`, icon: <HelpCircle className="h-5 w-5" /> },
+  ];
+
+  return (
+    <aside className="h-full w-64 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col px-0 shadow-lg">
+      <div className="h-[65px] pl-6 flex justify-start items-center">
+          <Logo/>
+      </div>
+      
+      <nav className="flex  flex-col gap-0">
+        {sidebarItems.map((item) => (
+          <ClasseSidebarItem key={item.href} {...item} />
+        ))}
+      </nav>
+      <div className="mt-auto pt-8 text-xs text-zinc-400 text-center">
+        © {new Date().getFullYear()} ScoolGui
+      </div>
+    </aside>
+  );
+}
+
+// Et exporte bien la version qui prend classroomId en props
+export const ClasseSidebar = ({ classroomId }: { classroomId: string }) => {
+  return <VirtualClassSidebar classroomId={classroomId} />;
+};

@@ -24,7 +24,7 @@ export const CloudinaryUpload = ({ onChange }: CloudinaryUploadProps) => {
 
     const data = await res.json();
     if (data.url) {
-      onChange(data.url); // ✅ envoie le lien complet
+      onChange(data.url); 
     }
   };
 
