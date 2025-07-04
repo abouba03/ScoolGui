@@ -18,6 +18,7 @@ import {
   FileText,
   Users,
   CornerDownRight,
+  PencilRuler,
 } from "lucide-react";
 
 import { SidebarItem } from "./sidebar-item";
@@ -70,43 +71,11 @@ const teacherRoutes: RouteItem[] = [
 
 // ✅ Routes pour les admins
 const adminRoutes: RouteItem[] = [
-  {
-    icon: School,
-    label: "Classe Virtuelle",
-    subItems: [
-      { label: "Toutes les Classes", href: "/scoolgui/admin/virtual-classrooms", icon: CornerDownRight},
-      { label: "Créer une Classe", href: "/scoolgui/admin/virtual-classrooms/create", icon: CornerDownRight },
-    ],
-  },
-  // {
-  //   icon: BookOpen,
-  //   label: "Cours Classe Virtuelle",
-  //   subItems: [
-  //     { label: "Tous les Cours", href: "/scoolgui/admin/courses", icon: CornerDownRight},
-  //     { label: "Créer un Cours", href: "/scoolgui/admin/courses/create", icon: CornerDownRight },
-  //   ],
-  // },
-  // {
-  //   icon: FileText,
-  //   label: "Devoirs Classe Virtuelle",
-  //   subItems: [
-  //     { label: "Tous les Devoirs", href: "/scoolgui/admin/assignments", icon: CornerDownRight},
-  //     { label: "Créer un Devoir", href: "/scoolgui/admin/assignments/create", icon: CornerDownRight },
-  //   ],
-  // },
-  // {
-  //   icon: Users,
-  //   label: "Utilisateurs Classes Virtuelles",
-  //   subItems: [
-  //     { label: "Eleves", href: "/scoolgui/admin/users/students", icon: CornerDownRight},
-  //     { label: "Admins", href: "/scoolgui/admin/users/admins", icon: CornerDownRight },
-  //   ],
-  // },
+
+  { icon: School, label: "Classe Virtuelle", href: "/scoolgui/admin/virtual-classrooms" },
   { icon: Settings, label: "Examen", href: "/scoolgui/admin/exams" },
-  { icon: Settings, label: "Corrections examens", href: "/scoolgui/admin/corrections" },
-  { icon: Settings, label: "Program", href: "/scoolgui/admin/program" },
+  { icon: PencilRuler, label: "Corrections examens", href: "/scoolgui/admin/corrections" },
   { icon: BarChart, label: "Analytics", href: "/scoolgui/admin/analytics" },
-  { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" },
 ];
 
 // ✅ Composant principal

@@ -84,7 +84,7 @@ export const NavbarRoutes = ({ userId }: { userId?: string }) => {
           {/* Sortir Admin */}
           {isAdminPage && (
             <button
-              className="flex items-center px-3 py-1.5 text-sm font-medium text-white rounded-md hover:opacity-50 transition"
+              className="flex items-center px-3 py-1.5 text-sm font-medium border rounded-md hover:opacity-50 transition"
               onClick={() => router.push("/scoolgui/accueil")}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -116,7 +116,7 @@ export const NavbarRoutes = ({ userId }: { userId?: string }) => {
                 !isAdminPage && (
                   <DropdownMenuItem
                     className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
-                    onClick={() => router.push("/scoolgui/admin/exams")}
+                    onClick={() => router.push("/scoolgui/admin/virtual-classrooms")}
                   >
                     <Shield className="w-4 h-4" />
                     Admin Dashboard

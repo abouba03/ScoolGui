@@ -26,6 +26,7 @@ model User {
   classeId                   String?
   AnnouncementSeen           AnnouncementSeen[]
   AssignmentSubmission       AssignmentSubmission[]
+  ChallengeAttempt           ChallengeAttempt[]
   comments                   Comment[]
   courses                    Course[]
   CourseProgress             CourseProgress[]
@@ -43,7 +44,6 @@ model User {
   VirtualClassroom           VirtualClassroom[]
   VirtualClassroomEnrollment VirtualClassroomEnrollment?
   VirtualClassroomTeacher    VirtualClassroomTeacher[]
-  ChallengeAttempt           ChallengeAttempt[]
 }
 
 model Course {
@@ -205,7 +205,7 @@ model UserProgress {
   chapterId   String
   isCompleted Boolean
   createAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  updatedAt   DateTime @updatedAt
   clerkId     String
   chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   user        User     @relation("UserProgresses", fields: [clerkId], references: [id], onDelete: Cascade)
@@ -516,21 +516,12 @@ model VirtualClassroomEnrollment {
   enrollmentDate    DateTime         @default(now())
   completionPercent Int              @default(0)
   isActive          Boolean          @default(true)
-  // Ajout pour la gestion de l'abonnement :
-  status            EnrollmentStatus @default(ACTIVE) // "ACTIVE", "PAUSE", "NOT"
-  startDate         DateTime?        
-  endDate           DateTime?        
-  durationMonths    Int?             
-
+  durationMonths    Int?
+  endDate           DateTime?
+  startDate         DateTime?
+  status            EnrollmentStatus @default(ACTIVE)
   VirtualClassroom  VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   User              User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
-}
-
-// Enum pour le statut d'abonnement
-enum EnrollmentStatus {
-  ACTIVE
-  PAUSE
-  NOT
 }
 
 model VirtualClassroomTeacher {
@@ -552,28 +543,27 @@ model VirtualCourse {
   order            Int
   isPublished      Boolean                @default(false)
   classroomId      String
-  chapters         VirtualCourseChapter[]
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
   CourseProgress   CourseProgress[]
   VirtualClassroom VirtualClassroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  chapters         VirtualCourseChapter[]
 }
 
 model VirtualCourseChapter {
-  id           String             @id @default(uuid())
-  title        String
-  description  String?
-  videoUrl     String?
-  position     Int
-  isPublished  Boolean            @default(false)
-  isFree       Boolean            @default(false)
-  displayType  ChapterDisplayType @default(VIDEO)
-  slideContent Json?
-  courseId     String
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
-
-  VirtualCourse VirtualCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id            String             @id @default(uuid())
+  title         String
+  description   String?
+  videoUrl      String?
+  position      Int
+  isPublished   Boolean            @default(false)
+  isFree        Boolean            @default(false)
+  displayType   ChapterDisplayType @default(VIDEO)
+  slideContent  Json?
+  courseId      String
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  VirtualCourse VirtualCourse      @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@index([courseId])
 }
@@ -586,26 +576,23 @@ model Challenge {
   progress    Int                 @default(0)
   classroomId String
   createdBy   String
-  questions   ChallengeQuestion[]
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
   expiresAt   DateTime?
-
   attempts    ChallengeAttempt[]  @relation("ChallengeAttempts")
-
+  questions   ChallengeQuestion[]
 }
 
 model ChallengeQuestion {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   challengeId String
-  type        String // "qcm", "vrai-faux", "texte"
+  type        String
   text        String
-  options     String? // JSON.stringify(["A", "B", "C", "D"]) pour QCM
-  answer      String // Bonne réponse ou texte attendu
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  Challenge Challenge @relation(fields: [challengeId], references: [id])
+  options     String?
+  answer      String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  Challenge   Challenge @relation(fields: [challengeId], references: [id])
 }
 
 model ChallengeUserProgress {
@@ -620,12 +607,12 @@ model ChallengeUserProgress {
 model ChallengeAttempt {
   id          String            @id @default(uuid())
   userId      String
-  user        User              @relation(fields: [userId], references: [id])
   challengeId String
-  challenge   Challenge         @relation("ChallengeAttempts", fields: [challengeId], references: [id])
   score       Int
   createdAt   DateTime          @default(now())
   answers     ChallengeAnswer[]
+  challenge   Challenge         @relation("ChallengeAttempts", fields: [challengeId], references: [id])
+  user        User              @relation(fields: [userId], references: [id])
 }
 
 model ChallengeAnswer {
@@ -634,6 +621,12 @@ model ChallengeAnswer {
   questionId       String
   answer           String
   ChallengeAttempt ChallengeAttempt @relation(fields: [attemptId], references: [id])
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  PAUSE
+  NOT
 }
 
 enum Role {

@@ -168,7 +168,7 @@ export default function RedirectPayment() {
               {enrollment.VirtualClassroom && (
                 <div className="flex items-center justify-center gap-2 text-sm text-gray-700">
                   <User className="h-4 w-4" />
-                  <span>Classe : <strong>{enrollment.VirtualClassroom.name}</strong></span>
+                  <span><strong>Pour cette classe:</strong></span>
                 </div>
               )}
               
@@ -181,7 +181,7 @@ export default function RedirectPayment() {
               
               {enrollment.durationMonths && (
                 <div className="text-xs text-gray-500">
-                  Durée d'abonnement : {enrollment.durationMonths} mois
+                  Durée d'abonnement possible: 1, 3, 6 ou 12 mois
                 </div>
               )}
             </div>
