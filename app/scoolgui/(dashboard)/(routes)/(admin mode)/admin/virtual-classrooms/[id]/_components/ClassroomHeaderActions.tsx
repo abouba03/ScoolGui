@@ -4,12 +4,27 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowLeft, Edit, Trash2 } from "lucide-react";
 import { deleteVirtualClassroom } from "@/lib/actions/virtual-classroom";
+import { useTransition } from "react";
 
 interface Props {
   id: string;
 }
 
 export default function ClassroomHeaderActions({ id }: Props) {
+  const [isPending, startTransition] = useTransition();
+
+  const handleDelete = () => {
+    if (
+      confirm(
+        "Êtes-vous sûr de vouloir supprimer cette classe ? Cette action est irréversible."
+      )
+    ) {
+      startTransition(() => {
+        deleteVirtualClassroom(id);
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
       <Link href="/scoolgui/admin/virtual-classrooms">
@@ -27,22 +42,17 @@ export default function ClassroomHeaderActions({ id }: Props) {
           </Button>
         </Link>
 
-        <form action={deleteVirtualClassroom.bind(null, id)}>
-          <Button
-            type="submit"
-            variant="destructive"
-            size="sm"
-            className="flex items-center gap-2"
-            onClick={(e) => {
-              if (!confirm("Êtes-vous sûr de vouloir supprimer cette classe ?")) {
-                e.preventDefault();
-              }
-            }}
-          >
-            <Trash2 className="h-4 w-4" />
-            Supprimer
-          </Button>
-        </form>
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          className="flex items-center gap-2"
+          onClick={handleDelete}
+          disabled={isPending}
+        >
+          <Trash2 className="h-4 w-4" />
+          {isPending ? "Suppression..." : "Supprimer"}
+        </Button>
       </div>
     </div>
   );

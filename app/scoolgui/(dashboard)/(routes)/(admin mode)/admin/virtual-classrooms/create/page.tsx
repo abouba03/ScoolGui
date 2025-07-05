@@ -24,26 +24,26 @@ export default async function CreateVirtualClassroomPage() {
   return (
       <div className="p-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold">Create Virtual Classroom</h1>
-          <p className="text-muted-foreground">Create a new virtual classroom for teaching and learning</p>
+          <h1 className="text-3xl font-bold">Créer une Classe Virtuelle</h1>
+          <p className="text-muted-foreground">Créez une nouvelle classe virtuelle pour l'enseignement et l'apprentissage</p>
         </div>
         
         <div className=" flex justify-center items-center">
           <Card>
             <form action={createVirtualClassroom}>
               <CardHeader>
-                <CardTitle>Classroom Details</CardTitle>
+                <CardTitle>Détails de la Classe</CardTitle>
                 <CardDescription>
-                  Fill in the information below to create a new virtual classroom.
+                  Remplissez les informations ci-dessous pour créer une nouvelle classe virtuelle.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Classroom Name</Label>
+                  <Label htmlFor="name">Nom de la Classe</Label>
                   <Input 
                     id="name" 
                     name="name" 
-                    placeholder="e.g., Advanced Web Development" 
+                    placeholder="ex: Développement Web Avancé" 
                     required 
                   />
                 </div>
@@ -53,7 +53,7 @@ export default async function CreateVirtualClassroomPage() {
                   <Textarea 
                     id="description" 
                     name="description" 
-                    placeholder="Provide a detailed description of what students will learn..."
+                    placeholder="Fournissez une description détaillée de ce que les étudiants vont apprendre..."
                     rows={4}
                     required
                   />
@@ -61,11 +61,11 @@ export default async function CreateVirtualClassroomPage() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="level">Level</Label>
+                    <Label htmlFor="level">Niveau</Label>
                     <Input 
                       id="level" 
                       name="level" 
-                      placeholder="e.g., Beginner, Intermediate, Advanced" 
+                      placeholder="ex: Débutant, Intermédiaire, Avancé" 
                       required 
                     />
                   </div>
@@ -83,21 +83,12 @@ export default async function CreateVirtualClassroomPage() {
                     />
                   </div>
                 </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="imageUrl">Cover Image URL (Optional)</Label>
-                  <Input 
-                    id="imageUrl" 
-                    name="imageUrl" 
-                    placeholder="https://example.com/classroom-image.jpg" 
-                  />
-                </div>
               </CardContent>
               <CardFooter className="flex justify-between">
                 <Button variant="outline" asChild>
-                  <a href="/scoolgui/admin/virtual-classrooms">Cancel</a>
+                  <a href="/scoolgui/admin/virtual-classrooms">Annuler</a>
                 </Button>
-                <Button type="submit">Create Classroom</Button>
+                <Button type="submit">Créer la Classe</Button>
               </CardFooter>
             </form>
           </Card>

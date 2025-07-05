@@ -80,6 +80,40 @@ export async function getAvailableClassrooms() {
 //   redirect(`/payment/classroom/${classroomId}`);
 // }
 
+export async function updateVirtualClassroom(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== Role.ADMIN) redirect('/unauthorized');
+
+  const id = formData.get('id') as string;
+  const name = formData.get('name') as string;
+  const description = formData.get('description') as string;
+  const level = formData.get('level') as string;
+  const price = parseFloat(formData.get('price') as string) || 0;
+  const imageUrl = (formData.get('imageUrl') as string) || null;
+  const isActive = formData.get('isActive') === 'true';
+
+  if (!id || !name || !description || !level) {
+    throw new Error('Missing required fields');
+  }
+
+  await prisma.virtualClassroom.update({
+    where: { id },
+    data: {
+      name,
+      description,
+      level,
+      price,
+      imageUrl,
+      isActive,
+      updatedAt: new Date()
+    }
+  });
+
+  revalidatePath('/scoolgui/admin/virtual-classrooms');
+  revalidatePath(`/scoolgui/admin/virtual-classrooms/${id}`);
+  redirect(`/scoolgui/admin/virtual-classrooms/${id}`);
+}
+
 export async function deleteVirtualClassroom(id: string) {
   const user = await getCurrentUser();
   if (!user || user.role !== Role.ADMIN) redirect('/unauthorized');
@@ -88,7 +122,8 @@ export async function deleteVirtualClassroom(id: string) {
     where: { id }
   });
 
-  revalidatePath('/admin/virtual-classrooms');
+  revalidatePath('/scoolgui/admin/virtual-classrooms');
+  redirect('/scoolgui/admin/virtual-classrooms');
 }
 
 export async function createVirtualClassroom(formData: FormData) {

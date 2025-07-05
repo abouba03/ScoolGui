@@ -68,7 +68,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
         <div className="w-full h-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors duration-500" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
       </div>
-      <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto">
+      <div className="relative z-10 p-4 sm:p-8 mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <Link href={`/classes-virtuelles/${params}/courses`}>
             <Button

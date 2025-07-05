@@ -10,7 +10,7 @@ const ClasseLayout = async ({
   children: React.ReactNode;
   params: { id: string };
 }) => {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) {
     return redirect("/");

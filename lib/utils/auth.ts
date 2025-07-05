@@ -5,7 +5,7 @@ import { Role } from "@/lib/types";
 import { redirect } from "next/navigation";
 
 export async function getCurrentUser() {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) return null;
 

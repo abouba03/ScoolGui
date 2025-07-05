@@ -47,10 +47,6 @@ export default function RootLayout({
             enableSystem
           >
             {children}
-            <Chatbot
-              apiUrl={ApiBot || ""}
-              companyInfo={scoolGuiInfo}
-            />
             <Toaster />
           </ThemeProvider>
         </body>

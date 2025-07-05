@@ -60,7 +60,10 @@ const challengeIcons = [
 ];
 
 export default async function ChallengesPage({ params, searchParams }: PageProps) {
-  const classroomId = params.id;
+  const resolvedParams = await params;
+  const resolvedSearchParams = await searchParams;
+  
+  const classroomId = resolvedParams.id;
   const user = await getCurrentUser();
   if (!user) return null;
   
@@ -113,6 +116,16 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
     },
   });
 
+  // Créer un Set des IDs des challenges complétés
+  const completedChallengeIds = new Set(attempts.map(a => a.challengeId));
+
+  // Séparer les challenges en non faits et complétés
+  const incompleteChallenges = challenges.filter(c => !completedChallengeIds.has(c.id));
+  const completedChallenges = challenges.filter(c => completedChallengeIds.has(c.id));
+
+  // Réorganiser l'ordre : non faits d'abord, puis complétés
+  const orderedChallenges = [...incompleteChallenges, ...completedChallenges];
+
   // CLASSEMENT & STATISTIQUES
   const students = await prisma.virtualClassroomEnrollment.findMany({
     where: { classroomId },
@@ -141,19 +154,21 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
     };
   });
 
-  const rankings = studentStats.sort((a, b) => b.score - a.score).slice(0, 5);
+  const rankings = studentStats.sort((a, b) => b.score - a.score).slice(0, 10); // Augmenté à 10
 
   const currentUserId = user.id;
   const myStats = studentStats.find(s => s.id === currentUserId);
   const myPosition = studentStats.sort((a, b) => b.score - a.score).findIndex(s => s.id === currentUserId) + 1;
 
-  // Affiche max 2 challenges, le reste dans ChallengeList
-  const maxVisible = 2;
-  const visibleChallenges = challenges.slice(0, maxVisible);
-
   // Utilise searchParams pour détecter ?all=1
-  const showAll = searchParams?.all === "1";
-  const displayChallenges = showAll ? challenges : visibleChallenges;
+  const showAll = resolvedSearchParams?.all === "1";
+  const maxVisible = 2;
+  
+  // Pour l'affichage limité, prioriser les challenges non faits
+  const displayChallenges = showAll ? orderedChallenges : [
+    ...incompleteChallenges.slice(0, Math.min(maxVisible, incompleteChallenges.length)),
+    ...completedChallenges.slice(0, Math.max(0, maxVisible - incompleteChallenges.length))
+  ];
 
   return (
     <div className="p-6">
@@ -205,86 +220,158 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          {/* Ajoute overflow-y-auto si showAll */}
-          <div
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-            style={
-              showAll
-                ? {
-                    maxHeight: "60vh",
-                    overflowY: "auto",
-                    paddingRight: "0.5rem",
-                  }
-                : undefined
-            }
-          >
-            {displayChallenges.length === 0 && (
-              <Card className="col-span-full flex flex-col items-center justify-center py-12 bg-muted/30 rounded-xl border border-dashed text-center">
-                <Trophy className="h-12 w-12 text-muted-foreground mb-4" />
-                <div className="text-lg font-semibold mb-2">Aucun défi actif pour le moment.</div>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Revenez plus tard pour de nouveaux challenges !
-                </p>
-              </Card>
-            )}
-            {displayChallenges.map((challenge, idx) => {
-              const expiresAt = challenge.expiresAt ? new Date(challenge.expiresAt) : null;
-              const icon = challengeIcons[idx % challengeIcons.length];
-              return (
-                <Card
-                  key={challenge.id}
-                  className="flex flex-col justify-between shadow-xl border-none rounded-2xl bg-white/90 dark:bg-background/90 ring-1 ring-primary/10 dark:ring-secondary/20 hover:shadow-2xl hover:scale-[1.025] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group"
-                  style={{ boxShadow: "0 8px 32px 0 rgba(31,38,135,0.10)" }}
-                >
-                  <CardHeader className="pb-2 flex flex-row items-center gap-3">
-                    <div className="flex-shrink-0">
-                      <div className="rounded-full bg-primary/10 p-2 shadow">{icon}</div>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <CardTitle className="text-lg font-bold text-primary dark:text-white line-clamp-1">{challenge.title}</CardTitle>
-                      <CardDescription className="line-clamp-2 text-zinc-600 dark:text-zinc-300">
-                        {challenge.description}
-                      </CardDescription>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="flex flex-col gap-3">
-                    <div className="flex flex-wrap gap-2 items-center mb-2">
-                      <Badge variant="outline" className="bg-primary/10 text-primary border-none">
-                        Récompense : {challenge.reward ?? "?"}
-                      </Badge>
-                      {expiresAt && (
-                        <Badge
-                          className="flex items-center text-primary gap-1 px-3 py-1 rounded-full bg-green-200 border-none shadow-sm text-xs font-semibold"
-                          title={`Expire le ${expiresAt.toLocaleDateString()} à ${expiresAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
-                        >
-                          <Calendar className="h-4 w-4 mr-1" />
-                          {expiresAt.toLocaleDateString()}{" "}
-                        </Badge>
-                      )}
-                    </div>
-                    <Link
-                      href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}`}
-                      className="inline-block px-4 py-2 rounded-lg bg-gradient-to-r from-primary/90 to-green-800 text-white font-semibold shadow hover:scale-105 hover:shadow-lg transition text-center"
+          {/* Section des challenges non faits */}
+          {incompleteChallenges.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Target className="h-5 w-5 text-primary" />
+                <h2 className="text-xl font-semibold text-primary">Challenges disponibles</h2>
+                <Badge variant="secondary" className="bg-primary/10 text-primary">
+                  {incompleteChallenges.length}
+                </Badge>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {displayChallenges
+                  .filter(c => !completedChallengeIds.has(c.id))
+                  .map((challenge, idx) => {
+                    const expiresAt = challenge.expiresAt ? new Date(challenge.expiresAt) : null;
+                    const icon = challengeIcons[idx % challengeIcons.length];
+                    return (
+                      <Card
+                        key={challenge.id}
+                        className="flex flex-col justify-between shadow-xl border-none rounded-2xl bg-white/90 dark:bg-background/90 ring-1 ring-primary/10 dark:ring-secondary/20 hover:shadow-2xl hover:scale-[1.025] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group"
+                        style={{ boxShadow: "0 8px 32px 0 rgba(31,38,135,0.10)" }}
+                      >
+                        <div className="absolute top-2 right-2">
+                          <Badge variant="outline" className="bg-green-100 text-green-700 border-green-200">
+                            Nouveau
+                          </Badge>
+                        </div>
+                        <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                          <div className="flex-shrink-0">
+                            <div className="rounded-full bg-primary/10 p-2 shadow">{icon}</div>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <CardTitle className="text-lg font-bold text-primary dark:text-white line-clamp-1">
+                              {challenge.title}
+                            </CardTitle>
+                            <CardDescription className="line-clamp-2 text-zinc-600 dark:text-zinc-300">
+                              {challenge.description}
+                            </CardDescription>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-3">
+                          <div className="flex flex-wrap gap-2 items-center mb-2">
+                            <Badge variant="outline" className="bg-primary/10 text-primary border-none">
+                              Récompense : {challenge.reward ?? "?"}
+                            </Badge>
+                            {expiresAt && (
+                              <Badge className="flex items-center text-primary gap-1 px-3 py-1 rounded-full bg-green-200 border-none shadow-sm text-xs font-semibold">
+                                <Calendar className="h-4 w-4 mr-1" />
+                                {expiresAt.toLocaleDateString()}
+                              </Badge>
+                            )}
+                          </div>
+                          <Link
+                            href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}`}
+                            className="inline-block px-4 py-2 rounded-lg bg-gradient-to-r from-primary/90 to-green-800 text-white font-semibold shadow hover:scale-105 hover:shadow-lg transition text-center"
+                          >
+                            Commencer le défi
+                          </Link>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
+          {/* Section des challenges complétés */}
+          {completedChallenges.length > 0 && showAll && (
+            <div className="space-y-4 mt-8">
+              <div className="flex items-center gap-2 mb-4">
+                <Trophy className="h-5 w-5 text-green-600" />
+                <h2 className="text-xl font-semibold text-green-600">Challenges complétés</h2>
+                <Badge variant="secondary" className="bg-green-100 text-green-700">
+                  {completedChallenges.length}
+                </Badge>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {completedChallenges.map((challenge, idx) => {
+                  const userAttempt = attempts.find(a => a.challengeId === challenge.id);
+                  const expiresAt = challenge.expiresAt ? new Date(challenge.expiresAt) : null;
+                  const icon = challengeIcons[idx % challengeIcons.length];
+                  return (
+                    <Card
+                      key={challenge.id}
+                      className="flex flex-col justify-between rounded-2xl bg-gray-50/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 relative overflow-hidden opacity-75 hover:opacity-90 transition-all duration-300"
                     >
-                      Voir le défi
-                    </Link>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-          {/* Bouton pour voir plus */}
+                      <div className="absolute top-2 right-2">
+                        <Badge className="bg-green-500 text-white border-none">
+                          ✓ Terminé
+                        </Badge>
+                      </div>
+                      <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                        <div className="flex-shrink-0">
+                          <div className="rounded-full bg-green-100 p-2 shadow">
+                            <Trophy className="h-6 w-6 text-green-600" />
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <CardTitle className="text-lg font-bold text-gray-700 dark:text-gray-300 line-clamp-1">
+                            {challenge.title}
+                          </CardTitle>
+                          <CardDescription className="line-clamp-2 text-gray-500 dark:text-gray-400">
+                            {challenge.description}
+                          </CardDescription>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="flex flex-col gap-3">
+                        <div className="flex flex-wrap gap-2 items-center mb-2">
+                          <Badge variant="outline" className="bg-green-50 text-green-600 border-green-200">
+                            Score : {(userAttempt?.score ? userAttempt.score * 3 : 0)} pts
+                          </Badge>
+                          <Badge variant="outline" className="bg-gray-50 text-gray-600 border-gray-200">
+                            Récompense : {challenge.reward ?? "?"}
+                          </Badge>
+                        </div>
+                        <Link
+                          href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}/resultat`}
+                          className="inline-block px-4 py-2 rounded-lg bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold shadow-sm hover:bg-gray-400 dark:hover:bg-gray-500 transition text-center"
+                        >
+                          Voir les résultats
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Message si aucun challenge */}
+          {challenges.length === 0 && (
+            <Card className="col-span-full flex flex-col items-center justify-center py-12 bg-muted/30 rounded-xl border border-dashed text-center">
+              <Trophy className="h-12 w-12 text-muted-foreground mb-4" />
+              <div className="text-lg font-semibold mb-2">Aucun défi actif pour le moment.</div>
+              <p className="text-sm text-muted-foreground mb-4">
+                Revenez plus tard pour de nouveaux challenges !
+              </p>
+            </Card>
+          )}
+
+          {/* Boutons pour voir plus/moins */}
           {!showAll && challenges.length > maxVisible && (
             <div className="flex justify-center mt-6">
               <Link
                 href={`?all=1`}
                 className="rounded-full px-6 py-2 font-semibold bg-gradient-to-r from-primary/10 to-secondary/10 text-primary border-none shadow hover:scale-105 transition"
               >
-                Voir tous les challenges
+                Voir tous les challenges ({challenges.length})
               </Link>
             </div>
           )}
-          {/* Bouton pour revenir à l'affichage réduit */}
+          
           {showAll && (
             <div className="flex justify-center mt-6">
               <Link
@@ -295,36 +382,129 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
               </Link>
             </div>
           )}
+        </div>
 
-          <Card>
-            <CardHeader>
+        <div className="space-y-6">
+          {/* Classement Top 10 - En premier */}
+          <Card className="shadow-xl border-0 rounded-2xl bg-white/95 dark:bg-background/95 ring-1 ring-primary/10 dark:ring-secondary/20">
+            <CardHeader className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-t-2xl">
               <div className="flex items-center gap-2">
-                <Medal className="h-5 w-5 text-primary" />
-                <CardTitle>Mes Réalisations</CardTitle>
+                <Trophy className="h-5 w-5 lg:h-6 lg:w-6 text-primary" />
+                <CardTitle className="text-lg lg:text-xl text-primary dark:text-white">Classement Top 10</CardTitle>
               </div>
-              <CardDescription>
+              <CardDescription className="text-sm text-muted-foreground dark:text-gray-300">
+                Les meilleurs élèves de la classe
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-4 lg:p-6">
+              <div className="space-y-3 lg:space-y-4">
+                {rankings.map((student, idx) => (
+                  <div 
+                    key={student.id} 
+                    className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
+                      student.id === currentUserId 
+                        ? 'bg-primary/10 ring-2 ring-primary/20' 
+                        : 'hover:bg-muted/50'
+                    }`}
+                  >
+                    <div className={`
+                      flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 rounded-full font-bold text-sm lg:text-base
+                      ${idx === 0 ? 'bg-yellow-100 text-yellow-800' : 
+                        idx === 1 ? 'bg-gray-100 text-gray-800' : 
+                        idx === 2 ? 'bg-orange-100 text-orange-800' : 
+                        'bg-primary/10 text-primary'}
+                    `}>
+                      {idx < 3 ? ['🥇', '🥈', '🥉'][idx] : idx + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm lg:text-base truncate">
+                        {student.name}
+                        {student.id === currentUserId && (
+                          <span className="ml-2 text-xs text-primary font-bold">(Vous)</span>
+                        )}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs lg:text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Star className="h-3 w-3" />
+                          {student.score * 3} pts
+                        </span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1">
+                          <Medal className="h-3 w-3" />
+                          {student.challengesCompleted} défis
+                        </span>
+                      </div>
+                    </div>
+                    {student.id === currentUserId && (
+                      <div className="flex items-center justify-center w-6 h-6 bg-primary/20 rounded-full">
+                        <Star className="h-3 w-3 text-primary" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+                
+                {/* Si l'utilisateur n'est pas dans le top 10, l'afficher séparément */}
+                {myPosition > 10 && (
+                  <>
+                    <div className="border-t pt-3 mt-3">
+                      <p className="text-xs text-muted-foreground text-center mb-2">Votre position</p>
+                      <div className="flex items-center gap-3 p-3 rounded-xl bg-primary/10 ring-2 ring-primary/20">
+                        <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 rounded-full font-bold text-sm lg:text-base bg-primary/20 text-primary">
+                          {myPosition}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm lg:text-base truncate">
+                            {myStats?.name}
+                            <span className="ml-2 text-xs text-primary font-bold">(Vous)</span>
+                          </p>
+                          <div className="flex items-center gap-2 text-xs lg:text-sm text-muted-foreground">
+                            <span className="flex items-center gap-1">
+                              <Star className="h-3 w-3" />
+                              {myStats ? myStats.score * 3 : 0} pts
+                            </span>
+                            <span>•</span>
+                            <span className="flex items-center gap-1">
+                              <Medal className="h-3 w-3" />
+                              {myStats?.challengesCompleted ?? 0} défis
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-center w-6 h-6 bg-primary/20 rounded-full">
+                          <Star className="h-3 w-3 text-primary" />
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Badges et récompenses - En second */}
+          <Card className="shadow-xl border-0 rounded-2xl bg-white/95 dark:bg-background/95 ring-1 ring-primary/10 dark:ring-secondary/20">
+            <CardHeader className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-t-2xl">
+              <div className="flex items-center gap-2">
+                <Medal className="h-5 w-5 lg:h-6 lg:w-6 text-primary" />
+                <CardTitle className="text-lg lg:text-xl text-primary dark:text-white">Mes Réalisations</CardTitle>
+              </div>
+              <CardDescription className="text-sm text-muted-foreground dark:text-gray-300">
                 Badges et récompenses obtenues
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4 lg:p-6">
               <BadgeList userStats={{
                 totalScore: myStats?.score ?? 0,
                 challengesCompleted: myStats?.challengesCompleted ?? 0,
                 topRank: myPosition === 1,
                 challengesCompletedInWeek: myStats?.challengesCompleted ?? 0,
                 streakDays: 0,
-                allChallengesCompleted: false,
-                firstPlaceCount: 0,
+                allChallengesCompleted: myStats?.challengesCompleted === challenges.length && challenges.length > 0,
+                firstPlaceCount: myPosition === 1 ? 1 : 0,
                 challengesCreated: 0,
                 peerHelped: 0,
               }} />
             </CardContent>
           </Card>
-        </div>
-
-        <div className="space-y-6">
-          <Classement rankings={rankings} />
-          {/* Supprime l'ancienne card Mes Statistiques ici */}
         </div>
       </div>
     </div>

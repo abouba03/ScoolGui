@@ -43,8 +43,9 @@ function getResultTheme(score: number, total: number) {
 }
 
 export default async function ChallengeResultPage({ params }: PageProps) {
-  const classroomId = params.id;
-  const challengeId = params.challengeId;
+  const resolvedParams = await params;
+  const classroomId = resolvedParams.id;
+  const challengeId = resolvedParams.challengeId;
   const user = await getCurrentUser();
   if (!user) return <div className="p-6 text-center">Veuillez vous connecter.</div>;
 

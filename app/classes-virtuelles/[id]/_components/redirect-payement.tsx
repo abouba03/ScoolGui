@@ -53,7 +53,7 @@ export default function RedirectPayment() {
   }, []);
 
   // Numéro WhatsApp et messages personnalisés
-  const whatsappNumber = "221786427856"; // Remplacez par votre numéro
+  const whatsappNumber = "+79966596566"; 
   
   const getWhatsAppMessage = () => {
     const baseMessage = "Bonjour, j'ai besoin d'aide concernant mon abonnement ScoolGui.";
