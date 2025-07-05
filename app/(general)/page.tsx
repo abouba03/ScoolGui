@@ -13,20 +13,21 @@ const APP_DESCRIPTION = 'Une plateforme intelligente pour étudier, s’exercer,
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.scoolgui.com"),
-  keywords: ["scoolgui", "ScoolGui ", "scool", "gui", "guine", "plateforme", "education", "software", "development", ],
+  keywords: ["scoolgui", "ScoolGui ", "scool", "school", "gui", "guine", "plateforme", "education", "software", "development",],
   title: {
     default: APP_DEFAULT_TITLE,
     template: `%s | ${APP_DEFAULT_TITLE}`,
   },
   openGraph: {
     description: APP_DESCRIPTION,
-    images: "https://github.com/user-attachments/assets/c5fb46c4-b71f-442f-a4ce-08bb34879066"
+    images: "https://www.scoolgui.com/assets/logo.png",
+
   }
 
 }
 
 export default function LandingPage() {
-  
+
   return (
     <>
       <Navbar />
@@ -34,8 +35,8 @@ export default function LandingPage() {
       <WhyChooseUs />
       <StatsAndCommunity />
       <Testimonials />
-      <Pricing/>
-      <Faq/>
+      <Pricing />
+      <Faq />
       <Footer />
     </>
   )
