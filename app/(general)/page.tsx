@@ -8,28 +8,74 @@ import { StatsAndCommunity } from "./_components/StatsAndPartners";
 import { Testimonials } from "./_components/Testimonials";
 import { WhyChooseUs } from "./_components/WhyChooseUs";
 
-const APP_DEFAULT_TITLE = 'ScoolGui - Plateforme Intelligente'
-const APP_DESCRIPTION = 'Une plateforme intelligente pour étudier, s’exercer, et s’évaluer dans un univers moderne et interactif.'
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.scoolgui.com"),
-  keywords: ["scoolgui", "ScoolGui ", "scool", "school", "gui", "guine", "plateforme", "education", "software", "development",],
   title: {
-    default: APP_DEFAULT_TITLE,
-    template: `%s | ${APP_DEFAULT_TITLE}`,
+    default: "ScoolGui - Plateforme Intelligente",
+    template: `%s | ScoolGui - Plateforme Intelligente`,
+  },
+  description: "Une plateforme intelligente pour étudier, s'exercer, et s'évaluer dans un univers moderne et interactif.",
+  keywords: ["scoolgui", "éducation", "plateforme éducative", "apprentissage en ligne", "Guinée"],
+  alternates: {
+    canonical: "/",
   },
   openGraph: {
-    description: APP_DESCRIPTION,
-    images: "https://www.scoolgui.com/assets/logo.png",
-
-  }
-
-}
+    title: "ScoolGui - Plateforme Intelligente",
+    description: "Une plateforme intelligente pour étudier, s'exercer, et s'évaluer dans un univers moderne et interactif.",
+    url: "https://www.scoolgui.com",
+    siteName: "ScoolGui",
+    images: [
+      {
+        url: "https://www.scoolgui.com/assets/logo.png",
+        width: 800,
+        height: 600,
+        alt: "ScoolGui Logo",
+      },
+    ],
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ScoolGui - Plateforme Intelligente",
+    description: "Une plateforme intelligente pour étudier, s'exercer, et s'évaluer dans un univers moderne et interactif.",
+    images: ["https://www.scoolgui.com/assets/logo.png"],
+  },
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
+};
 
 export default function LandingPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: "ScoolGui",
+    url: "https://www.scoolgui.com",
+    logo: "https://www.scoolgui.com/assets/logo.png",
+    description: "Plateforme éducative intelligente",
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "GN",
+      addressRegion: "Conakry",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+224 627 08 10 29",
+      contactType: "customer support",
+      areaServed: "GN",
+      availableLanguage: ["fr", "pt", "en"],
+    },
+    sameAs: [],
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Navbar />
       <Hero />
       <WhyChooseUs />
