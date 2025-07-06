@@ -1,4 +1,3 @@
-// app/(landing)/components/Hero.tsx
 "use client"
 
 import { motion } from "framer-motion"
@@ -48,7 +47,7 @@ export const Hero = () => {
         >
           <Image
             src="/hero1.png"
-            alt="Illustration Hero"
+            alt="Plateforme éducative ScoolGui avec étudiants interagissant sur des écrans numériques"
             width={500}
             height={300}
             className="rounded-xl shadow-lg"
