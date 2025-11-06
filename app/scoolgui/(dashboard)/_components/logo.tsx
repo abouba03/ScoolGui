@@ -7,7 +7,7 @@ export const Logo = () => {
             width={130}
             alt="logo du site"
             src="/test-logo.png"
-            className="w-auto h-[70%]"
+            className="w-auto h-[50px]"
         />
     )
 }

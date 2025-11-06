@@ -3,9 +3,55 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Sparkles, RefreshCcw } from "lucide-react";
+import QuizResults from "./quiz-results";
+// Inline lightweight icon components to avoid requiring 'lucide-react' package
+const Icon = ({ children, className = "h-5 w-5", ...props }: any) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    xmlns="http://www.w3.org/2000/svg"
+    {...props}
+  >
+    {children}
+  </svg>
+);
 
-const MIN_SCORE = 5; // Score minimum requis pour déverrouiller le chapitre suivant
+const ArrowLeft = (props: any) => (
+  <Icon {...props}>
+    <path d="M15 18l-6-6 6-6" />
+  </Icon>
+);
+const ArrowRight = (props: any) => (
+  <Icon {...props}>
+    <path d="M9 6l6 6-6 6" />
+  </Icon>
+);
+const CheckCircle = (props: any) => (
+  <Icon {...props}>
+    <path d="M9 12l2 2 4-4" />
+    <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </Icon>
+);
+const XCircle = (props: any) => (
+  <Icon {...props}>
+    <path d="M15 9l-6 6M9 9l6 6" />
+    <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </Icon>
+);
+
+const RefreshCcw = (props: any) => (
+  <Icon {...props}>
+    <path d="M21 12a9 9 0 10-3.5 7.07L21 12z" />
+    <path d="M21 3v6h-6" />
+  </Icon>
+);
+
+const MIN_SCORE = 75; // Score minimum requis pour déverrouiller le chapitre suivant
 
 export function ChapterQuizModal({
   open,
@@ -28,6 +74,9 @@ export function ChapterQuizModal({
   const [answers, setAnswers] = useState<any>({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState<number | null>(null);
+  const [gradingResults, setGradingResults] = useState<any[] | null>(null);
+  const [gradingLoading, setGradingLoading] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [slideIdx, setSlideIdx] = useState(0);
   const [feedback, setFeedback] = useState<string>("");
 
@@ -83,7 +132,8 @@ export function ChapterQuizModal({
     setScore(percent);
     setSubmitted(true);
 
-    // Appel à Gemini pour obtenir un feedback/conseil personnalisé
+    // Call the grading endpoint which returns structured JSON: { results: [...], score, feedback }
+    setGradingLoading(true);
     try {
       const res = await fetch("/api/ai/generate-quiz-feedback", {
         method: "POST",
@@ -100,10 +150,33 @@ export function ChapterQuizModal({
       });
       if (res.ok) {
         const data = await res.json();
-        setFeedback(data.feedback || "");
+        // If the endpoint returned structured results, use them. Otherwise fallback to previous simple feedback.
+        if (data && Array.isArray(data.results)) {
+          setGradingResults(data.results);
+          setScore(typeof data.score === "number" ? data.score : percent);
+          setFeedback(typeof data.feedback === "string" ? data.feedback : "");
+        } else if (data && typeof data.feedback === "string") {
+          setFeedback(data.feedback);
+          setGradingResults(null);
+        } else {
+          setFeedback("");
+          setGradingResults(null);
+        }
+      } else {
+        // non-OK status: try to parse JSON body for message, else fallback
+        try {
+          const err = await res.json();
+          setFeedback(err?.message || "Impossible d'obtenir un feedback pour le moment.");
+        } catch {
+          setFeedback("Impossible d'obtenir un feedback pour le moment.");
+        }
+        setGradingResults(null);
       }
-    } catch {
+    } catch (err) {
       setFeedback("");
+      setGradingResults(null);
+    } finally {
+      setGradingLoading(false);
     }
 
     if (percent >= MIN_SCORE && onQuizSuccess) {
@@ -123,33 +196,79 @@ export function ChapterQuizModal({
     await handleGenerateQuiz(); // Génère un nouveau quiz différent
   }
 
+  // Small inline loading overlay component displayed while gradingLoading is true
+  const LoadingOverlay = ({ message = "Correction en cours... Patientez" }: { message?: string }) => (
+    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+      <div className="flex items-center gap-4 bg-white/95 dark:bg-zinc-900/95 rounded-xl p-4 shadow-lg">
+        <svg className="animate-spin h-8 w-8 text-primary" viewBox="0 0 24 24" fill="none">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        <div className="text-sm font-medium text-primary dark:text-white">{message}</div>
+      </div>
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={`
-          max-w-2xl w-full border-none rounded-2xl shadow-2xl
-          bg-white/80 dark:bg-background/80 backdrop-blur-xl
-          ring-1 ring-primary/10 dark:ring-secondary/20 overflow-hidden
-          p-0
-        `}
+        className={
+          // Make dialog use 90% of viewport width on all devices and limit height to 90% of viewport
+          `w-[90vw] max-w-none max-h-[90vh] border-none rounded-2xl shadow-2xl
+          bg-white/90 dark:bg-background/90 backdrop-blur-xl
+          ring-1 ring-primary/10 dark:ring-secondary/20 overflow-y-auto p-4 sm:p-5 md:p-6`
+        }
         style={{
           boxShadow: "0 8px 32px 0 rgba(31,38,135,0.15)",
         }}
       >
-        <DialogHeader className="p-6 pb-2">
-          <DialogTitle className="text-xl font-bold text-primary dark:text-white drop-shadow-sm flex items-center gap-2">
+      {gradingLoading && <LoadingOverlay />}
+        <DialogHeader className="mx-auto p-4 pb-2">
+          <DialogTitle className="text-lg text-center font-bold text-primary dark:text-white drop-shadow-sm flex items-center justify-center gap-2">
+            <svg className="h-6 w-6 text-primary dark:text-white" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="M12 2l2.5 5.5L20 10l-5 3.5L16 20l-4-2.5L8 20l1-6.5L4 10l5.5-2.5L12 2z" stroke="currentColor" strokeWidth="0.6" fill="currentColor" />
+            </svg>
             Quiz IA - {chapter.title}
           </DialogTitle>
+          <div className="text-center text-sm text-muted-foreground mt-1">Génère des questions adaptées au chapitre — qualité et variété</div>
         </DialogHeader>
-        <div className="py-2 px-6">
+
+        <div className="py-3 px-6">
           {!quiz && (
-            <Button
-              onClick={handleGenerateQuiz}
-              disabled={loadingQuiz}
-              className="w-full bg-gradient-to-r from-primary/90 to-secondary/90 text-white font-bold shadow-md"
-            >
-              {loadingQuiz ? "Génération du quiz..." : "Générer le quiz"}
-            </Button>
+            <div className="w-full flex justify-center">
+              {!loadingQuiz ? (
+                <Button
+                  onClick={handleGenerateQuiz}
+                  disabled={loadingQuiz}
+                  className="w-full max-w-md rounded-full inline-flex items-center justify-center gap-3 px-6 py-3 bg-gradient-to-r from-primary/95 to-secondary/95 text-white font-semibold shadow-lg hover:shadow-xl transform-gpu transition-all duration-150 ease-in-out hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/40"
+                  aria-label="Générer le quiz"
+                >
+                  <svg className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>Faire le test</span>
+                </Button>
+              ) : (
+                <div className="w-full  max-w-md bg-gradient-to-r from-primary/20 to-secondary/20 dark:from-primary/10 dark:to-secondary/10 rounded-xl p-4 flex flex-col items-center gap-4 shadow-md border border-primary/10">
+                  <div className="">
+                    <div className="text-sm text-center font-semibold text-primary">Génération en cours</div>
+                    <div className="text-xs text-center text-muted-foreground mt-1">Préparation des questions personnalisées — cela peut prendre quelques secondes</div>
+                  </div>
+                  <div className="">
+                    <svg className="h-12 w-12 animate-spin text-primary" viewBox="0 0 50 50" aria-hidden>
+                      <circle cx="25" cy="25" r="20" stroke="rgba(255,255,255,0.15)" strokeWidth="6" fill="none" />
+                      <path d="M25 5 a20 20 0 0 1 0 40" stroke="url(#g-spinner)" strokeWidth="6" strokeLinecap="round" fill="none" />
+                      <defs>
+                        <linearGradient id="g-spinner" x1="0%" x2="100%">
+                          <stop offset="0%" stopColor="#06b6d4" />
+                          <stop offset="100%" stopColor="#7c3aed" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
           {quizError && (
             <div className="text-destructive mt-2 text-sm">{quizError}</div>
@@ -288,63 +407,17 @@ export function ChapterQuizModal({
               )}
               {/* Feedback/result slide */}
               {slideIdx === quiz.length && submitted && (
-                <div className="w-full flex flex-col items-center justify-center">
-                  <div className="w-full max-w-xl bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-xl shadow-lg p-8 border border-primary/10 dark:border-secondary/20 flex flex-col items-center">
-                    {score !== null && score >= MIN_SCORE ? (
-                      <>
-                        <CheckCircle className="h-12 w-12 text-green-600 mb-3" />
-                        <div className="text-3xl font-bold text-green-700 mb-2">Bravo !</div>
-                        <div className="text-lg font-semibold mb-2 text-primary dark:text-secondary">
-                          Vous avez réussi le quiz 🎉
-                        </div>
-                        <div className="text-2xl font-bold mb-2">
-                          Score : <span className="text-green-700">{score}%</span>
-                        </div>
-                        {feedback && (
-                          <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 mt-2 text-green-800 dark:text-green-200 text-base text-center shadow">
-                            <Sparkles className="inline-block mr-2 text-green-400" />
-                            {feedback}
-                          </div>
-                        )}
-                        <div className="text-base text-muted-foreground mb-4 text-center">
-                          Le chapitre suivant est maintenant débloqué.
-                        </div>
-                        <Button
-                          className="mt-4 px-8 py-2 rounded-full bg-gradient-to-r from-primary/90 to-secondary/90 text-white font-bold shadow-md"
-                          type="button"
-                          onClick={() => onOpenChange(false)}
-                        >
-                          Terminer
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="h-12 w-12 text-destructive mb-3" />
-                        <div className="text-2xl font-bold text-destructive mb-2">Score insuffisant</div>
-                        <div className="text-lg font-semibold mb-2 text-primary dark:text-secondary">
-                          Vous devez obtenir au moins {MIN_SCORE}% pour débloquer le chapitre suivant.
-                        </div>
-                        <div className="text-2xl font-bold mb-2">
-                          Score : <span className="text-destructive">{score ?? 0}%</span>
-                        </div>
-                        {feedback && (
-                          <div className="bg-destructive/10 rounded-lg p-4 mt-2 text-destructive text-base text-center shadow">
-                            <Sparkles className="inline-block mr-2 text-destructive" />
-                            {feedback}
-                          </div>
-                        )}
-                        <Button
-                          onClick={handleRetry}
-                          className="mt-4 flex items-center gap-2"
-                          type="button"
-                        >
-                          <RefreshCcw className="h-5 w-5" />
-                          Refaire un nouveau quiz
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
+                <QuizResults
+                  score={score}
+                  minScore={MIN_SCORE}
+                  feedback={feedback}
+                  gradingLoading={gradingLoading}
+                  showDetails={showDetails}
+                  setShowDetails={setShowDetails}
+                  onOpenChange={onOpenChange}
+                  handleRetry={handleRetry}
+                  gradingResults={gradingResults}
+                />
               )}
               {/* Slide navigation (again for mobile) */}
               <div className="flex items-center justify-between w-full mt-2">

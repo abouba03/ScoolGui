@@ -1,6 +1,4 @@
-import { NextResponse } from "next/server";
-
-const GEMINI_API_URL = process.env.NEXT_PUBLIC_CHAT_API_URL!;
+import callDeepSeek from "@/lib/deepseek";
 
 export async function POST(req: Request) {
   const { prompt, nbQuestions = 5 } = await req.json();
@@ -29,30 +27,33 @@ Retourne un objet JSON strictement au format suivant :
 }
 `;
 
-  const response = await fetch(GEMINI_API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: geminiPrompt }] }]
-    }),
-  });
-
-  const data = await response.json();
-  // Gemini retourne la réponse dans data.candidates[0].content.parts[0].text
-  let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  let text = "";
+  try {
+    const result = await callDeepSeek(geminiPrompt);
+    if (result && result.parsed && result.parsed.choices && result.parsed.choices[0]) {
+      text = result.parsed.choices[0].message?.content || result.parsed.choices[0].message || result.raw || JSON.stringify(result.parsed);
+    } else if (typeof result === 'string') {
+      text = result;
+    } else {
+      text = result?.raw ?? JSON.stringify(result?.parsed ?? '');
+    }
+  } catch (e: any) {
+    try { const fs = await import('fs'); fs.appendFileSync('gemini-debug.log', `\n[${new Date().toISOString()}] generate-challenge error: ${String(e)}\n`); } catch {}
+    return new Response(JSON.stringify({ error: "DeepSeek error" }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+  }
 
   // Nettoyage éventuel (Gemini peut renvoyer du texte avant/après le JSON)
   const jsonMatch = text.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {
-    return NextResponse.json({ error: "Format Gemini invalide" }, { status: 500 });
+    return new Response(JSON.stringify({ error: "Format DeepSeek invalide" }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 
   let challenge;
   try {
     challenge = JSON.parse(jsonMatch[0]);
   } catch {
-    return NextResponse.json({ error: "Erreur de parsing JSON Gemini" }, { status: 500 });
+    return new Response(JSON.stringify({ error: "Erreur de parsing JSON DeepSeek" }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 
-  return NextResponse.json(challenge);
+  return new Response(JSON.stringify(challenge), { status: 200, headers: { 'Content-Type': 'application/json' } });
 }

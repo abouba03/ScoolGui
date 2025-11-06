@@ -16,81 +16,46 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
+import { Logo } from "@/app/scoolgui/(dashboard)/_components/logo";
 
-export const ClasseNavbar = () => {
+interface ClasseNavbarProps {
+  userId?: string;
+}
+
+export const ClasseNavbar = ({ userId }: ClasseNavbarProps) => {
   const router = useRouter();
   const { user } = useUser();
 
   const isAdmin = user?.publicMetadata?.role === "admin";
   const isAdminPage = false;
-  const userId = user?.id;
 
   const handleSignOut = () => {
     router.push("/scoolgui/login");
   };
 
   return (
-    <div className="fixed top-0 left-0 z-50 w-full h-16 px-4 border-b bg-secondary shadow-sm backdrop-blur-sm flex items-center justify-between">
-      <ClasseMobileSidebar />
-    
-      <div className="flex items-center gap-x-4 ml-auto">
-        <Button>
-          <Link href={"/scoolgui/accueil"}>
-            Quitter la classe virtuelle
-          </Link>
-        </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center">
-            <Settings className="h-6 w-6 hover:opacity-50 transition" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="mt-4 text-sm w-52 rounded-md shadow-lg bg-primary/10 backdrop-blur-md"
-          >
-            <DropdownMenuLabel>Paramètres</DropdownMenuLabel>
-            <DropdownMenuSeparator />
+    <div className="fixed top-0 left-0 z-50 w-full h-16 px-4 border-b bg-secondary/90 backdrop-blur-sm shadow-sm">
+      {/* left: hamburger or placeholder to keep center aligned */}
+      <div className="absolute left-4 top-0 h-16 flex items-center w-48">
+        <div className="md:hidden">
+          <ClasseMobileSidebar />
+        </div>
+      </div>
 
-            {/* Admin */}
-            {isAdmin && !isAdminPage && (
-              <DropdownMenuItem
-                className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
-                onClick={() => router.push("/scoolgui/admin/exams")}
-              >
-                <Shield className="w-4 h-4" />
-                Admin Dashboard
-              </DropdownMenuItem>
-            )}
+      {/* center: logo + title */}
+      <div className="absolute left-1/2 top-0 transform -translate-x-1/2 h-16 flex items-center gap-3">
+        <Link href="/scoolgui/accueil" className="flex items-center gap-3">
+          <div className="">
+            <Logo />
+          </div>
+        </Link>
+      </div>
 
-            {/* Profil */}
-            <DropdownMenuItem
-              className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
-              onClick={() => router.push("/scoolgui/profile")}
-            >
-              <User className="w-4 h-4" />
-              Mon Profil
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
-              onClick={() => {
-                if (userId) router.push(`/scoolgui/profile/${userId}`);
-              }}
-            >
-              <TrophyIcon className="w-4 h-4" />
-              Mes Scores
-            </DropdownMenuItem>
-
-            {/* Déconnexion */}
-            <DropdownMenuItem
-              onClick={handleSignOut}
-              className="flex gap-2 items-center text-red-500 cursor-pointer hover:bg-secondary"
-            >
-              <LogOut className="w-4 h-4" />
-              Déconnexion
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <ModeToggle />
+      {/* right: controls */}
+      <div className="absolute right-4 top-0 h-16 flex items-center gap-x-4">
+        <div className="flex items-center gap-x-3">
+          <NavbarRoutes userId={userId} />
+        </div>
       </div>
     </div>
   );

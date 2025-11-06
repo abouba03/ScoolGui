@@ -1,7 +1,9 @@
 "use client";
+
 import { useState } from "react";
 import { BADGES, UserStats } from "./badges-data";
 import { MoreHorizontal, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface BadgeListProps {
   userStats: UserStats;
@@ -22,6 +24,7 @@ export default function BadgeList({ userStats }: BadgeListProps) {
         return (
           <div
             key={badge.id}
+            role="listitem"
             className={`p-4 rounded-lg border flex items-center gap-3 transition
               ${unlocked ? "bg-primary/10 border-primary/20" : "bg-muted/30 border-border opacity-60"}
             `}
@@ -42,28 +45,34 @@ export default function BadgeList({ userStats }: BadgeListProps) {
         );
       })}
       {!showAll && hiddenCount > 0 && (
-        <button
-          type="button"
-          onClick={() => setShowAll(true)}
-          className="p-4 rounded-lg border flex flex-col items-center justify-center gap-2 bg-muted/30 border-border hover:bg-muted transition"
-        >
-          <MoreHorizontal className="h-8 w-8 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">
-            Voir +{hiddenCount} badges
-          </span>
-        </button>
+        <div className="flex items-center justify-center">
+          <Button
+            variant="outline"
+            onClick={() => setShowAll(true)}
+            aria-expanded={showAll}
+            aria-label={`Voir ${hiddenCount} badges supplémentaires`}
+          >
+            <div className="flex items-center gap-2">
+              <MoreHorizontal className="h-5 w-5" />
+              <span>Voir +{hiddenCount}</span>
+            </div>
+          </Button>
+        </div>
       )}
       {showAll && (
-        <button
-          type="button"
-          onClick={() => setShowAll(false)}
-          className="p-4 rounded-lg border flex flex-col items-center justify-center gap-2 bg-muted/30 border-border hover:bg-muted transition"
-        >
-          <X className="h-8 w-8 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">
-            Réduire
-          </span>
-        </button>
+        <div className="flex items-center justify-center">
+          <Button
+            variant="ghost"
+            onClick={() => setShowAll(false)}
+            aria-expanded={showAll}
+            aria-label="Réduire la liste des badges"
+          >
+            <div className="flex items-center gap-2">
+              <X className="h-5 w-5" />
+              <span>Réduire</span>
+            </div>
+          </Button>
+        </div>
       )}
     </div>
   );

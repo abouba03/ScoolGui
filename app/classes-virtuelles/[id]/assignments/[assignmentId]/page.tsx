@@ -18,6 +18,8 @@ import { useState } from "react";
 import { submitAssignment } from "@/lib/actions/assignment";
 import FileUpload from "./_components/file-upload";
 import EditorField from "./_components/editor-field";
+import QuillViewer from "@/components/QuillViewer";
+import sanitizeHtml from "sanitize-html";
 
 interface PageProps {
   params: {
@@ -227,10 +229,15 @@ export default async function AssignmentDetailsPage({ params }: PageProps) {
                 {isSubmitted ? (
                   <div className="space-y-4">
                     <div className="bg-muted/40 p-4 rounded-md">
-                      <div
-                        className="prose dark:prose-invert"
-                        dangerouslySetInnerHTML={{ __html: submission.content || "" }}
-                      />
+                      {(() => {
+                        const sanitized = sanitizeHtml(submission.content || "", {
+                          allowedAttributes: { '*': ['class', 'data-*'] },
+                        });
+
+                        return (
+                          <QuillViewer html={sanitized} className="prose dark:prose-invert" />
+                        );
+                      })()}
                     </div>
                     {submissionAttachments.length > 0 && (
                       <div>

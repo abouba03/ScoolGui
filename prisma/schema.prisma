@@ -505,6 +505,7 @@ model VirtualClassroom {
   VirtualClassroomEnrollment VirtualClassroomEnrollment[]
   VirtualClassroomTeacher    VirtualClassroomTeacher[]
   VirtualCourse              VirtualCourse[]
+  VirtualClassroomExercise   VirtualClassroomExercise[]
 }
 
 model VirtualClassroomEnrollment {
@@ -548,6 +549,25 @@ model VirtualCourse {
   CourseProgress   CourseProgress[]
   VirtualClassroom VirtualClassroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   chapters         VirtualCourseChapter[]
+  VirtualClassroomExercise VirtualClassroomExercise[] 
+}
+
+model VirtualClassroomExercise {
+  id             String   @id @default(uuid())
+  title          String
+  description    String?
+  instructions   String?
+  points         Int?
+  courseId       String?
+  classroomId    String
+  correctionFiles String?   
+  answer         String?   
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  VirtualClassroom VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  VirtualCourse     VirtualCourse?  @relation(fields: [courseId], references: [id])
+
 }
 
 model VirtualCourseChapter {

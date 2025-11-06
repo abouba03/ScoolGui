@@ -7,12 +7,12 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
-  BookOpen, FileText, MessageSquare, HelpCircle, Clock, Calendar, GraduationCap, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, UserCheck, UserX, BarChart2, Users, CreditCard, Eye
+  BookOpen, FileText, MessageSquare, HelpCircle, Clock, Calendar, GraduationCap, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, UserCheck, UserX, Users, CreditCard, Eye
 } from "lucide-react";
+import { prisma } from "@/lib/db";
 import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
 import { getClassroomAssignments } from "@/lib/actions/assignment";
 import { getChatMessages } from "@/lib/actions/chat";
-import DashboardDonutChart from "./DashboardDonutChart";
 import RedirectPayment from "../_components/redirect-payement";
 import { updateExpiredSubscriptions, isSubscriptionValid } from "@/lib/utils/subscription";
 import { getActualStatus } from "@/lib/utils/enrollment-status";
@@ -68,8 +68,126 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
       )
     : null;
 
-  // Cours récents : ici on prend les 4 premiers devoirs comme exemple
-  const recentCourses = allAssignments.slice(0, 3);
+  // Récupérer les cours de la classe et la progression de l'utilisateur
+  const classroomCourses = await prisma.virtualCourse.findMany({
+    where: { classroomId: enrollment.classroomId },
+    select: { id: true, title: true, description: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const courseIds = classroomCourses.map((c) => c.id);
+
+  const userCourseProgress = await prisma.courseProgress.findMany({
+    where: { userId: user.id, courseId: { in: courseIds } },
+    select: { courseId: true, progress: true, completed: true, lastAccess: true },
+  });
+
+  const courseProgressMap: Record<string, any> = Object.fromEntries(
+    userCourseProgress.map((p) => [p.courseId, p])
+  );
+
+  const totalCourses = classroomCourses.length;
+  const completedCourses = userCourseProgress.filter((p) => p.completed).length;
+  const inProgressCourses = userCourseProgress.filter((p) => !p.completed && p.progress).length;
+  const remainingCourses = Math.max(0, totalCourses - completedCourses);
+
+  const extractPercent = (p: any) => {
+    if (!p) return 0;
+    if (typeof p === "number") return Math.max(0, Math.min(100, Math.round(p)));
+    if (p && typeof p === "object") {
+      if (typeof p.percent === "number") return Math.max(0, Math.min(100, Math.round(p.percent)));
+      if (typeof p.completed === "number" && typeof p.total === "number" && p.total > 0)
+        return Math.round((p.completed / p.total) * 100);
+    }
+    return 0;
+  };
+
+  const avgPercent = Math.round(
+    (classroomCourses.reduce((acc, c) => acc + (extractPercent(courseProgressMap[c.id]?.progress) || 0), 0) || 0) /
+      Math.max(1, totalCourses)
+  );
+
+  // Courses to display (most recent first)
+  const coursesForDisplay = classroomCourses.slice(0, 6);
+
+  // Chapters for these courses
+  const chapters = await prisma.virtualCourseChapter.findMany({
+    where: { courseId: { in: courseIds } },
+    select: { id: true, courseId: true },
+  });
+
+  const chapterCounts: Record<string, number> = {};
+  const chaptersByCourse: Record<string, string[]> = {};
+  chapters.forEach((ch) => {
+    chapterCounts[ch.courseId] = (chapterCounts[ch.courseId] || 0) + 1;
+    chaptersByCourse[ch.courseId] = chaptersByCourse[ch.courseId] || [];
+    chaptersByCourse[ch.courseId].push(ch.id);
+  });
+
+  // Helpers to interpret stored progress JSON
+  const parseProgress = (progress: any) => {
+    const watched = new Set<string>();
+    const completed = new Set<string>();
+    if (!progress) return { watched, completed };
+    // If progress is array -> treat as completed chapter ids
+    if (Array.isArray(progress)) {
+      progress.forEach((id) => { if (id) { watched.add(String(id)); completed.add(String(id)); } });
+      return { watched, completed };
+    }
+    if (typeof progress === 'number') {
+      // unknown numeric progress -> ignore per-chapter
+      return { watched, completed };
+    }
+    if (typeof progress === 'object') {
+      // common shapes
+      if (Array.isArray(progress.completed)) {
+        progress.completed.forEach((id:any)=> completed.add(String(id)));
+      }
+      if (Array.isArray(progress.watched)) {
+        progress.watched.forEach((id:any)=> watched.add(String(id)));
+      }
+      if (Array.isArray(progress.chapters)) {
+        progress.chapters.forEach((c:any)=>{
+          const id = c?.id || c?.chapterId || c?.chapter || null;
+          if (id) {
+            watched.add(String(id));
+            if (c?.completed) completed.add(String(id));
+          }
+        });
+      }
+      // object keyed by chapterId
+      Object.entries(progress).forEach(([k,v])=>{
+        if (!k) return;
+        if (typeof v === 'boolean') {
+          if (v) { watched.add(k); completed.add(k); }
+        } else if (v && typeof v === 'object') {
+          const obj: any = v;
+          if (obj.completed) completed.add(k);
+          if (obj.watched || obj.viewed) watched.add(k);
+        }
+      });
+    }
+    return { watched, completed };
+  };
+
+  // Aggregate chapter-level stats for the class
+  let chaptersWatched = 0;
+  let chaptersCompleted = 0;
+  let totalChapters = Object.values(chapterCounts || {}).reduce((a,b)=>a+(b||0),0);
+  classroomCourses.forEach((c)=>{
+    const cp = courseProgressMap[c.id];
+    if (!cp) return;
+    const { watched, completed } = parseProgress(cp.progress);
+    // intersect with known chapters for this course
+    const ids = new Set(chaptersByCourse[c.id] || []);
+    let w = 0, f = 0;
+    watched.forEach((id)=> { if (ids.has(id)) w++; });
+    completed.forEach((id)=> { if (ids.has(id)) f++; });
+    chaptersWatched += w;
+    chaptersCompleted += f;
+  });
+
+  const overallChapterPercent = totalChapters > 0 ? Math.round((chaptersCompleted / totalChapters) * 100) : 0;
 
   const recentMessages = enrollment
     ? await getChatMessages(enrollment.classroomId, 5)
@@ -85,159 +203,135 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
   const className = enrollment?.VirtualClassroom?.name || "Classe virtuelle";
   const totalAssignments = allAssignments.length;
 
-  // Chart data
+  // Chart / stats data
   const totalSubmitted = assignmentsSubmitted.length;
   const totalToDo = assignmentsToDo.length;
   const totalLate = assignmentsLate.length;
-  const donutSeries = [totalSubmitted, totalToDo, totalLate];
-  const donutLabels = ["Soumis", "À rendre", "En retard"];
 
   // For responsive overflow/expand
   const [showAllCourses, setShowAllCourses] = [false, () => {}];
   const [showAllAssignments, setShowAllAssignments] = [false, () => {}];
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
-      {/* Background gradient & overlay */}
+    <div className="relative min-h-screen overflow-x-hidden bg-transparent">
+      {/* Decorative background blobs */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="w-full h-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors duration-500" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
+        <div className="hidden md:block absolute -left-24 -top-24 w-80 h-80 rounded-full bg-primary/8 blur-3xl opacity-70" />
+        <div className="hidden lg:block absolute -right-24 -bottom-24 w-64 h-64 rounded-full bg-secondary/8 blur-2xl opacity-60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/6 via-secondary/10 to-background/4 dark:from-primary/12 dark:via-secondary/18 transition-colors duration-500" />
       </div>
-      <div className="relative z-10 p-4 sm:p-8 mx-auto">
+      <div className="relative z-10 p-4 sm:p-8 mx-auto max-w-7xl">
         {/* Header */}
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div>
-            <h1 className="text-4xl font-extrabold mb-2 text-primary dark:text-white tracking-tight drop-shadow-lg">
-              Tableau de Bord
-            </h1>
-            <p className="text-lg text-muted-foreground dark:text-gray-300 font-medium">
-              Bienvenue, <span className="font-semibold">{user.firstName || ""} {user.lastName || ""}</span> dans <span className="ml-1 px-2 py-1 rounded bg-primary/10 dark:bg-secondary/20 text-primary dark:text-white font-semibold shadow-sm">{className}</span>
-            </p>
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            <Badge className={`flex items-center gap-1 px-3 py-2 rounded-full font-semibold ${paymentStatus ? "bg-green-500 text-white" : "bg-destructive/80 text-white"}`}>
-              <CreditCard className="h-4 w-4 mr-1" />
-              {paymentStatus ? "Compte payé" : "Paiement en attente"}
-            </Badge>
-            <Badge className={`flex items-center gap-1 px-3 py-2 rounded-full font-semibold ${isActive ? "bg-primary/80 text-white" : "bg-destructive/80 text-white"}`}>
-              {isActive ? <UserCheck className="h-4 w-4 mr-1" /> : <UserX className="h-4 w-4 mr-1" />}
-              {isActive ? "Compte actif" : "Compte inactif"}
-            </Badge>
-          </div>
-        </div>
-
-        {/* Diagramme de répartition en premier */}
-        <div className="mb-8 flex flex-col items-center">
-          <Card className="w-full mx-auto border-0 shadow-lg py-2 px-0 bg-gradient-to-br from-primary/10 to-background">
-            <CardContent className="flex flex-col items-center py-2 px-0">
-              <div className="w-full flex flex-col items-center">
-                <div className="w-full flex flex-col sm:flex-row items-center justify-between px-3">
-                  <div className="flex items-center gap-2 mb-2">
-                    <BarChart2 className="h-7 w-7 text-primary dark:text-secondary" />
-                    <span className="text-lg font-semibold">Répartition des devoirs</span>
-                  </div>
-                  {/* Custom legend */}
-                  <div className="flex gap-4 flex-wrap justify-end z-20">
-                    {donutLabels.map((label, idx) => (
-                      <div key={label} className="flex items-center gap-2">
-                        <span
-                          className="inline-block w-3 h-3 rounded-full"
-                          style={{
-                            background:
-                              idx === 0
-                                ? "hsl(var(--primary))"
-                                : idx === 1
-                                ? "hsl(var(--secondary))"
-                                : "#ef4444",
-                          }}
-                        />
-                        <span className="text-xs font-semibold text-muted-foreground">
-                          {label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="w-full flex justify-center">
-                  <div className="w-full max-w-xs h-48">
-                    <DashboardDonutChart
-                      series={donutSeries}
-                      labels={donutLabels}
-                    />
-                  </div>
-                </div>
+        <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/30 to-secondary/8 flex items-center justify-center ring-1 ring-primary/10 shadow-sm">
+              <Users className="h-7 w-7 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold mb-1 text-slate-900 dark:text-white">Tableau de bord</h1>
+              <p className="text-sm text-muted-foreground">Salut <span className="font-semibold">{user.firstName || ""} {user.lastName || ""}</span> — aperçu rapide de <span className="px-2 py-1 rounded bg-primary/10 text-primary font-semibold">{className}</span></p>
+              <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                <Eye className="w-4 h-4" />
+                <span>{totalAssignments} devoirs • {coursesForDisplay.length} cours récents</span>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex gap-2">
+              <Badge className={`${paymentStatus ? "bg-green-500 text-white" : "bg-destructive/80 text-white"} px-3 py-2 rounded-full shadow-sm flex items-center gap-2`}>
+                <CreditCard className="h-4 w-4" />
+                <span className="text-sm">{paymentStatus ? "Compte payé" : "Paiement en attente"}</span>
+              </Badge>
+              <Badge className={`${isActive ? "bg-primary/80 text-white" : "bg-destructive/80 text-white"} px-3 py-2 rounded-full shadow-sm flex items-center gap-2`}>
+                {isActive ? <UserCheck className="h-4 w-4" /> : <UserX className="h-4 w-4" />}
+                <span className="text-sm">{isActive ? "Compte actif" : "Compte inactif"}</span>
+              </Badge>
+            </div>
+          </div>
         </div>
 
         {/* Statistiques principales */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="bg-gradient-to-br from-primary/10 to-background border-0 shadow-lg py-2">
-            <CardContent className="flex flex-col items-center py-2">
-              <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center mb-2 shadow">
-                <GraduationCap className="h-7 w-7 text-primary" />
+          <Card className="rounded-2xl shadow-sm">
+            <CardContent className="flex flex-col items-start gap-3 p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <GraduationCap className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground">Progression globale</div>
+                  <div className="text-2xl font-bold">{completionPercent}%</div>
+                </div>
               </div>
-              <span className="text-2xl font-bold">{completionPercent}%</span>
-              <span className="text-sm text-muted-foreground">Progression Globale</span>
               <Progress value={completionPercent} className="w-full mt-2" />
             </CardContent>
           </Card>
-          <Card className="border-0 shadow-lg py-2">
-            <CardContent className="flex flex-col items-center py-2">
-              <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-2 shadow">
-                <FileText className="h-7 w-7 text-blue-600 dark:text-blue-300" />
+
+          <Card className="rounded-2xl shadow-sm">
+            <CardContent className="flex flex-col items-start gap-3 p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+                  <FileText className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground">À rendre</div>
+                  <div className="text-2xl font-bold">{assignmentsToDo.length}</div>
+                </div>
               </div>
-              <span className="text-2xl font-bold">{assignmentsToDo.length}</span>
-              <span className="text-sm text-muted-foreground">À rendre</span>
-              <span className="text-xs text-muted-foreground mt-1">{assignmentsLate.length} en retard</span>
+              <div className="text-xs text-muted-foreground mt-1">{assignmentsLate.length} en retard</div>
             </CardContent>
           </Card>
-          <Card className="border-0 shadow-lg py-2">
-            <CardContent className="flex flex-col items-center py-2">
-              <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-2 shadow">
-                <CheckCircle className="h-7 w-7 text-green-600 dark:text-green-300" />
+
+          <Card className="rounded-2xl shadow-sm">
+            <CardContent className="flex flex-col items-start gap-3 p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground">Déjà soumis</div>
+                  <div className="text-2xl font-bold">{assignmentsSubmitted.length}</div>
+                </div>
               </div>
-              <span className="text-2xl font-bold">{assignmentsSubmitted.length}</span>
-              <span className="text-sm text-muted-foreground">Déjà soumis</span>
             </CardContent>
           </Card>
         </div>
 
         {/* Prochain devoir à rendre */}
         {nextAssignment && (
-          <Card className="mb-8 border-primary/30 shadow-lg bg-gradient-to-br from-primary/5 to-background">
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-destructive" />
-                <CardTitle>Prochain devoir à rendre</CardTitle>
-              </div>
-              <CardDescription>
-                Ne ratez pas la prochaine échéance !
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h3 className="font-semibold text-lg">{nextAssignment.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-2">{nextAssignment.description}</p>
-                  <Badge variant={(() => {
-                    const diff = Math.ceil((new Date(nextAssignment.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-                    return diff <= 2 ? "destructive" : "default";
-                  })()}>
-                    {(() => {
-                      const diff = Math.ceil((new Date(nextAssignment.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-                      return diff > 0
-                        ? `${diff} jour${diff > 1 ? "s" : ""} restant${diff > 1 ? "s" : ""}`
-                        : "Dernier jour";
-                    })()}
-                  </Badge>
+          <Card className="mb-8 rounded-2xl shadow-sm bg-gradient-to-br from-primary/6 to-background/6">
+            <CardContent className="p-4">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                      <AlertTriangle className="h-5 w-5 text-destructive" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-lg">{nextAssignment.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-1 line-clamp-2">{nextAssignment.description}</p>
+                      <Badge variant={(() => {
+                        const diff = Math.ceil((new Date(nextAssignment.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+                        return diff <= 2 ? "destructive" : "default";
+                      })()}>
+                        {(() => {
+                          const diff = Math.ceil((new Date(nextAssignment.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+                          return diff > 0
+                            ? `${diff} jour${diff > 1 ? "s" : ""} restant${diff > 1 ? "s" : ""}`
+                            : "Dernier jour";
+                        })()}
+                      </Badge>
+                    </div>
+                  </div>
                 </div>
-                <Button asChild className="w-full sm:w-auto">
-                  <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/assignments/${nextAssignment.id}` : "#"}>
-                    Commencer
-                  </Link>
-                </Button>
+                <div className="flex-shrink-0 w-full md:w-auto">
+                  <Button asChild className="w-full md:w-auto">
+                    <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/assignments/${nextAssignment.id}` : "#"}>
+                      Commencer
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -246,163 +340,265 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
         {/* Grille principale */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Cours récents */}
-          <Card>
+          <Card className="rounded-2xl shadow-sm">
             <CardHeader>
-              <CardTitle>Cours récents</CardTitle>
-              <CardDescription>
-                Continuez votre apprentissage
-              </CardDescription>
+              <div className="flex items-center justify-between w-full">
+                <div>
+                  <CardTitle>Cours de la classe</CardTitle>
+                  <CardDescription>Vue synthétique des cours de cette classe et de votre progression</CardDescription>
+                </div>
+                <div className="hidden sm:flex items-center gap-2">
+                  <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/courses` : '#'}>
+                    <Button variant="ghost" size="sm" className="hidden md:inline-flex">
+                      <BookOpen className="h-4 w-4 mr-2" />
+                      Voir tous
+                    </Button>
+                  </Link>
+                </div>
+              </div>
             </CardHeader>
+
             <CardContent>
-              <div className="space-y-4 overflow-x-auto max-h-96 pr-2">
-                {recentCourses.length === 0 && (
-                  <div className="text-muted-foreground text-sm">Aucun cours récent.</div>
-                )}
-                {recentCourses.map(
-                  (course: any, index: number) => (
-                    <Link
-                      key={course.id ?? index}
-                      href={
-                        enrollment
-                          ? `/classes-virtuelles/${enrollment.classroomId}/courses/${course.id}`
-                          : "#"
-                      }
-                      className="block"
-                    >
-                      <div
-                        className="flex p-3 bg-muted/30 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-colors cursor-pointer"
-                      >
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mr-3 flex-shrink-0">
-                          <span className="font-bold">{index + 1}</span>
+              {totalCourses === 0 ? (
+                <div className="py-8 text-center">
+                  <div className="text-muted-foreground mb-3">Aucun cours disponible pour cette classe.</div>
+                  <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/courses` : '#'}>
+                    <Button>Voir les cours</Button>
+                  </Link>
+                </div>
+              ) : (
+                <div>
+                  {/* Chapter-level KPIs: compute chapters per class and user progress at chapter level */}
+                  {
+                    // fetch chapters and compute per-course chapter counts
+                  }
+                  <div>
+                    <div className="mb-3">
+                      <div className="text-sm text-muted-foreground">Statistiques basées sur les chapitres</div>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                      {/* Compact KPI cards: icon + number + label */}
+                      <div className="flex items-center gap-3 p-2 rounded-lg bg-white/95 dark:bg-zinc-900/75 border border-primary/6">
+                        <div className="w-10 h-10 flex items-center justify-center rounded-md bg-primary/10 text-primary">
+                          <BookOpen className="w-5 h-5" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-medium mb-1 truncate">{course.title}</h3>
-                          <p className="text-sm text-muted-foreground line-clamp-1">{course.description}</p>
-                          <div className="mt-2 flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-xs text-muted-foreground">
-                              {new Date(course.updatedAt).toLocaleDateString("fr-FR", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric"
-                              })}
-                            </span>
-                          </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold">{(() => {
+                            try { return Object.values(chapterCounts || {}).reduce((a:number,b:any)=>a+(b||0),0); } catch { return 0; }
+                          })()}</div>
+                          <div className="text-xs text-muted-foreground">Chapitres totaux</div>
                         </div>
                       </div>
-                    </Link>
-                  )
-                )}
-                {recentCourses.length > 4 && (
-                  <div className="flex justify-center mt-2">
-                    <Button variant="ghost" size="icon" className="rounded-full">
-                      <ChevronDown className="h-5 w-5" />
-                    </Button>
+
+                      <div className="flex items-center gap-3 p-2 rounded-lg bg-white/95 dark:bg-zinc-900/75 border border-primary/6">
+                        <div className="w-10 h-10 flex items-center justify-center rounded-md bg-amber-50 text-amber-600">
+                          <Eye className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-amber-600">{(() => { try { return chaptersWatched || 0; } catch { return 0; } })()}</div>
+                          <div className="text-xs text-muted-foreground">Regardés</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 p-2 rounded-lg bg-white/95 dark:bg-zinc-900/75 border border-primary/6">
+                        <div className="w-10 h-10 flex items-center justify-center rounded-md bg-green-50 text-green-600">
+                          <CheckCircle className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-green-600">{(() => { try { return chaptersCompleted || 0; } catch { return 0; } })()}</div>
+                          <div className="text-xs text-muted-foreground">Terminés</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 p-2 rounded-lg bg-white/95 dark:bg-zinc-900/75 border border-primary/6">
+                        <div className="w-10 h-10 flex items-center justify-center rounded-md bg-destructive/10 text-destructive">
+                          <Clock className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-destructive">{(() => { try { return Math.max(0, (Object.values(chapterCounts || {}).reduce((a:number,b:any)=>a+(b||0),0) || 0) - (chaptersCompleted || 0)); } catch { return 0; } })()}</div>
+                          <div className="text-xs text-muted-foreground">Restants</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mb-3 flex items-center gap-4">
+                      <div className="flex-1">
+                        <div className="text-xs text-muted-foreground">Progression globale (chapitres)</div>
+                        <div className="text-lg font-bold">{(() => { try { return overallChapterPercent || 0; } catch { return 0; } })()}%</div>
+                        <div className="w-full bg-muted/10 rounded-full h-2 mt-2 overflow-hidden">
+                          <div className="h-2 bg-primary" style={{ width: `${overallChapterPercent || 0}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="w-48 text-right text-xs text-muted-foreground">
+                        <div>Basé sur chapitres regardés/terminés</div>
+                      </div>
+                    </div>
                   </div>
-                )}
-                <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/courses` : "#"}>
-                  <Button className="w-full mt-2">
-                    <BookOpen className="h-4 w-4 mr-2" />
-                    Voir Tous les Cours
-                  </Button>
-                </Link>
-              </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 
           {/* Devoirs à rendre */}
-          <Card>
+          <Card className="rounded-2xl shadow-sm">
             <CardHeader>
-              <CardTitle>Devoirs à rendre</CardTitle>
-              <CardDescription>
-                Prochaines échéances
-              </CardDescription>
+              <div className="flex items-start justify-between w-full">
+                <div>
+                  <CardTitle>Devoirs à rendre</CardTitle>
+                  <CardDescription>Priorités & échéances — vue synthétique</CardDescription>
+                </div>
+                <div className="hidden sm:flex items-center gap-2">
+                  <Link href="/user/assignments">
+                    <Button variant="ghost" size="sm">Voir tous</Button>
+                  </Link>
+                </div>
+              </div>
             </CardHeader>
+
             <CardContent>
-              <div className="space-y-4 overflow-x-auto max-h-96 pr-2">
+              <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
                 {assignmentsToDo.length === 0 && (
                   <div className="text-muted-foreground text-sm">Aucun devoir à rendre.</div>
                 )}
+
+                {/* Compact assignment rows */}
                 {assignmentsToDo.map((assignment: any, idx: number) => {
                   const due = new Date(assignment.dueDate);
                   const now = new Date();
                   const diff = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                  // compute urgency color and small time-progress (from createdAt -> dueDate)
+                  const created = assignment.createdAt ? new Date(assignment.createdAt) : null;
+                  const totalMs = created ? Math.max(1, due.getTime() - created.getTime()) : null;
+                  const elapsedMs = created ? Math.max(0, now.getTime() - created.getTime()) : null;
+                  const timeProgress = totalMs ? Math.min(100, Math.round(((elapsedMs ?? 0) / totalMs) * 100)) : 0;
+                  const urgent = diff <= 2;
+                  const pillClass = urgent ? 'bg-destructive/10 text-destructive' : 'bg-primary/6 text-primary';
+
                   return (
-                    <div key={assignment.id} className="p-4 bg-muted/30 rounded-lg border border-border flex flex-col">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-medium">{assignment.title}</h3>
-                        <Badge variant={diff <= 2 ? "destructive" : "default"}>
-                          {diff > 0 ? `${diff} jour${diff > 1 ? "s" : ""} restant${diff > 1 ? "s" : ""}` : "Dernier jour"}
-                        </Badge>
+                    <div key={assignment.id} className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${urgent ? 'ring-1 ring-destructive/10' : 'hover:bg-primary/5'}`}>
+                      <div className={`w-1.5 h-12 rounded-full ${urgent ? 'bg-destructive' : 'bg-primary/50'} flex-shrink-0`} />
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <div className="font-medium text-sm truncate">{assignment.title}</div>
+                              <span className={`text-[12px] px-2 py-0.5 rounded-full ${pillClass}`}>{diff > 0 ? `${diff}j` : 'Dernier jour'}</span>
+                            </div>
+                            <div className="text-xs text-muted-foreground line-clamp-1 mt-1">{assignment.description || 'Pas de description'}</div>
+                          </div>
+
+                          <div className="flex-shrink-0 text-right">
+                            <div className="text-xs text-muted-foreground">Échéance</div>
+                            <div className="text-sm font-semibold">{due.toLocaleDateString('fr-FR')}</div>
+                          </div>
+                        </div>
+
+                        <div className="mt-2 flex items-center gap-3">
+                          <div className="flex-1">
+                            <div className="w-full bg-muted/10 rounded-full h-2">
+                              <div className="h-2 bg-primary" style={{ width: `${timeProgress}%` }} />
+                            </div>
+                          </div>
+                          <div className="w-24 text-right text-xs text-muted-foreground">Temps écoulé: {timeProgress}%</div>
+                        </div>
                       </div>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        {assignment.description}
-                      </p>
-                      <Button variant="outline" className="w-full" asChild>
-                        <Link
-                          href={
-                            enrollment
-                              ? `/classes-virtuelles/${enrollment.classroomId}/assignments/${assignment.id}`
-                              : "#"
-                          }
-                        >
-                          Commencer
-                        </Link>
-                      </Button>
+
+                      <div className="flex-shrink-0">
+                        <Button asChild size="sm" variant={urgent ? 'destructive' : 'outline'}>
+                          <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/assignments/${assignment.id}` : '#'}>Ouvrir</Link>
+                        </Button>
+                      </div>
                     </div>
                   );
                 })}
-                {assignmentsToDo.length > 4 && (
+
+                {assignmentsToDo.length > 6 && (
                   <div className="flex justify-center mt-2">
                     <Button variant="ghost" size="icon" className="rounded-full">
                       <ChevronDown className="h-5 w-5" />
                     </Button>
                   </div>
                 )}
-                <Link href="/user/assignments">
-                  <Button className="w-full mt-2">
-                    <FileText className="h-4 w-4 mr-2" />
-                    Voir Tous les Devoirs
-                  </Button>
-                </Link>
               </div>
             </CardContent>
           </Card>
 
-          {/* Chat de classe */}
-          <Card>
+          {/* Chat de classe (redesigned) */}
+          <Card className="rounded-2xl shadow-sm">
             <CardHeader>
-              <CardTitle>Chat de Classe</CardTitle>
-              <CardDescription>
-                Discussions récentes
-              </CardDescription>
+              <div className="flex items-start justify-between w-full">
+                <div>
+                  <CardTitle>Chat de classe</CardTitle>
+                  <CardDescription>Discussions récentes</CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="text-xs text-muted-foreground">{recentMessages.length} message{recentMessages.length > 1 ? 's' : ''}</div>
+                  {/* unread badge if any (server may set a flag on messages) */}
+                  {recentMessages.some((m:any)=>m.unread) && (
+                    <div className="inline-flex items-center px-2 py-1 rounded-full bg-destructive/10 text-destructive text-xs font-medium">Nouvel·le·s</div>
+                  )}
+                </div>
+              </div>
             </CardHeader>
+
             <CardContent>
-              <div className="space-y-4 flex flex-col max-h-64 overflow-y-auto pr-2">
+              <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
                 {recentMessages.length === 0 && (
-                  <div className="text-muted-foreground text-sm">Aucun message récent.</div>
+                  <div className="text-muted-foreground text-sm">Aucun message récent. Le chat est silencieux pour le moment.</div>
                 )}
-                {recentMessages.map((msg: any) => (
-                  <div className="flex gap-3" key={msg.id}>
-                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-medium">{msg.authorInitials}</span>
-                    </div>
-                    <div className="flex-grow">
-                      <div className="bg-muted p-3 rounded-lg">
-                        <p className="text-sm">{msg.content}</p>
+
+                {recentMessages.map((msg: any) => {
+                  const isUnread = !!msg.unread;
+                  return (
+                    <div
+                      className={`flex gap-3 items-start p-2 rounded-lg transition-colors ${isUnread ? 'bg-destructive/6 ring-1 ring-destructive/10' : 'hover:bg-primary/5'}`}
+                      key={msg.id}
+                      aria-live={isUnread ? 'polite' : undefined}
+                    >
+                      <div className="flex-shrink-0">
+                        <div className={`h-10 w-10 rounded-full flex items-center justify-center text-sm font-semibold ${isUnread ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'}`}>
+                          {msg.authorInitials || (msg.authorName ? msg.authorName.split(' ').map((s:string)=>s[0]).slice(0,2).join('') : '?')}
+                        </div>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {msg.authorName} • {msg.time}
-                      </p>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <div className="text-sm font-semibold truncate">{msg.authorName || 'Anonyme'}</div>
+                              {msg.authorRole && (
+                                <div className="text-[11px] px-2 py-0.5 rounded-full bg-muted/10 text-muted-foreground">{msg.authorRole}</div>
+                              )}
+                              {isUnread && <div className="ml-1 text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive font-medium">Non lu</div>}
+                            </div>
+                            <div className="text-sm text-slate-700 dark:text-slate-200 mt-1 leading-snug line-clamp-2">{msg.content}</div>
+                          </div>
+
+                          <div className="flex-shrink-0 text-right text-xs text-muted-foreground">
+                            <div>{msg.time}</div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
-                <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/chat` : "#"}>
-                  <Button className="w-full mt-2">
-                    <MessageSquare className="h-4 w-4 mr-2" />
-                    Ouvrir le Chat
+                  );
+                })}
+
+                <div className="flex gap-2 mt-2">
+                  <Button asChild className="flex-1">
+                    <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/chat` : '#'}>
+                      <MessageSquare className="h-4 w-4 mr-2" />
+                      Ouvrir le chat
+                    </Link>
                   </Button>
-                </Link>
+
+                  <Button asChild variant="outline" className="w-36">
+                    <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/chat#compose` : '#'}>
+                      Nouveau message
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>

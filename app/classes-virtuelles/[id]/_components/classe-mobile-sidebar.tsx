@@ -2,7 +2,7 @@ import { Menu } from "lucide-react";
 import {
   Sheet,
   SheetContent,
-  SheetTrigger
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import { VirtualClassSidebar } from "./classe-sidebar";
 import { useParams } from "next/navigation";
@@ -13,13 +13,20 @@ export const ClasseMobileSidebar = () => {
   const classroomId = typeof params?.id === "string" ? params.id : Array.isArray(params?.id) ? params.id[0] : "";
 
   return (
-    <Sheet>
-      <SheetTrigger className="md:hidden pr-4 hover:opacity-75 transition">
-        <Menu />
-      </SheetTrigger>
-      <SheetContent side="left" className="p-0 bg-primary/10 w-64 bg-red-500">
-        <VirtualClassSidebar classroomId={classroomId} />
-      </SheetContent>
-    </Sheet>
+    <div className="md:hidden">
+      <Sheet>
+        <SheetTrigger className="pr-2">
+          <button className="p-3 rounded-md bg-primary/10 text-primary shadow-sm">
+            <Menu className="w-6 h-6" />
+          </button>
+        </SheetTrigger>
+        <SheetContent
+          side="left"
+          className="p-0"
+        >
+          <VirtualClassSidebar classroomId={classroomId} mobile={true} />
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 };

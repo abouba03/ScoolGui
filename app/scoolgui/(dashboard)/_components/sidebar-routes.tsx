@@ -25,6 +25,7 @@ import { SidebarItem } from "./sidebar-item";
 import { usePathname } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { SidebarDropdownItem } from "./SidebarDropdownItem";
+import { SheetClose } from "@/components/ui/sheet";
 
 // ✅ Typage local
 interface RouteItem {
@@ -43,19 +44,6 @@ const guestRoutes: RouteItem[] = [
   { icon: Layout, label: "Accueil", href: "/scoolgui/accueil" },
   { icon: LibraryBig, label: "Mes cours", href: "/scoolgui/my-courses" },
   { icon: School, label: "Classe Virtuelle", href: "/scoolgui/classes-virtuelles" },
-  // {
-  //   icon: School,
-  //   label: "Classe Virtuelle",
-  //   subItems: [
-  //     { label: "Tableau de Bord", href: "/scoolgui/classes-virtuelles/dashboard", icon:CornerDownRight },
-  //     { label: "Ma Classe", href: "/scoolgui/classes-virtuelles/", icon: CornerDownRight },
-  //     { label: "Mes Cours", href: "/scoolgui/classes-virtuelles/courses", icon:CornerDownRight  },
-  //     { label: "Mes Devoirs", href: "/scoolgui/classes-virtuelles/assignments", icon:CornerDownRight  },
-  //     { label: "Chat de Classe", href: "/scoolgui/classes-virtuelles/chat", icon:CornerDownRight  },
-  //     { label: "Défis et Classement", href: "/scoolgui/classes-virtuelles/challenges", icon:CornerDownRight  },
-  //     { label: "Mentor IA", href: "/scoolgui/classes-virtuelles/mentor", icon: CornerDownRight },
-  //   ],
-  // },
   { icon: Trophy, label: "Tableau de Scores", href: "/scoolgui/ranking" },
   { icon: ClipboardList, label: "Examens", href: "/scoolgui/tests" },
   { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" },
@@ -79,7 +67,7 @@ const adminRoutes: RouteItem[] = [
 ];
 
 // ✅ Composant principal
-export const SidebarRoutes = () => {
+export const SidebarRoutes = ({ closeOnNavigate = false, mobile = false }: { closeOnNavigate?: boolean, mobile?: boolean }) => {
   const pathname = usePathname();
   const { user } = useUser();
 
@@ -100,24 +88,31 @@ export const SidebarRoutes = () => {
     <div className="flex flex-col w-full">
       {routes.map((route) => {
         if (route.subItems) {
-          return (
+          const elem = (
+            // @ts-ignore - pass mobile styling flag to child for larger touch targets on mobile sheet
             <SidebarDropdownItem
               key={route.label}
               icon={route.icon}
               label={route.label}
               subItems={route.subItems}
+              mobile={mobile}
             />
           );
+          return closeOnNavigate ? <SheetClose asChild key={route.label}>{elem}</SheetClose> : elem;
         }
 
-        return (
+        const elem = (
+          // @ts-ignore - intentionally forwarding mobile flag to adjust sizes inside the sheet
           <SidebarItem
             key={route.href}
             icon={route.icon}
             label={route.label}
             href={route.href!}
+            mobile={mobile}
           />
         );
+
+        return closeOnNavigate ? <SheetClose asChild key={route.href}>{elem}</SheetClose> : elem;
       })}
     </div>
   );

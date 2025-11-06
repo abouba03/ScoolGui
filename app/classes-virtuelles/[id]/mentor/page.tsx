@@ -1,39 +1,20 @@
-// page.tsx (Server Component)
+// Mentor IA landing page (Server Component)
 import { getCurrentUser } from "@/lib/utils/auth";
-import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
-import RedirectPayment from "../_components/redirect-payement";
-import MentorPageClient from "./_components/MentorPageClient";
-import { getActualStatus } from "@/lib/utils/enrollment-status";
+import MentorIntroClient from "./_components/MentorIntroClient";
 
 export default async function MentorPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+  // await params to avoid sync-dynamic-apis warnings in some runtimes
+  const { id } = (await Promise.resolve(params)) as { id: string };
   const user = await getCurrentUser();
-  if (!user) return null;
-  const enrollment = await getUserEnrollment();
 
-  // Vérification d'accès à la classe
-  if (!enrollment || enrollment.VirtualClassroom.id !== id) {
-    return <RedirectPayment />;
-  }
-
-  // Vérifier le statut réel de l'abonnement
-  const actualStatus = getActualStatus(enrollment);
-  
-  if (actualStatus !== "ACTIVE") {
-    return <RedirectPayment />;
-  }
-
-  // Passez les infos nécessaires à MentorPageClient
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10">
-      <MentorPageClient
-        user={{
-          id: user.id,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-        }}
-      />
+    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <MentorIntroClient
+          user={user ? { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email } : null}
+          classroomId={id}
+        />
+      </div>
     </div>
-  );
+  )
 }

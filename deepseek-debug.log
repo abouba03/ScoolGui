@@ -1,0 +1,108 @@
+[2025-10-27T13:46:54.940Z] prompt length=2426
+[2025-10-27T13:48:00.480Z] prompt length=3145
+[2025-10-27T13:48:12.500Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T13:48:23.814Z] prompt length=3381
+[2025-10-27T13:48:35.828Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T14:15:28.488Z] prompt length=3617
+[2025-10-27T14:15:40.515Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T14:15:40.523Z] used local fallback study plan for message length=63
+[2025-10-27T14:28:24.085Z] prompt length=4606
+[2025-10-27T14:40:20.293Z] prompt length=9441
+[2025-10-27T15:30:15.439Z] prompt length=6644
+[2025-10-27T15:30:34.522Z] prompt length=7291
+[2025-10-27T15:31:33.817Z] prompt length=8137
+[2025-10-27T17:01:08.028Z] prompt length=6673
+[2025-10-27T17:01:52.379Z] prompt length=7474
+[2025-10-27T17:07:37.150Z] prompt length=8135
+[2025-10-27T17:16:52.764Z] prompt length=6684
+[2025-10-27T17:30:31.621Z] debug summarized courses for classId=undefined count=8 ids=["7efe194e-8585-43af-b284-e2f614ed8190","9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","910a4339-5eb4-4562-8693-e3fd9a3b6fba","a6f0e762-24fd-491e-b8ff-aeb9776d8b85"]
+[2025-10-27T17:30:31.629Z] prompt length=6691
+[2025-10-27T17:37:07.065Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T17:37:07.075Z] prompt length=7220
+[2025-10-27T17:38:19.531Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T17:38:19.534Z] prompt length=7881
+[2025-10-27T17:39:40.449Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T17:39:40.451Z] prompt length=8683
+[2025-10-27T17:39:52.461Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T17:39:52.462Z] used local fallback study plan for message length=39
+[2025-10-27T17:49:51.011Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T17:49:51.014Z] prompt length=9545
+[2025-10-27T17:52:16.498Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T17:52:16.506Z] prompt length=10355
+[2025-10-27T17:52:28.519Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T17:52:28.520Z] used local fallback study plan for message length=3
+[2025-10-27T17:54:38.716Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T17:54:38.725Z] prompt length=11053
+[2025-10-27T18:09:56.853Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:09:56.858Z] prompt length=7219
+[2025-10-27T18:10:32.357Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:10:32.359Z] prompt length=7935
+[2025-10-27T18:10:44.368Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T18:10:44.370Z] used safe course-list fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T18:12:18.191Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:12:18.193Z] prompt length=8858
+[2025-10-27T18:15:15.945Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:15:15.946Z] prompt length=9685
+[2025-10-27T18:15:27.948Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T18:15:27.949Z] used safe course-list fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T18:30:01.965Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:30:01.967Z] prompt length=11185
+[2025-10-27T18:30:18.640Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:30:18.641Z] prompt length=11625
+[2025-10-27T18:30:42.406Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:30:42.415Z] prompt length=11625
+[2025-10-27T18:31:12.274Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:31:12.275Z] prompt length=11653
+[2025-10-27T18:33:27.555Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:33:27.556Z] prompt length=11666
+[2025-10-27T18:34:23.530Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:34:23.531Z] prompt length=11659
+[2025-10-27T18:35:27.080Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:35:27.081Z] prompt length=11639
+[2025-10-27T18:36:49.508Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:36:49.509Z] prompt length=11689
+[2025-10-27T18:36:57.517Z] replaced unrelated model reply with clarifying question for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T18:38:02.997Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:38:02.998Z] prompt length=11696
+[2025-10-27T18:39:25.900Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:39:25.901Z] prompt length=11625
+[2025-10-27T18:51:11.107Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:51:11.109Z] prompt length=8203
+[2025-10-27T18:51:23.125Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T18:51:23.126Z] used clarifying-question fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T18:52:21.857Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:52:21.858Z] prompt length=8794
+[2025-10-27T18:57:33.763Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:57:33.765Z] prompt length=8189
+[2025-10-27T18:57:45.779Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T18:57:45.780Z] used clarifying-question fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T18:58:31.765Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T18:58:31.765Z] prompt length=8470
+[2025-10-27T19:22:57.492Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T19:22:57.494Z] prompt length=9233
+[2025-10-27T19:28:05.076Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T19:28:05.080Z] prompt length=8224
+[2025-10-27T19:28:17.104Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T19:28:17.106Z] used clarifying-question fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T19:28:50.235Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T19:28:50.236Z] prompt length=8501
+[2025-10-27T19:29:02.252Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T19:29:02.254Z] used clarifying-question fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T19:29:31.864Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T19:29:31.866Z] prompt length=8768
+[2025-10-27T19:29:43.883Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T19:29:43.885Z] used clarifying-question fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-27T20:12:13.282Z] debug summarized courses for classId=0335a0db-a1e5-4576-88ca-a2684d9dea89 count=8 ids=["9608fb74-c6e5-417b-9284-d9e86446c7c9","37e467bf-0f61-4d35-9dd8-ee3a335c3347","969c9a95-c5f4-4231-9e8b-239467b0f168","af3a9338-d673-4eaf-8e45-c52f92914ef5","baab4c05-df5c-4796-a5f4-2d21fb3e2058","a6f0e762-24fd-491e-b8ff-aeb9776d8b85","e71df23c-bd74-43e9-bdec-7cc939b1e068","c9dce413-1fb5-4351-832b-197d0cd7009f"]
+[2025-10-27T20:12:13.284Z] prompt length=8181
+[2025-10-27T20:12:25.312Z] callDeepSeek failed or timed out: Error: DeepSeek overall timeout
+[2025-10-27T20:12:25.315Z] used clarifying-question fallback for class 0335a0db-a1e5-4576-88ca-a2684d9dea89
+[2025-10-28T12:59:40.493Z] DeepSeek prompt length=9157
+[2025-10-28T13:14:42.102Z] DeepSeek prompt length=9857
+[2025-10-28T13:39:05.689Z] DeepSeek prompt length=9850
+[2025-10-28T13:40:23.837Z] DeepSeek prompt length=11468
+[2025-10-28T13:42:27.046Z] DeepSeek prompt length=13212
+[2025-10-28T13:51:09.859Z] DeepSeek prompt length=14926
+[2025-10-28T13:53:40.242Z] DeepSeek prompt length=17955
+[2025-10-28T14:12:32.864Z] DeepSeek prompt length=9864
+[2025-10-28T14:16:19.179Z] DeepSeek prompt length=11687
+[2025-10-28T14:19:13.291Z] DeepSeek prompt length=13435

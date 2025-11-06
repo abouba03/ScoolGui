@@ -12,15 +12,20 @@ const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
     });
   
     return (
-        <div className="h-full">
-            <div className="h-[5px] bg-blue-400 md:pl-56 fixed inset-y-0 w-full">
+        <div className="min-h-screen bg-background text-foreground">
+            {/* Navbar: fixed at top */}
+            <header className="fixed top-0 left-0 right-0 h-[72px] z-40 bg-transparent">
                 <Navbar userId={user?.id} /> {/* Ici on passe userId */}
-            </div>
-            <div className="hidden md:flex h-full w-56 flex-col fixed inset-y-0 z-50">
+            </header>
+
+            {/* Sidebar: fixed under the navbar on md+ */}
+            <div className="hidden md:block fixed top-[72px] left-0 bottom-0 z-30">
                 <Sidebar />
             </div>
-            <main className="md:pl-56 pt-[80px] h-full">
-                {children}
+
+            {/* Main content: add left margin on md to account for sidebar width and top padding for navbar */}
+            <main className="pt-[72px] md:ml-64 lg:ml-72">
+                <div className="min-h-[calc(100vh-72px)]">{children}</div>
             </main>
         </div>
     );

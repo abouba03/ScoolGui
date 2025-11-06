@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import DOMPurify from "dompurify";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import "quill/dist/quill.snow.css";
 
 interface QuillViewerProps {
   html: string;
@@ -34,12 +35,15 @@ const QuillViewer = ({ html, className }: QuillViewerProps) => {
     });
   }, [html]);
 
+  const sanitized = DOMPurify.sanitize(html || "<p>Contenu vide</p>", {
+    ADD_ATTR: ["class", "data-value"],
+  });
+
   return (
-    <div
-      ref={containerRef}
-      className={`prose dark:prose-invert max-w-none whitespace-pre-wrap break-words ${className || ""}`}
-      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html || "<p>Contenu vide</p>") }}
-    />
+    <div ref={containerRef} className={`prose dark:prose-invert max-w-none whitespace-pre-wrap break-words ${className || ""}`}>
+      {/* Wrap the HTML in a .ql-editor container so CSS rules targeting .ql-editor (lists, alignment, headers) apply */}
+      <div className="ql-editor" dangerouslySetInnerHTML={{ __html: sanitized }} />
+    </div>
   );
 };
 

@@ -10,6 +10,7 @@ import Link from "next/link";
 import { updateCourse } from "@/lib/actions/course";
 import { Badge } from "@/components/ui/badge";
 import Editor from "@/components/editor"; // ✅ chemin à adapter selon ton projet
+import QuillViewer from "@/components/QuillViewer";
 
 interface CourseFormCardProps {
   id: string;
@@ -65,9 +66,9 @@ export default function CourseFormCard({ id, course }: CourseFormCardProps) {
             {isEditing ? (
               <Editor value={editorValue} onChange={setEditorValue} />
             ) : (
-              <div
+              <QuillViewer
+                html={editorValue || "<p></p>"}
                 className="prose dark:prose-invert max-w-none text-sm text-muted-foreground"
-                dangerouslySetInnerHTML={{ __html: editorValue }}
               />
             )}
           </div>

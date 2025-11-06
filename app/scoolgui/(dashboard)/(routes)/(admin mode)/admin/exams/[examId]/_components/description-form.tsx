@@ -12,6 +12,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
 import Editor from "@/components/editor"; // Importation du composant Editor
+import QuillViewer from "@/components/QuillViewer";
 
 interface DescriptionFormProps {
   examId: string;
@@ -61,11 +62,9 @@ export const DescriptionForm = ({ examId, initialData }: DescriptionFormProps) =
         </Button>
       </div>
       {!isEditing && (
-        <div
+        <QuillViewer
+          html={initialData.description || "<p>Aucune description</p>"}
           className={cn("text-sm mt-2", !initialData.description && "text-slate-500 italic")}
-          dangerouslySetInnerHTML={{
-            __html: initialData.description || "Aucune description",
-          }}
         />
       )}
       {isEditing && (

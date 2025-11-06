@@ -1,17 +1,21 @@
-import { Logo } from "./logo";
 import { SidebarRoutes } from "./sidebar-routes";
+import SidebarFooter from "./sidebar-footer";
 
-const Sidebar = () => {
-    return ( 
-        <div className="h-full border-r flex flex-col overflow-y-auto bg-secondary shadow-sm">
-            <div className="h-[65px] pl-6 flex justify-start items-center">
-                <Logo/>
+const Sidebar = ({ mobile = false }: { mobile?: boolean }) => {
+    return (
+        
+        <aside className={mobile ? "flex flex-col w-full h-full border-r bg-gradient-to-b from-white/60 to-gray-50 dark:from-zinc-900 dark:to-zinc-900/80 shadow-sm"
+                                                        : "hidden md:flex md:flex-col md:w-64 lg:w-72 h-full border-r bg-gradient-to-b from-white/60 to-gray-50 dark:from-zinc-900 dark:to-zinc-900/80 shadow-sm"}>
+                    <div className="flex-1 overflow-y-auto pt-1 px-0">
+                        <SidebarRoutes closeOnNavigate={mobile} mobile={mobile} />
+                    </div>
+
+            {/* Profile / actions */}
+            <div className="mt-auto">
+                <SidebarFooter />
             </div>
-            <div className="flex flex-col w-full">
-                <SidebarRoutes/>
-            </div>
-        </div>
-     );
-}
- 
+        </aside>
+    );
+};
+
 export default Sidebar;

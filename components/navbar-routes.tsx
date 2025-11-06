@@ -1,17 +1,17 @@
-//C:\Users\aboub\OneDrive\Desktop\ScoolGui\components\navbar-routes.tsx
 "use client";
 
-import { currentUser, useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LogOut,
   Shield,
   Settings,
   User,
-  ArrowLeft,
   BarChart,
   Home,
   TrophyIcon,
+  SunIcon,
+  MoonIcon,
 } from "lucide-react";
 
 import {
@@ -22,19 +22,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ModeToggle } from "./mode-toggle";
-import { MobileSidebar } from "@/app/scoolgui/(dashboard)/_components/mobile-sidebar";
+import { useTheme } from "next-themes";
 
 interface NavbarRoutesProps {
   userId?: string;
 }
 
-const teacherEmails = [
-  "abouba1703@gmail.com",
-  // "inacioraimundodev@gmail.com",
-];
+const teacherEmails = ["abouba1703@gmail.com"];
 
-export const NavbarRoutes = ({ userId }: { userId?: string }) => {
+export const NavbarRoutes = ({ userId }: NavbarRoutesProps) => {
   const pathname = usePathname();
   const { signOut } = useAuth();
   const { user } = useUser();
@@ -50,111 +46,69 @@ export const NavbarRoutes = ({ userId }: { userId?: string }) => {
   const isAdminPage = pathname?.startsWith("/scoolgui/admin/");
   const isTeacherPage = pathname?.startsWith("/scoolgui/teacher");
   const isAdmin = userEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-  
+
+  const { setTheme, resolvedTheme } = useTheme();
 
   return (
-    <div className="fixed top-0 left-0 w-full bg-secondary z-50 border-b shadow-sm">
-      <div className="flex items-center justify-between px-6 py-3 ">
-        {/* Zone gauche (vide ou logo plus tard) */}
-        {/* Mobile Sidebar */}
-        <div className="md:hidden">
-          <MobileSidebar />
-        </div>
-        <div />
+    <div className="flex items-center gap-x-3 px-8">
 
-        {/* Zone droite */}
-        <div className="flex items-center gap-x-3">
-          {/* Switch Prof/Étudiant */}
+
+      {/* Settings */}
+      <DropdownMenu>
+        <DropdownMenuTrigger className="flex items-center" aria-label="Paramètres">
+          <Settings className="h-6 w-6 hover:opacity-60 transition" />
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent align="end" className="mt-3 text-sm w-56 rounded-md shadow-lg bg-primary/10 backdrop-blur-md">
+          <DropdownMenuLabel>Paramètres</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+
+          {/* Teacher mode */}
           {!isAdminPage && isTeacher && (
-            <button
-              className="flex items-center px-3 py-1.5 text-sm font-medium text-primary hover:opacity-50 transition"
-              onClick={() =>
-                router.push(
-                  isTeacherPage
-                    ? "/scoolgui/accueil"
-                    : "/scoolgui/teacher/courses"
-                )
-              }
+            <DropdownMenuItem
+              className="flex gap-2 items-center"
+              onClick={() => router.push(isTeacherPage ? "/scoolgui/accueil" : "/scoolgui/teacher/courses")}
             >
-              <BarChart className="w-4 h-4 mr-2" />
-              {isTeacherPage ? "Sortir" : "Mode Prof"}
-            </button>
+              <BarChart className="w-4 h-4" />
+              <span className="truncate text-sm">{isTeacherPage ? "Quitter le mode prof" : "Activer le mode prof"}</span>
+            </DropdownMenuItem>
           )}
 
-          {/* Sortir Admin */}
-          {isAdminPage && (
-            <button
-              className="flex items-center px-3 py-1.5 text-sm font-medium border rounded-md hover:opacity-50 transition"
-              onClick={() => router.push("/scoolgui/accueil")}
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Sortir
-            </button>
+          {/* Admin */}
+          {isAdmin && !isAdminPage && (
+            <DropdownMenuItem className="flex gap-2 items-center" onClick={() => router.push("/scoolgui/admin/virtual-classrooms")}>
+              <Shield className="w-4 h-4" />
+              <span className="truncate text-sm">Admin Dashboard</span>
+            </DropdownMenuItem>
           )}
 
-          <button
-            className="hover:opacity-50 rounded-md p-1.5 transition"
-            onClick={() => router.push("/scoolgui/accueil")}
-            title="Page d’accueil"
-          >
-            <Home className="w-6 h-6 transition" />
-          </button>
+          {/* Profile */}
+          <DropdownMenuItem className="flex gap-2 items-center" onClick={() => router.push("/scoolgui/profile")}>
+            <User className="w-4 h-4" />
+            <span className="truncate text-sm">Mon Profil</span>
+          </DropdownMenuItem>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center">
-              <Settings className="h-6 w-6 hover:opacity-50 transition" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="mt-4 text-sm w-52 rounded-md shadow-lg bg-primary/10 backdrop-blur-md"
-            >
-              <DropdownMenuLabel>Paramètres</DropdownMenuLabel>
-              <DropdownMenuSeparator />
+          <DropdownMenuItem className="flex gap-2 items-center" onClick={() => { if (userId) router.push(`/scoolgui/profile/${userId}`); }}>
+            <TrophyIcon className="w-4 h-4" />
+            <span className="truncate text-sm">Mes Scores</span>
+          </DropdownMenuItem>
 
-              {/* Admin */}
-              {isAdmin &&
-                !isAdminPage && (
-                  <DropdownMenuItem
-                    className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
-                    onClick={() => router.push("/scoolgui/admin/virtual-classrooms")}
-                  >
-                    <Shield className="w-4 h-4" />
-                    Admin Dashboard
-                  </DropdownMenuItem>
-                )}
+          <DropdownMenuSeparator />
 
-              {/* Profil */}
-              <DropdownMenuItem
-                className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
-                onClick={() => router.push("/scoolgui/profile")}
-              >
-                <User className="w-4 h-4" />
-                Mon Profil
-              </DropdownMenuItem>
+          {/* Theme toggle */}
+          <DropdownMenuItem className="flex items-center gap-2" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+            {resolvedTheme === "dark" ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
+            <span className="truncate text-sm">{resolvedTheme === "dark" ? "Désactiver le mode sombre" : "Activer le mode sombre"}</span>
+          </DropdownMenuItem>
 
-              <DropdownMenuItem
-                className="flex gap-2 items-center cursor-pointer hover:bg-secondary"
-                onClick={() => {
-                  if (userId) router.push(`/scoolgui/profile/${userId}`);
-                }}
-              >
-                <TrophyIcon className="w-4 h-4" />
-                Mes Scores
-              </DropdownMenuItem>
+          <DropdownMenuSeparator />
 
-              {/* Déconnexion */}
-              <DropdownMenuItem
-                onClick={handleSignOut}
-                className="flex gap-2 items-center text-red-500 cursor-pointer hover:bg-secondary"
-              >
-                <LogOut className="w-4 h-4" />
-                Déconnexion
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <ModeToggle />
-        </div>
-      </div>
+          <DropdownMenuItem onClick={handleSignOut} className="flex gap-2 items-center text-red-500">
+            <LogOut className="w-4 h-4" />
+            <span className="truncate text-sm">Déconnexion</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };

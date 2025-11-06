@@ -1,0 +1,44 @@
+
+[2025-10-23T12:40:25.623Z] Upstream error 400 for https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyCMGM69QOvDCFRNpl45iWZNxEL9Ib8ivWk
+REQUEST BODY: {"contents":[{"parts":[{"text":"\nGénère un quiz pédagogique de 12 questions sur le chapitre suivant d'un cours.\nCours : \"Histoire\"\nClasse : \"\"\nChapitre : \"La Révolution industrielle en Angleterre\"\nDescription du chapitre : \" \"\n\nLe quiz doit contenir un mélange de :\n- QCM (questions à choix multiples, 4 options, 1 bonne réponse)\n- Vrai/Faux\n- Questions à réponse texte courte\n\nLe niveau et la difficulté doivent correspondre à la classe \"\".\n\nFormat de réponse JSON :\n[\n  { \"type\": \"qcm\", \"text\": \"...\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"answer\": \"A\" },\n  { \"type\": \"vrai-faux\", \"text\": \"...\", \"answer\": \"Vrai\" },\n  { \"type\": \"texte\", \"text\": \"...\", \"answer\": \"...\" }\n]\n"}]}]}
+RESPONSE BODY: {
+  "error": {
+    "code": 400,
+    "message": "User location is not supported for the API use.",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+
+[2025-10-23T12:46:20.838Z] Upstream error 400 for https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyCMGM69QOvDCFRNpl45iWZNxEL9Ib8ivWk
+REQUEST BODY: {"contents":[{"parts":[{"text":"\nGénère un quiz pédagogique de 12 questions sur le chapitre suivant d'un cours.\nCours : \"Histoire\"\nClasse : \"\"\nChapitre : \"La Révolution industrielle en Angleterre\"\nDescription du chapitre : \" \"\n\nLe quiz doit contenir un mélange de :\n- QCM (questions à choix multiples, 4 options, 1 bonne réponse)\n- Vrai/Faux\n- Questions à réponse texte courte\n\nLe niveau et la difficulté doivent correspondre à la classe \"\".\n\nFormat de réponse JSON :\n[\n  { \"type\": \"qcm\", \"text\": \"...\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"answer\": \"A\" },\n  { \"type\": \"vrai-faux\", \"text\": \"...\", \"answer\": \"Vrai\" },\n  { \"type\": \"texte\", \"text\": \"...\", \"answer\": \"...\" }\n]\n"}]}]}
+RESPONSE BODY: {
+  "error": {
+    "code": 400,
+    "message": "User location is not supported for the API use.",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+
+[2025-10-23T12:46:43.157Z] Upstream error 400 for https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyCMGM69QOvDCFRNpl45iWZNxEL9Ib8ivWk
+REQUEST BODY: {"contents":[{"parts":[{"text":"\nGénère un quiz pédagogique de 12 questions sur le chapitre suivant d'un cours.\nCours : \"Histoire\"\nClasse : \"\"\nChapitre : \"La Révolution industrielle en Angleterre\"\nDescription du chapitre : \" \"\n\nLe quiz doit contenir un mélange de :\n- QCM (questions à choix multiples, 4 options, 1 bonne réponse)\n- Vrai/Faux\n- Questions à réponse texte courte\n\nLe niveau et la difficulté doivent correspondre à la classe \"\".\n\nFormat de réponse JSON :\n[\n  { \"type\": \"qcm\", \"text\": \"...\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"answer\": \"A\" },\n  { \"type\": \"vrai-faux\", \"text\": \"...\", \"answer\": \"Vrai\" },\n  { \"type\": \"texte\", \"text\": \"...\", \"answer\": \"...\" }\n]\n"}]}]}
+RESPONSE BODY: {
+  "error": {
+    "code": 400,
+    "message": "User location is not supported for the API use.",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+
+[2025-10-23T12:52:44.314Z] Upstream error 400 for https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyANvbsFruLWjk_GKN8BtsX0pQmw2YGGxV8
+REQUEST BODY: {"contents":[{"parts":[{"text":"\nGénère un quiz pédagogique de 12 questions sur le chapitre suivant d'un cours.\nCours : \"Histoire\"\nClasse : \"\"\nChapitre : \"La Révolution industrielle en Angleterre\"\nDescription du chapitre : \" \"\n\nLe quiz doit contenir un mélange de :\n- QCM (questions à choix multiples, 4 options, 1 bonne réponse)\n- Vrai/Faux\n- Questions à réponse texte courte\n\nLe niveau et la difficulté doivent correspondre à la classe \"\".\n\nFormat de réponse JSON :\n[\n  { \"type\": \"qcm\", \"text\": \"...\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"answer\": \"A\" },\n  { \"type\": \"vrai-faux\", \"text\": \"...\", \"answer\": \"Vrai\" },\n  { \"type\": \"texte\", \"text\": \"...\", \"answer\": \"...\" }\n]\n"}]}]}
+RESPONSE BODY: {
+  "error": {
+    "code": 400,
+    "message": "User location is not supported for the API use.",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+

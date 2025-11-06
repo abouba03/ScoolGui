@@ -15,14 +15,17 @@ import { prisma } from "@/lib/db";
 import RedirectPayment from "../_components/redirect-payement";
 import { getActualStatus } from "@/lib/utils/enrollment-status";
 
-export default async function CoursesPage({ params }: { params: { id: string } }) {
+type Props = { params: Promise<{ id: string }> };
+
+export default async function CoursesPage({ params }: Props) {
+  const { id } = await params;
   const user = await getCurrentUser();
   if (!user) return null;
 
   const enrollment = await getUserEnrollment();
 
   // ✅ Vérification simplifiée - le composant RedirectPayment gère la logique
-  if (!enrollment || enrollment.VirtualClassroom.id !== params.id) {
+  if (!enrollment || enrollment.VirtualClassroom.id !== id) {
     return <RedirectPayment />;
   }
 
@@ -33,11 +36,18 @@ export default async function CoursesPage({ params }: { params: { id: string } }
     return <RedirectPayment />;
   }
 
-  // Fetch courses with chapters included
-  const courses = await prisma.virtualCourse.findMany({
-    where: { classroomId: enrollment.VirtualClassroom.id },
-    include: { chapters: true },
-  });
+// Fetch courses with title, id, chapters, and description
+const courses = await prisma.virtualCourse.findMany({
+  where: { classroomId: enrollment.VirtualClassroom.id },
+  select: {
+    id: true,
+    title: true,
+    chapters: {
+      select: { id: true }
+    },
+    description: true,
+  },
+});
 
   const courseProgressList = await prisma.courseProgress.findMany({
     where: {

@@ -16,6 +16,7 @@ import { ArrowLeft, FileText, Download, Clock } from "lucide-react";
 import { gradeSubmission } from "@/lib/actions/assignment";
 import { prisma } from "@/lib/db";
 import sanitizeHtml from "sanitize-html";
+import QuillViewer from "@/components/QuillViewer";
 
 interface PageProps {
   params: {
@@ -151,13 +152,22 @@ export default async function AssignmentSubmissionPage({ params }: PageProps) {
                   <div>
                     <h4 className="text-sm font-medium mb-2">Contenu de la Soumission</h4>
                     <div className="bg-muted/40 p-4 rounded-md">
-                      {/* Affichage HTML propre du contenu */}
-                      <div
-                        className="prose dark:prose-invert text-base leading-relaxed"
-                        dangerouslySetInnerHTML={{
-                          __html: sanitizeHtml(submission.content || ""),
-                        }}
-                      />
+                      {/* Affichage HTML propre du contenu via QuillViewer (sanitisation adaptée) */}
+                      {(() => {
+                        const sanitized = sanitizeHtml(submission.content || "", {
+                          allowedAttributes: {
+                            // autoriser class et les data-* (ex: ql-formula data-value)
+                            '*': ['class', 'data-*'],
+                          },
+                        });
+
+                        return (
+                          <QuillViewer
+                            html={sanitized}
+                            className="prose dark:prose-invert text-base leading-relaxed"
+                          />
+                        );
+                      })()}
                     </div>
                   </div>
                   

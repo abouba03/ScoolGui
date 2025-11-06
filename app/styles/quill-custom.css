@@ -45,4 +45,126 @@
     font-size: 1.125rem;
     font-weight: 600;
   }
+
+  /* Ensure Quill headings keep their sizes when rendered inside Tailwind's `prose` container */
+  .prose .ql-editor h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 0.75rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .prose .ql-editor h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 0.6rem;
+    margin-bottom: 0.45rem;
+    line-height: 1.25;
+  }
+
+  .prose .ql-editor h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    margin-bottom: 0.35rem;
+    line-height: 1.3;
+  }
+
+  /* Target Quill header variants and size classes (some builds use p.ql-header or ql-size-*) */
+  .prose .ql-editor p.ql-header,
+  .prose .ql-editor p[class*="ql-header"],
+  .prose .ql-editor [class*="ql-header"],
+  .prose .ql-editor .ql-size-huge,
+  .prose .ql-editor .ql-size-large,
+  .prose .ql-editor .ql-size-small {
+    /* normalize these to heading styles when inside .ql-editor */
+    font-weight: 700;
+  }
+
+  /* Map common size classes to heading sizes */
+  .prose .ql-editor .ql-size-huge { font-size: 1.5rem; }
+  .prose .ql-editor .ql-size-large { font-size: 1.25rem; }
+  .prose .ql-editor .ql-size-small { font-size: .95rem; }
+
+  /* Ensure that paragraphs with ql-header class look like h1/h2 depending on data attribute if present */
+  .prose .ql-editor p.ql-header[data-header="1"] { font-size: 1.5rem; }
+  .prose .ql-editor p.ql-header[data-header="2"] { font-size: 1.25rem; }
+  .prose .ql-editor p.ql-header[data-header="3"] { font-size: 1.125rem; }
   
+  /* More specific selectors for common Quill output examples */
+  .prose .ql-editor h1.ql-align-center,
+  .prose .ql-editor h1[class*="ql-align"],
+  .ql-editor h1.ql-align-center,
+  .ql-editor h1[class*="ql-align"] {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 0.75rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* Fallback: if Quill used <p class="ql-header"> for headings, make them visible */
+  .prose .ql-editor p.ql-header,
+  .ql-editor p.ql-header {
+    display: block;
+    margin: 0.5rem 0;
+  }
+
+/* High-specificity overrides to ensure Quill headings and lists win over Tailwind's `prose` */
+html body .prose .ql-editor h1,
+html body .prose .ql-editor h1[class*="ql-align"],
+html body .ql-editor h1[class*="ql-align"],
+html body .prose .ql-editor p.ql-header[data-header="1"],
+html body .prose .ql-editor .ql-size-huge {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+
+html body .prose .ql-editor h2,
+html body .prose .ql-editor p.ql-header[data-header="2"],
+html body .prose .ql-editor .ql-size-large {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 0.6rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.25;
+}
+
+html body .prose .ql-editor h3,
+html body .prose .ql-editor p.ql-header[data-header="3"],
+html body .prose .ql-editor .ql-size-small {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  margin-bottom: 0.35rem;
+  line-height: 1.3;
+}
+
+/* Center / alignment rules with higher specificity */
+html body .prose .ql-editor h1.ql-align-center,
+html body .prose .ql-editor h2.ql-align-center,
+html body .prose .ql-editor h3.ql-align-center,
+html body .ql-editor .ql-align-center,
+html body .prose .ql-editor p.ql-align-center {
+  text-align: center;
+}
+
+/* Ensure lists inside .prose retain Quill list styles */
+html body .prose .ql-editor ol {
+  list-style-type: decimal;
+  margin-left: 1.25rem;
+  padding-left: 1rem;
+}
+
+html body .prose .ql-editor ul {
+  list-style-type: disc;
+  margin-left: 1.25rem;
+  padding-left: 1rem;
+}
+
+/* If some heading styles are still overridden, these selectors are intended to be the final non-!important fallback. */

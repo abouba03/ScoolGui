@@ -14,7 +14,7 @@ import {
   CalendarCheck,
   Target,
   CheckCircle2,
-  Crown, // <-- Ajoute cette ligne !
+  Crown,
 } from "lucide-react";
 
 export type UserStats = {

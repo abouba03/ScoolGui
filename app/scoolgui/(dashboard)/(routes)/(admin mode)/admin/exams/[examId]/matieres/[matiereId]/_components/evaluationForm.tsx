@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useRouter } from "next/navigation";
 import Editor from "@/components/editor"; // Importation du composant Editor
 import DOMPurify from 'dompurify';
+import QuillViewer from "@/components/QuillViewer";
 
 
 type Evaluation = {
@@ -209,23 +210,21 @@ export const EvaluationForm = ({ examId, matiereId }: { examId: string; matiereI
             {!isEditing && existingEvaluation && (
                 <div className="space-y-4">
                     <h3 className="text-xl font-semibold">Titre : {existingEvaluation.nom}</h3>
-                    <div
-                        className="prose" // Utilisez une classe comme "prose" pour styliser le contenu HTML
-                        dangerouslySetInnerHTML={{
-                            __html: existingEvaluation.description || "Aucune description définie.",
-                        }}
+                    <QuillViewer
+                        html={existingEvaluation.description || "<p>Aucune description définie.</p>"}
+                        className="prose"
                     />
                     <p>Durée : {existingEvaluation.duree} minutes</p>
                     <ul className="space-y-3">
                         {existingEvaluation?.questions?.length ? (
                             existingEvaluation.questions.map((q, idx) => (
                                 <li key={idx} className="border rounded-lg p-4 bg-primary/10">
-                                    <div
-                                        className="prose flex gap-2 flex-col" // Utilisez une classe comme "prose" pour styliser le contenu HTML
-                                        dangerouslySetInnerHTML={{
-                                            __html: `<strong>Question ${idx + 1}:  </strong> ${q.text}`,
-                                        }}
-                                    />
+                                    <div className="prose flex gap-2 flex-col">
+                                        <QuillViewer
+                                            html={`<strong>Question ${idx + 1}:  </strong> ${q.text}`}
+                                            className="prose flex gap-2 flex-col"
+                                        />
+                                    </div>
                                     <p>Type : {q.type}</p>
                                     <p>Points : {q.points}</p>
                                     {q.type === "QCM" && (
@@ -236,7 +235,7 @@ export const EvaluationForm = ({ examId, matiereId }: { examId: string; matiereI
                                                     {q.options.map((opt, optIdx) => (
                                                         <li key={optIdx} className={opt.isCorrect ? "text-green-600" : ""}>
                                                             {/* Affichez le texte de l'option de manière sécurisée */}
-                                                            <div dangerouslySetInnerHTML={{ __html: opt.text || "" }} />
+                                                            <QuillViewer html={opt.text || ""} className="" />
                                                         </li>
                                                     ))}
                                                 </ul>

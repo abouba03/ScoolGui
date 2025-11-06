@@ -18,10 +18,9 @@ export async function getUserEnrollment() {
     include: {
       VirtualClassroom: {
         include: {
-          VirtualCourse: {
-            orderBy: { order: 'asc' },
-            where: { isPublished: true }
-          },
+          // Include related courses and teachers; avoid passing filters/orderBy inside include
+          // which can cause runtime errors depending on Prisma client version.
+          VirtualCourse: true,
           VirtualClassroomTeacher: {
             include: { User: true }
           }

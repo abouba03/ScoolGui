@@ -1,12 +1,15 @@
 import {
   ClerkProvider
 } from '@clerk/nextjs';
+import "quill/dist/quill.snow.css";
+import "katex/dist/katex.min.css";
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { GoogleAnalytics } from '@next/third-parties/google';
 
 import "./globals.css";
+import "./styles/quill-custom.css";
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from 'react-hot-toast';
 

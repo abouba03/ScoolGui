@@ -172,11 +172,25 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Défis et Classement</h1>
-        <p className="text-muted-foreground">
-          Relevez des défis et comparez vos progrès avec vos camarades
-        </p>
+      {/* Hero */}
+      <div className="mb-8">
+        <Card className="relative overflow-hidden p-6 bg-gradient-to-br from-primary/6 to-secondary/4 ring-1 ring-primary/10">
+          <div className="absolute -left-20 -top-20 w-56 h-56 rounded-full opacity-20 bg-primary/20 blur-3xl" />
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Défis & Classement</h1>
+              <p className="mt-2 text-sm text-muted-foreground max-w-xl">Relevez des défis, gagnez des récompenses et comparez vos progrès avec la classe. C'est fun, court et efficace.</p>
+              <div className="mt-4 flex gap-3 flex-wrap">
+                <a href={`?all=1`} className="inline-flex items-center px-4 py-2 rounded-md bg-primary text-white font-semibold shadow-sm hover:opacity-95">Voir tous les challenges</a>
+                <button className="inline-flex items-center px-4 py-2 rounded-md border border-primary/10 text-muted-foreground bg-transparent" disabled aria-disabled>Créer un défi</button>
+              </div>
+            </div>
+            <div className="hidden md:flex items-center gap-4">
+              <div className="text-xs text-muted-foreground">Challenge progression</div>
+              <div className="text-xl font-extrabold text-primary">{myStats ? `${myStats.progress}%` : '—'}</div>
+            </div>
+          </div>
+        </Card>
       </div>
 
       {/* Nouveau header horizontal Mes Statistiques */}
@@ -239,11 +253,10 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                     return (
                       <Card
                         key={challenge.id}
-                        className="flex flex-col justify-between shadow-xl border-none rounded-2xl bg-white/90 dark:bg-background/90 ring-1 ring-primary/10 dark:ring-secondary/20 hover:shadow-2xl hover:scale-[1.025] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group"
-                        style={{ boxShadow: "0 8px 32px 0 rgba(31,38,135,0.10)" }}
+                        className="flex flex-col justify-between rounded-2xl bg-primary/5 dark:bg-background/90 ring-1 ring-primary/10 hover:shadow-2xl hover:scale-[1.02] transition-transform duration-300 relative overflow-hidden group"
                       >
                         <div className="absolute top-2 right-2">
-                          <Badge variant="outline" className="bg-green-100 text-green-700 border-green-200">
+                            <Badge variant="outline" className="bg-green-100 text-green-700 border-green-200">
                             Nouveau
                           </Badge>
                         </div>
@@ -272,12 +285,12 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                               </Badge>
                             )}
                           </div>
-                          <Link
-                            href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}`}
-                            className="inline-block px-4 py-2 rounded-lg bg-gradient-to-r from-primary/90 to-green-800 text-white font-semibold shadow hover:scale-105 hover:shadow-lg transition text-center"
-                          >
-                            Commencer le défi
-                          </Link>
+                            <Link
+                              href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}`}
+                              className="inline-block px-4 py-2 rounded-lg bg-primary text-white font-semibold shadow hover:opacity-95 transition text-center"
+                            >
+                              Commencer le défi
+                            </Link>
                         </CardContent>
                       </Card>
                     );
@@ -304,7 +317,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   return (
                     <Card
                       key={challenge.id}
-                      className="flex flex-col justify-between rounded-2xl bg-gray-50/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 relative overflow-hidden opacity-75 hover:opacity-90 transition-all duration-300"
+                      className="flex flex-col justify-between rounded-2xl bg-primary/5 dark:bg-background/80 border border-primary/10 relative overflow-hidden opacity-90 hover:opacity-100 transition-all duration-300"
                     >
                       <div className="absolute top-2 right-2">
                         <Badge className="bg-green-500 text-white border-none">
@@ -337,7 +350,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                         </div>
                         <Link
                           href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}/resultat`}
-                          className="inline-block px-4 py-2 rounded-lg bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold shadow-sm hover:bg-gray-400 dark:hover:bg-gray-500 transition text-center"
+                          className="inline-block px-4 py-2 rounded-lg bg-primary/10 text-primary font-semibold shadow-sm hover:opacity-90 transition text-center"
                         >
                           Voir les résultats
                         </Link>
@@ -386,7 +399,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
         <div className="space-y-6">
           {/* Classement Top 10 - En premier */}
-          <Card className="shadow-xl border-0 rounded-2xl bg-white/95 dark:bg-background/95 ring-1 ring-primary/10 dark:ring-secondary/20">
+          <Card className="shadow-xl border-0 rounded-2xl bg-primary/5 dark:bg-background/95 ring-1 ring-primary/10 dark:ring-secondary/20">
             <CardHeader className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-t-2xl">
               <div className="flex items-center gap-2">
                 <Trophy className="h-5 w-5 lg:h-6 lg:w-6 text-primary" />
@@ -481,7 +494,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           </Card>
 
           {/* Badges et récompenses - En second */}
-          <Card className="shadow-xl border-0 rounded-2xl bg-white/95 dark:bg-background/95 ring-1 ring-primary/10 dark:ring-secondary/20">
+          <Card className="shadow-xl border-0 rounded-2xl bg-primary/5 dark:bg-background/95 ring-1 ring-primary/10 dark:ring-secondary/20">
             <CardHeader className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-t-2xl">
               <div className="flex items-center gap-2">
                 <Medal className="h-5 w-5 lg:h-6 lg:w-6 text-primary" />

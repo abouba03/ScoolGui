@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+// Note: removed inline ChallengeModal usage to restore default navigation behavior
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 
 interface Challenge {
@@ -58,8 +59,17 @@ export default function ChallengeList({
                                 <div className="flex items-start gap-4">
                                     <Trophy className="h-14 w-14 " />
                                     <div className="flex-grow">
-                                        <div className="flex items-center gap-2 mb-1">
+                                        <div className="flex items-center justify-between gap-2 mb-1">
                                             <h3 className="font-semibold text-lg group-hover:text-primary transition">{challenge.title}</h3>
+                                                                                        <div>
+                                                                                            <Button
+                                                                                                size="sm"
+                                                                                                variant="outline"
+                                                                                                aria-label={`Commencer le challenge ${challenge.title}`}
+                                                                                            >
+                                                                                                Commencer
+                                                                                            </Button>
+                                                                                        </div>
                                         </div>
                                         <p className="text-sm text-muted-foreground mb-2 line-clamp-2">{challenge.description}</p>
                                         <div className="flex items-center gap-2 mt-2">
@@ -96,7 +106,7 @@ export default function ChallengeList({
                             Tous les challenges de la classe
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="bg-background px-6 py-2 max-h-[70vh] overflow-y-auto">
+                    <div className="bg-background px-6 py-2 max-h-[70vh] overflow-y-auto" aria-label="Liste des challenges">
                         {challenges.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-12">
                                 <Trophy className="h-12 w-12 text-muted-foreground mb-4" />
@@ -115,10 +125,15 @@ export default function ChallengeList({
                                             href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}`}
                                             className="block group"
                                             onClick={() => setOpen(false)}
+                                            aria-label={`Ouvrir le challenge ${challenge.title}`}
                                         >
-                                            <div className={`rounded-xl border shadow-md p-5 h-full flex flex-col justify-between transition group-hover:scale-[1.03] group-hover:border-primary/60 bg-gradient-to-br from-muted/40 to-background
-                        ${isDone ? "opacity-80" : "opacity-100"}
-                      `}>
+                                                                                        <div
+                                                                                                className={`rounded-xl border shadow-md p-5 h-full flex flex-col justify-between transition group-hover:scale-[1.03] group-hover:border-primary/60 bg-gradient-to-br from-muted/40 to-background
+                                                ${isDone ? "opacity-80" : "opacity-100"}
+                                            `}
+                                                                                                role="article"
+                                                                                                aria-current={isDone ? "true" : "false"}
+                                                                                        >
                                                 <div className="flex items-center gap-3 mb-2">
                                                     <Trophy className="text-primary" />
                                                     <div className="font-semibold text-base truncate">{challenge.title}</div>
@@ -146,13 +161,15 @@ export default function ChallengeList({
                     </div>
                     <div className="bg-muted/40 px-8 py-4 flex justify-end">
                         <DialogClose asChild>
-                            <Button variant="ghost" className="text-primary border roufont-semibold text-base">
+                            <Button variant="ghost" className="text-primary font-semibold text-base">
                                 Fermer
                             </Button>
                         </DialogClose>
                     </div>
                 </DialogContent>
             </Dialog>
+                        {/* Modal pour résoudre un challenge inline */}
+                        {/* Inline challenge modal removed: clicking a card now navigates to the challenge page. */}
         </div>
     );
 }

@@ -8,16 +8,18 @@ import Sidebar from "./sidebar";
 
 export const MobileSidebar = () => {
   return (
-    <div>
+    <div className="md:hidden">
       <Sheet>
-        <SheetTrigger className="md:hidden pr-4 hover:opacity-75 transition">
-          <Menu className="w-6 h-6 text-foreground" />
+        <SheetTrigger className="pr-2">
+          <button className="p-3 rounded-md bg-primary/10 text-primary shadow-sm">
+            <Menu className="w-6 h-6" />
+          </button>
         </SheetTrigger>
         <SheetContent
           side="left"
           className="p-0 border-r border-border bg-background/60 backdrop-blur-xl shadow-xl"
         >
-          <Sidebar />
+          <Sidebar mobile={true} />
         </SheetContent>
       </Sheet>
     </div>

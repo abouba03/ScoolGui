@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, Save, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Editor from "@/components/editor";
+import QuillViewer from "@/components/QuillViewer";
 
 interface ChapterPresentationFormProps {
   chapterId: string;
@@ -83,8 +84,10 @@ export function ChapterPresentationForm({
               <div
                 key={i}
                 className="bg-muted/40 p-4 rounded-md border text-sm text-muted-foreground"
-                dangerouslySetInnerHTML={{ __html: s }}
-              />
+              >
+                {/* Use QuillViewer to preserve Quill classes, alignment, lists and KaTeX rendering */}
+                <QuillViewer html={s || ""} className="max-w-none text-sm text-muted-foreground" />
+              </div>
             ))}
           </div>
         </div>

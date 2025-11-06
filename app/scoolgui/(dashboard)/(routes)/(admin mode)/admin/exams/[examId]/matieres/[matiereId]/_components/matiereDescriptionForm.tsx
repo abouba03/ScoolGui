@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Editor from "@/components/editor";  // Importation du composant Editor
+import QuillViewer from "@/components/QuillViewer";
 
 interface MatiereDescriptionFormProps {
   initialData: {
@@ -64,14 +65,12 @@ export const MatiereDescriptionForm = ({
         </Button>
       </div>
       {!isEditing && (
-        <div
+        <QuillViewer
+          html={currentDescription || "<p>Aucune description définie.</p>"}
           className={cn(
             "text-sm mt-2",
             !currentDescription && "text-slate-500 italic"
           )}
-          dangerouslySetInnerHTML={{
-            __html: currentDescription || "Aucune description définie.",
-          }}
         />
       )}
       {isEditing && (
