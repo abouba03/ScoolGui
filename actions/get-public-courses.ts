@@ -26,9 +26,11 @@ export const getCoursesPublic = async ({
         ...(categoryId ? { categoryId } : {}),
         ...(classId
           ? {
-              classes: {
+              CourseClasses: {
                 some: {
-                  id: classId,
+                  Classe: {
+                    id: classId,
+                  },
                 },
               },
             }
@@ -44,7 +46,6 @@ export const getCoursesPublic = async ({
             id: true,
           },
         },
-        classes: true,
       },
       orderBy: {
         createAt: "desc",

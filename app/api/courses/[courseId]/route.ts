@@ -67,7 +67,12 @@ export async function PATCH(
         clerkId: userId,
       },
       include: {
-        classes: true, // Inclure les classes liées
+        CourseClasses: {
+          select: {
+            A: true, // Classe id
+            Classe: { select: { id: true, nom: true } },
+          },
+        },
       },
     });
 
@@ -83,18 +88,15 @@ export async function PATCH(
       categoryId = currentCourse.categoryId,
       isFree = currentCourse.isFree,
       price = currentCourse.price,
-      classeIds = currentCourse.classes.map((classe) => classe.id), // Si les classeIds sont absents, utiliser celles actuelles
+      classeIds = currentCourse.CourseClasses.map((cc) => cc.Classe?.id ?? cc.A), // fallback sur A
     } = body;
 
     const finalPrice = typeof isFree === "boolean" && isFree ? null : price;
 
     // Trouver les classes à déconnecter et à connecter
-    const classesToDisconnect = currentCourse.classes.filter(
-      (classe) => !classeIds.includes(classe.id)
-    );
-    const classesToConnect = classeIds.filter(
-      (id: string) => !currentCourse.classes.some((classe) => classe.id === id)
-    );
+    const existingClassIds = currentCourse.CourseClasses.map((cc) => cc.Classe?.id ?? cc.A);
+    const classesToDisconnect = existingClassIds.filter((id) => !classeIds.includes(id));
+    const classesToConnect = classeIds.filter((id: string) => !existingClassIds.includes(id));
 
     // Mettre à jour le cours avec les données modifiées
     const updatedCourse = await prisma.course.update({
@@ -109,13 +111,20 @@ export async function PATCH(
         categoryId,
         isFree: !!isFree,
         price: finalPrice,
-        classes: {
-          connect: classesToConnect.map((id: string) => ({ id })),
-          disconnect: classesToDisconnect.map((classe) => ({ id: classe.id })),
+        CourseClasses: {
+          deleteMany: classesToDisconnect.length
+            ? { A: { in: classesToDisconnect } }
+            : undefined,
+          create: classesToConnect.map((id: string) => ({ A: id })),
         },
       },
       include: {
-        classes: true,
+        CourseClasses: {
+          select: {
+            A: true,
+            Classe: { select: { id: true, nom: true } },
+          },
+        },
       },
     });
 

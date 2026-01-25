@@ -32,7 +32,13 @@ export default async function Page({ params }: Props) {
   const userName = `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Utilisateur";
   
   // Récupérer un aperçu des 3 derniers messages pour l'aperçu (SSR)
-  let recentMessages = [];
+  let recentMessages: {
+    id: string;
+    content: string;
+    sentAt: Date;
+    senderId: string;
+    User: { id: string; firstName: string | null; lastName: string | null; image: string | null } | null;
+  }[] = [];
   try {
     recentMessages = await prisma.virtualChatMessage.findMany({
       where: { classroomId: id },

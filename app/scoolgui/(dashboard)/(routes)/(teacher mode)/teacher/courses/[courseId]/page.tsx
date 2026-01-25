@@ -41,7 +41,14 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
             createAt: "desc"
           },
         },
-        classes: true, // Inclure les classes
+        CourseClasses: {
+          select: {
+            A: true,
+            Classe: {
+              select: { id: true, nom: true },
+            },
+          },
+        },
       },
     });
   
@@ -65,6 +72,11 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
     if (!course) {
       return redirect("/");
     }
+
+    const courseClasses = course.CourseClasses.map((cc) => ({
+      id: cc.Classe?.id ?? cc.A,
+      nom: cc.Classe?.nom ?? "",
+    }));
   
     const requiredFields = [
       course.title,
@@ -154,7 +166,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
                 />
               </div>
               <ClassesForm
-                initialData={course}
+                initialData={{ ...course, classes: courseClasses }}
                 courseId={course.id}
                 options={classeOptions}
               />
