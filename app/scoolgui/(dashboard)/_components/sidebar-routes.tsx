@@ -27,7 +27,6 @@ import { useUser } from "@clerk/nextjs";
 import { SidebarDropdownItem } from "./SidebarDropdownItem";
 import { SheetClose } from "@/components/ui/sheet";
 
-// ✅ Typage local
 interface RouteItem {
   icon: typeof Home; // LucideIcon
   label: string;
