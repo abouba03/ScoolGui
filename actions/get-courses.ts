@@ -7,6 +7,7 @@ type CourseWithProgressWithCategory = Course & {
   category: Category | null;
   chapters: { id: string }[];
   progress: number | null;
+  CourseClasses?: { Classe: { id: string; nom: string } }[];
 };
 
 type GetCourses = {
@@ -27,13 +28,17 @@ export const getCourses = async ({
         isPublished: true,
         ...(title ? { title: { contains: title, mode: "insensitive" } } : {}),
         ...(categoryId ? { categoryId } : {}),
-        ...(classId ? { 
-          classes: { // Filtre par classe
-            some: {
-              id: classId
+        ...(classId
+          ? {
+              CourseClasses: {
+                some: {
+                  Classe: {
+                    id: classId,
+                  },
+                },
+              },
             }
-          }
-        } : {}),
+          : {}),
       },
       include: {
         category: true,
@@ -50,7 +55,17 @@ export const getCourses = async ({
             clerkId,
           }
         },
-        classes: true // Inclure les classes associées
+        ...(classId
+          ? {
+              CourseClasses: {
+                select: {
+                  Classe: {
+                    select: { id: true, nom: true },
+                  },
+                },
+              },
+            }
+          : {}),
       },
       orderBy: {
         createAt: "desc"
