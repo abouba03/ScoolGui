@@ -8,67 +8,70 @@ datasource db {
 }
 
 model User {
-  id                         String                      @id @default(cuid())
-  email                      String                      @unique
-  password                   String?
-  firstName                  String?
-  lastName                   String?
-  dateOfBirth                DateTime?
-  phone                      String?
-  city                       String?
-  school                     String?
-  academicLevel              String?
-  role                       Role?
-  createAt                   DateTime                    @default(now())
-  updatedAt                  DateTime                    @updatedAt
-  clerkId                    String?                     @unique
-  image                      String?
-  classeId                   String?
-  AnnouncementSeen           AnnouncementSeen[]
-  AssignmentSubmission       AssignmentSubmission[]
-  ChallengeAttempt           ChallengeAttempt[]
-  comments                   Comment[]
-  courses                    Course[]
-  CourseProgress             CourseProgress[]
-  reponses                   EvaluationReponse[]
-  likes                      Like[]
-  purchases                  Purchase[]
-  ratings                    Rating[]                    @relation("UserRatings")
-  stripeCustomer             StripeCustomer?             @relation("UserStripeCustomer")
-  classe                     Classe?                     @relation(fields: [classeId], references: [id])
-  evaluations                UserEvaluation[]
-  progress                   UserProgress[]              @relation("UserProgresses")
-  quizResults                UserQuizResult[]            @relation("UserQuizResults")
-  userScores                 UserScore[]
-  VirtualChatMessage         VirtualChatMessage[]
-  VirtualClassroom           VirtualClassroom[]
-  VirtualClassroomEnrollment VirtualClassroomEnrollment?
-  VirtualClassroomTeacher    VirtualClassroomTeacher[]
+  id                                      String                      @id @default(cuid())
+  email                                   String                      @unique
+  password                                String?
+  firstName                               String?
+  lastName                                String?
+  dateOfBirth                             DateTime?
+  phone                                   String?
+  city                                    String?
+  school                                  String?
+  academicLevel                           String?
+  role                                    Role?
+  createAt                                DateTime                    @default(now())
+  updatedAt                               DateTime                    @updatedAt
+  clerkId                                 String?                     @unique
+  image                                   String?
+  classeId                                String?
+  AnnouncementSeen                        AnnouncementSeen[]
+  AssignmentSubmission                    AssignmentSubmission[]
+  BotPayment_BotPayment_userIdToUser      BotPayment[]                @relation("BotPayment_userIdToUser")
+  BotPayment_BotPayment_validatedByToUser BotPayment[]                @relation("BotPayment_validatedByToUser")
+  ChallengeAttempt                        ChallengeAttempt[]
+  comments                                Comment[]
+  courses                                 Course[]
+  CourseProgress                          CourseProgress[]
+  reponses                                EvaluationReponse[]
+  likes                                   Like[]
+  purchases                               Purchase[]
+  ratings                                 Rating[]                    @relation("UserRatings")
+  stripeCustomer                          StripeCustomer?             @relation("UserStripeCustomer")
+  classe                                  Classe?                     @relation(fields: [classeId], references: [id])
+  evaluations                             UserEvaluation[]
+  progress                                UserProgress[]              @relation("UserProgresses")
+  quizResults                             UserQuizResult[]            @relation("UserQuizResults")
+  userScores                              UserScore[]
+  VirtualChatMessage                      VirtualChatMessage[]
+  VirtualClassroom                        VirtualClassroom[]
+  VirtualClassroomEnrollment              VirtualClassroomEnrollment?
+  VirtualClassroomTeacher                 VirtualClassroomTeacher[]
+  announcementsBotCreated                 AnnouncementBot[]
 }
 
 model Course {
-  id          String       @id @default(uuid())
-  userId      String
-  title       String
-  description String?
-  isPublished Boolean      @default(false)
-  categoryId  String?
-  createAt    DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  clerkId     String
-  isFree      Boolean      @default(true)
-  imageUrl    String?
-  price       Float?
-  attachments Attachment[]
-  chapters    Chapter[]
-  comments    Comment[]
-  category    Category?    @relation(fields: [categoryId], references: [id])
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  likes       Like[]
-  purchases   Purchase[]
-  quizzes     Quiz[]
-  ratings     Rating[]     @relation("CourseRatings")
-  classes     Classe[]     @relation("CourseClasses")
+  id            String          @id @default(uuid())
+  userId        String
+  title         String
+  description   String?
+  isPublished   Boolean         @default(false)
+  categoryId    String?
+  createAt      DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  clerkId       String
+  isFree        Boolean         @default(true)
+  imageUrl      String?
+  price         Float?
+  attachments   Attachment[]
+  chapters      Chapter[]
+  comments      Comment[]
+  category      Category?       @relation(fields: [categoryId], references: [id])
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes         Like[]
+  purchases     Purchase[]
+  quizzes       Quiz[]
+  ratings       Rating[]        @relation("CourseRatings")
+  CourseClasses CourseClasses[]
 
   @@index([categoryId])
 }
@@ -80,11 +83,11 @@ model Category {
 }
 
 model Classe {
-  id       String   @id @default(uuid())
-  nom      String   @unique
-  courseId String?
-  users    User[]
-  courses  Course[] @relation("CourseClasses")
+  id            String          @id @default(uuid())
+  nom           String          @unique
+  courseId      String?
+  users         User[]
+  CourseClasses CourseClasses[]
 }
 
 model Chapter {
@@ -499,13 +502,14 @@ model VirtualClassroom {
   updatedAt                  DateTime
   Announcement               Announcement[]
   Assignment                 Assignment[]
+  BotPayment                 BotPayment[]
   ChatMessage                ChatMessage[]
   VirtualChatMessage         VirtualChatMessage[]
   User                       User?                        @relation(fields: [adminId], references: [id])
   VirtualClassroomEnrollment VirtualClassroomEnrollment[]
+  VirtualClassroomExercise   VirtualClassroomExercise[]
   VirtualClassroomTeacher    VirtualClassroomTeacher[]
   VirtualCourse              VirtualCourse[]
-  VirtualClassroomExercise   VirtualClassroomExercise[]
 }
 
 model VirtualClassroomEnrollment {
@@ -537,37 +541,35 @@ model VirtualClassroomTeacher {
 }
 
 model VirtualCourse {
-  id               String                 @id @default(uuid())
-  title            String
-  description      String?
-  content          Json
-  order            Int
-  isPublished      Boolean                @default(false)
-  classroomId      String
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
-  CourseProgress   CourseProgress[]
-  VirtualClassroom VirtualClassroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
-  chapters         VirtualCourseChapter[]
-  VirtualClassroomExercise VirtualClassroomExercise[] 
+  id                       String                     @id @default(uuid())
+  title                    String
+  description              String?
+  content                  Json
+  order                    Int
+  isPublished              Boolean                    @default(false)
+  classroomId              String
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
+  CourseProgress           CourseProgress[]
+  VirtualClassroomExercise VirtualClassroomExercise[]
+  VirtualClassroom         VirtualClassroom           @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  chapters                 VirtualCourseChapter[]
 }
 
 model VirtualClassroomExercise {
-  id             String   @id @default(uuid())
-  title          String
-  description    String?
-  instructions   String?
-  points         Int?
-  courseId       String?
-  classroomId    String
-  correctionFiles String?   
-  answer         String?   
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
+  id               String           @id @default(uuid())
+  title            String
+  description      String?
+  instructions     String?
+  points           Int?
+  classroomId      String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  answer           String?
+  correctionFiles  String?
+  courseId         String?
   VirtualClassroom VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
-  VirtualCourse     VirtualCourse?  @relation(fields: [courseId], references: [id])
-
+  VirtualCourse    VirtualCourse?   @relation(fields: [courseId], references: [id])
 }
 
 model VirtualCourseChapter {
@@ -641,6 +643,71 @@ model ChallengeAnswer {
   questionId       String
   answer           String
   ChallengeAttempt ChallengeAttempt @relation(fields: [attemptId], references: [id])
+}
+
+model BotPayment {
+  id                                String           @id
+  userId                            String
+  classroomId                       String
+  amount                            Decimal          @db.Decimal(10, 2)
+  paymentMethod                     String
+  receiptUrl                        String?
+  status                            String           @default("PENDING")
+  rejectionReason                   String?
+  createdAt                         DateTime         @default(now())
+  validatedAt                       DateTime?
+  validatedBy                       String?
+  VirtualClassroom                  VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  User_BotPayment_userIdToUser      User             @relation("BotPayment_userIdToUser", fields: [userId], references: [id], onDelete: Cascade)
+  User_BotPayment_validatedByToUser User?            @relation("BotPayment_validatedByToUser", fields: [validatedBy], references: [id])
+
+  @@index([classroomId])
+  @@index([status])
+  @@index([userId])
+}
+
+model AnnouncementBot {
+  id       String  @id @default(cuid())
+  title    String
+  message  String  @db.Text
+  imageUrl String?
+
+  // Ciblage
+  targetType String // 'ALL' | 'CLASSROOM' | 'SUBSCRIPTION' | 'SPECIFIC_USERS'
+  targetIds  String[] @default([])
+
+  // Statut
+  status String @default("DRAFT") // 'DRAFT' | 'PENDING' | 'SENDING' | 'SENT' | 'FAILED'
+
+  // Statistiques
+  totalRecipients Int @default(0)
+  sentCount       Int @default(0)
+  failedCount     Int @default(0)
+
+  // Dates
+  scheduledFor DateTime?
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Relations
+  createdBy String
+  creator   User   @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@index([createdBy])
+  @@index([status])
+  @@map("announcement_bot")
+}
+
+model CourseClasses {
+  A      String
+  B      String
+  Classe Classe @relation(fields: [A], references: [id], onDelete: Cascade)
+  Course Course @relation(fields: [B], references: [id], onDelete: Cascade)
+
+  @@id([A, B], map: "_CourseClasses_AB_pkey")
+  @@index([B], map: "_CourseClasses_B_index")
+  @@map("_CourseClasses")
 }
 
 enum EnrollmentStatus {

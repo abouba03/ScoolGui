@@ -1,5 +1,5 @@
 // lib/utils/auth.ts
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 import { Role } from "@/lib/types";
 import { redirect } from "next/navigation";

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import DOMPurify from "dompurify";
+import { useEffect, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import "quill/dist/quill.snow.css";
@@ -13,6 +12,19 @@ interface QuillViewerProps {
 
 const QuillViewer = ({ html, className }: QuillViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [sanitizedHtml, setSanitizedHtml] = useState("");
+
+  useEffect(() => {
+    // Import DOMPurify dynamiquement côté client uniquement
+    import("dompurify").then((module) => {
+      const DOMPurify = module.default;
+      const sanitized = DOMPurify.sanitize(html || "<p>Contenu vide</p>", {
+        ADD_ATTR: ["class", "data-value", "style"],
+        ADD_TAGS: ["iframe"],
+      });
+      setSanitizedHtml(sanitized);
+    });
+  }, [html]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -33,16 +45,12 @@ const QuillViewer = ({ html, className }: QuillViewerProps) => {
         console.error("Erreur de rendu KaTeX :", e);
       }
     });
-  }, [html]);
-
-  const sanitized = DOMPurify.sanitize(html || "<p>Contenu vide</p>", {
-    ADD_ATTR: ["class", "data-value"],
-  });
+  }, [sanitizedHtml]);
 
   return (
     <div ref={containerRef} className={`prose dark:prose-invert max-w-none whitespace-pre-wrap break-words ${className || ""}`}>
       {/* Wrap the HTML in a .ql-editor container so CSS rules targeting .ql-editor (lists, alignment, headers) apply */}
-      <div className="ql-editor" dangerouslySetInnerHTML={{ __html: sanitized }} />
+      <div className="ql-editor" dangerouslySetInnerHTML={{ __html: sanitizedHtml || "<p>Chargement...</p>" }} />
     </div>
   );
 };

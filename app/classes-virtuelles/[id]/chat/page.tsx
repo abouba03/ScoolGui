@@ -30,19 +30,26 @@ export default async function Page({ params }: Props) {
   }
 
   const userName = `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Utilisateur";
+  
   // Récupérer un aperçu des 3 derniers messages pour l'aperçu (SSR)
-  const recentMessages = await prisma.virtualChatMessage.findMany({
-    where: { classroomId: id },
-    orderBy: { sentAt: 'desc' },
-    take: 5,
-    select: {
-      id: true,
-      content: true,
-      sentAt: true,
-      senderId: true,
-      User: { select: { id: true, firstName: true, lastName: true, image: true } }
-    }
-  });
+  let recentMessages = [];
+  try {
+    recentMessages = await prisma.virtualChatMessage.findMany({
+      where: { classroomId: id },
+      orderBy: { sentAt: 'desc' },
+      take: 5,
+      select: {
+        id: true,
+        content: true,
+        sentAt: true,
+        senderId: true,
+        User: { select: { id: true, firstName: true, lastName: true, image: true } }
+      }
+    });
+  } catch (error) {
+    console.error('Failed to fetch recent messages:', error);
+    // recentMessages restera un tableau vide si la DB est inaccessible
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">

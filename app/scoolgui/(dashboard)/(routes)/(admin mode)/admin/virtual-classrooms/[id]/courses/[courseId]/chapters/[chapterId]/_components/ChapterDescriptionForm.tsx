@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { updateVirtualChapter } from "@/lib/actions/virtual-chapter";
 import { toast } from "sonner";
 import { Pencil, Save } from "lucide-react";
+import QuillViewer from "@/components/QuillViewer";
 
 interface Props {
   courseId: string;
@@ -57,8 +58,12 @@ export function ChapterDescriptionForm({
       </div>
 
       {!isEditing ? (
-        <div className="text-sm text-muted-foreground bg-muted/40 p-4 rounded-md border">
-          {description ? description : "Aucune description fournie."}
+        <div className="bg-muted/40 p-4 rounded-md border">
+          {description ? (
+            <QuillViewer html={description} className="text-sm prose prose-sm max-w-none" />
+          ) : (
+            <p className="text-sm text-muted-foreground italic">Aucune description fournie.</p>
+          )}
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">

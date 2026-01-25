@@ -21,6 +21,8 @@ interface PageProps {
 }
 
 export default async function CourseDetailsPage({ params }: PageProps) {
+  const { id, courseId } = await params;
+  
   const user = await getCurrentUser();
   if (!user) redirect("/");
 
@@ -35,13 +37,13 @@ export default async function CourseDetailsPage({ params }: PageProps) {
   if (
     !enrollment ||
     !enrollment.VirtualClassroom ||
-    enrollment.VirtualClassroom.id !== params.id
+    enrollment.VirtualClassroom.id !== id
   ) {
     return <RedirectPayment />;
   }
 
   const course = await prisma.virtualCourse.findUnique({
-    where: { id: params.courseId },
+    where: { id: courseId },
     include: { chapters: { orderBy: { position: "asc" } } },
   });
 
@@ -77,7 +79,7 @@ export default async function CourseDetailsPage({ params }: PageProps) {
         resources={resources}
         courseProgress={courseProgress}
         progressPercent={progressPercent}
-        params={params.id}
+        params={id}
       />
     </Suspense>
   );

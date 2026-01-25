@@ -19,6 +19,7 @@ import { ChapterAccessForm } from "./_components/ChapterAccessForm";
 import { ChapterDisplayForm } from "./_components/ChapterDisplayForm";
 import { ChapterPresentationForm } from "./_components/ChapterPresentationForm";
 import { ChapterVideoForm } from "./_components/ChapterVideoForm";
+import { AIChapterGenerator } from "./_components/AIChapterGenerator";
 
 interface PageProps {
   params: {
@@ -29,7 +30,7 @@ interface PageProps {
 }
 
 export default async function EditVirtualChapterPage({ params }: PageProps) {
-  const { id, courseId, chapterId } = params;
+  const { id, courseId, chapterId } = await params;
 
   await checkAdminAccess();
   const user = await getCurrentUser();
@@ -81,6 +82,15 @@ export default async function EditVirtualChapterPage({ params }: PageProps) {
       
             </div>
           </div>
+        </div>
+
+        {/* Agent IA Professeur */}
+        <div className="mt-6">
+          <AIChapterGenerator
+            chapterId={chapterId}
+            courseId={courseId}
+            classroomId={id}
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">

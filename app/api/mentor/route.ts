@@ -1,6 +1,6 @@
 import { getUserFullContext } from "@/lib/user-context";
 import { NextRequest, NextResponse } from "next/server";
-import callDeepSeek from '@/lib/deepseek'
+import callDeepSeek from '@/lib/deepseek-api'
 import fs from 'fs'
 
 // Heuristics: treat very short or single-word answers as ambiguous and ask for clarification

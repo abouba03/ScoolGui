@@ -1,4 +1,4 @@
-import callDeepSeek from "@/lib/deepseek";
+import callDeepSeek from "@/lib/deepseek-api";
 
 function extractJsonArray(text: string) {
   if (!text || typeof text !== 'string') return null;

@@ -8,8 +8,14 @@ import { updateVirtualChapter } from "@/lib/actions/virtual-chapter";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, Save, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Editor from "@/components/editor";
+import dynamic from "next/dynamic";
 import QuillViewer from "@/components/QuillViewer";
+
+// Importer Editor dynamiquement côté client uniquement pour éviter "document is not defined"
+const Editor = dynamic(() => import("@/components/editor"), { 
+  ssr: false,
+  loading: () => <div className="h-32 animate-pulse bg-gray-100 rounded-md" />
+});
 
 interface ChapterPresentationFormProps {
   chapterId: string;

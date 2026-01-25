@@ -18,6 +18,7 @@ import { Pencil } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
+import QuillViewer from "@/components/QuillViewer";
 import { Textarea } from "@/components/ui/textarea";
 import { Chapter } from "@prisma/client";
 
@@ -81,15 +82,12 @@ export const ChapterDescriptionForm = ({
             </div>
             
             {!isEditing && (
-                <div
-                    className={cn(
-                        "text-sm mt-2",
-                        !initialData.description && "text-slate-500 italic"
+                <div className="mt-2 bg-muted/40 p-4 rounded-md border">
+                    {!initialData.description ? (
+                        <p className="text-sm text-slate-500 italic">Aucune description</p>
+                    ) : (
+                        <QuillViewer html={initialData.description} className="text-sm prose prose-sm max-w-none" />
                     )}
-                >
-                    {!initialData.description
-                        ? "Aucune description"
-                        : initialData.description}
                 </div>
             )}
 

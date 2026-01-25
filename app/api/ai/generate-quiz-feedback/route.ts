@@ -1,4 +1,4 @@
-import callDeepSeek from "@/lib/deepseek";
+import callDeepSeek from "@/lib/deepseek-api";
 
 export async function POST(req: Request) {
   const { courseTitle, chapterTitle, chapterDescription, score, answers, quiz } = await req.json();

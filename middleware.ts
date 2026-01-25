@@ -7,7 +7,8 @@ export default authMiddleware({
   publicRoutes: [
     "/",
     "/api/uploadthing",
-    "/api/webhook"
+    "/api/webhook",
+    "/api/webhook/bot"
   ]
 
 });
