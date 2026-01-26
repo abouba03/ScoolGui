@@ -47,103 +47,66 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
     }
 
-    // Créer le prompt pour DeepSeek
-    const prompt = `Tu es un professeur passionné qui travaille pour ScoolGui. Tu aimes vraiment enseigner et tu sais comment expliquer les choses de façon à ce que les élèves comprennent vraiment. On te demande de créer un cours complet et intéressant.
+    // Créer le prompt pour DeepSeek (style cours, non conversationnel)
+    const prompt = `Rédiger un cours complet pour ScoolGui en français le plus simple possible, clair et structuré, destiné à être lu par des élèves. Le texte doit être au style "cours" (impersonnel et normatif):
+  - Sans salutations; sans adresse directe aux élèves.
+  - Sans tournures orales (pas de "bonjour", "vous allez", "imaginez", "nous" ou "on").
 
-**CE QU'ON VEUT:**
-- Un cours minimum 10 slides, complet et pas superficiel
-- Du texte humain, pas robotique - parle comme tu parlerais à une classe
-- Du français simple et naturel
-- Des explications qui prennent le temps nécessaire
-- Des exemples qui font vraiment comprendre
-- Chaque slide = une idée clé, pas surcharger
+Exigences générales:
+- Minimum 10 slides; ajouter des slides supplémentaires si nécessaire pour garantir l'exhaustivité.
+- Une seule idée principale par slide; éviter la surcharge.
+- Pas de slide de prérequis; au besoin, un court rappel intégré dans une slide pertinente.
+- Pas de slide de vérification de compréhension (pas de quiz).
+- Pas de slide de transition vers le prochain chapitre; conclure par une synthèse solide.
+- Adapter au contexte du système éducatif guinéen quand pertinent.
 
-**INFOS DU COURS:**
+Informations du cours:
 - Sujet: ${subject}
-- Classe: ${level || "Tous niveaux"}
-- Ce qu'on veut atteindre: ${objectives || "Que les élèves maîtrisent vraiment le sujet"}
-- Minimum 10 slides (tu ajoutes d'autres slides si c'est nécessaire pour que ce soit complet)
-- Pour la Guinée, mais adapte naturellement
+- Classe/Niveau: ${level || "Tous niveaux"}
+- Objectifs: ${objectives || "Maîtrise des notions du sujet"}
 
-**FORMAT ATTENDU:**
-Répondre UNIQUEMENT avec du JSON valide (pas de texte avant/après):
+**RÈGLES SPÉCIALES POUR PHYSIQUE, MATHÉMATIQUES, CHIMIE:**
+Si le sujet concerne la physique, les mathématiques ou la chimie:
+- Donner PLUSIEURS formules pertinentes (minimum 3-5 formules par concept).
+- Expliquer chaque formule en détail: signification de chaque symbole, unités, conditions d'application.
+- Donner PLUSIEURS exemples concrets (minimum 2-3 exemples par formule) avec calculs détaillés étape par étape.
+- Ajouter le contexte d'application: quand utiliser cette formule, pourquoi elle est importante.
+- Montrer les liens entre les formules (dérivation, cas particuliers).
+- Inclure des exemples numériques simples mais complets.
+- Pour chaque formule: Format: [Formule en HTML] → Explication simple → Exemple chiffré → Application pratique.
+
+Format JSON attendu (réponse uniquement en JSON valide, sans texte additionnel):
 {
-  "title": "Titre du cours",
-  "description": "<p>Description simple en 2-3 phrases</p>",
+  "title": "Titre officiel du cours",
+  "description": "<p>Présentation concise en 2-3 phrases, style cours, sans adresse directe.</p>",
   "slides": [
-    {
-      "title": "Titre de la slide",
-      "content": "<h3>Titre</h3><p>Contenu...</p>"
-    }
+    { "title": "Titre de la slide", "content": "<h3>Titre</h3><p>Texte structuré...</p>" }
   ]
 }
 
-**COMMENT STRUCTURER LES SLIDES:**
+Structure recommandée:
+- Slide 1 — Titre et introduction contextuelle: présenter le thème, situer l'importance dans le programme, indiquer l'objectif général.
+- Slides 2 à 9+ — Développement progressif: définir, expliquer, illustrer, synthétiser; une idée par slide, progression du simple au complexe.
+  * Pour physique/maths/chimie: chaque concept majeur doit avoir sa propre slide avec formule(s), explication détaillée, et 2-3 exemples.
+- Dernière slide — Conclusion: synthèse des points essentiels, pistes d'application.
 
-Slide 1 - Ouverture
-  • Titre du cours et classe
-  • Une vraie introduction qui met en contexte
-  • Dis pourquoi c'est important, pourquoi ça va servir à l'élève
-  • Écris comme tu le dirais à une classe
+Règles de rédaction:
+- Style impersonnel et normatif; phrases déclaratives.
+- Français très simple: phrases courtes (8–16 mots), vocabulaire courant.
+- Éviter la voix passive, les subordonnées complexes et les doubles négations.
+- Définir chaque terme technique dès sa première apparition (Format: terme — explication simple).
+- Adapter le niveau au ${level || "niveau collège"}; si non spécifié, rester accessible.
+- HTML structuré: <h3>/<h4> titres, <p> paragraphes, <ul><li> listes (4–6 éléments max), <strong> termes clés, <em> emphase légère, <br> pour aérer si nécessaire.
+- Formules scientifiques/mathématiques en HTML: utiliser <sup> (exposants) et <sub> (indices). Ex.: E = mc<sup>2</sup>, H<sub>2</sub>O, x<sup>2</sup>.
+- Pour physique/maths/chimie: présenter chaque formule dans un paragraphe dédié, puis l'expliquer terme par terme, puis donner 2-3 exemples numériques complets.
+- Ne pas utiliser LaTeX; écrire les fractions avec "/" ou en description.
+- Icônes (🎯 📌 ⚠️ 💡 📝 ✅ 🔍) autorisées avec parcimonie pour signaler des éléments clés, sans excès.
 
-Slides 2 à 9+ - Le cœur du cours
-  • Une idée par slide, bien expliquée
-  • Commence par une définition claire
-  • Explique plusieurs fois si c'est compliqué
-  • Ajoute 1-2 bons exemples qui rendent ça clair
-  • Le texte peut être long si c'est utile pour comprendre
-  • Progression logique: simple → plus complexe
-  • Utilise les icônes seulement si c'est vraiment utile:
-    - 🎯 Pour un concept clé
-    - 📌 Pour un exemple ou application
-    - ⚠️ Pour une erreur fréquente
-    - 💡 Pour quelque chose à retenir
+Contraintes:
+- Interdit: salutations, adresse directe, ton oral, injonctions aux élèves.
+- Exiger: cohérence pédagogique, clarté, exhaustivité, une idée par slide.
 
-Dernière slide - Conclusion (pas de transition vers le prochain chapitre)
-  • Résume les points importants
-  • 4-6 points clés à retenir max
-  • Dis comment utiliser ce qu'on a appris
-  • Encourage l'élève: "Tu maîtrises maintenant..."
-
-**RÈGLES DE RÉDACTION:**
-
-1. **Sois humain:** Écris comme tu parles vraiment, pas comme une encyclopédie
-2. **Simple:** Français clair et naturel. Évite le jargon inutile
-3. **Prends ton temps:** Réexplique, donne plusieurs exemples si besoin
-4. **Parle aux élèves:** "Vous allez voir...", "Imagine que...", "On peut constater..."
-5. **Exemples intelligents:** Choisis les meilleurs exemples, pas les plus faciles
-
-6. **HTML pour la structure:**
-   - <h3> pour les titres
-   - <p> pour les paragraphes (mets des <br> pour aérer si c'est long)
-   - <ul><li> pour les listes
-   - <strong> pour les mots clés
-   - <em> pour l'emphase légère
-
-7. **Formules correctes:**
-   - Exposants et indices: <sup>2</sup> et <sub>2</sub>
-   - Exemple: E = mc<sup>2</sup>, H<sub>2</sub>O, x<sup>2</sup>
-   - PAS de LaTeX (\\(...\\))
-
-8. **Évite:**
-   - Les listes "bullet points" qui disent rien
-   - Les slides "Vérification de compréhension" (pas de quiz)
-   - Les slides de transition inutiles
-   - Les emojis enfantins (🎉 🌈 👏)
-   - Le texte trop court et vague
-
-9. **À faire:**
-   - Des explications vraies et profondes
-   - Des exemples concrets
-   - Un ton chaleureux mais professionnel
-   - Chaque slide a une vraie raison d'être
-
-**IMPORTANT:**
-- UNIQUEMENT du JSON valide
-- Pas de texte avant/après
-- Pas de markdown ou backticks
-- Formules avec <sup> et <sub>, pas de backslashes
-- Français naturel et simple, pas robotique`;
+Répondre uniquement avec un JSON valide.`;
 
     console.log("[AI_GENERATE_CHAPTER] Calling DeepSeek...");
 

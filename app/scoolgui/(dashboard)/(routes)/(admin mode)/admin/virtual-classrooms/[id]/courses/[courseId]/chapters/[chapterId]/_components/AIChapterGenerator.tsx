@@ -141,7 +141,7 @@ export function AIChapterGenerator({
                 Créer un cours avec l'IA
               </CardTitle>
               <CardDescription className="text-purple-700">
-                Dis-nous le sujet et l'IA créera automatiquement un cours complet avec des slides bien structurées
+                Indiquez le sujet; l'IA génère un cours complet au style scolaire (impersonnel, sans phrases adressées aux élèves)
               </CardDescription>
             </div>
           </div>
@@ -205,7 +205,7 @@ export function AIChapterGenerator({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="objectives">Ce que tu veux que les élèves apprennent</Label>
+          <Label htmlFor="objectives">Ce que le cours doit couvrir</Label>
           <Textarea
             id="objectives"
             placeholder="Ex: Comprendre les principes de base, savoir appliquer dans des cas pratiques, analyser les problèmes..."
@@ -222,13 +222,15 @@ export function AIChapterGenerator({
           <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
           <div className="text-sm text-blue-800">
             <strong>Comment ça marche</strong>
-            <p className="mt-1">L'IA va créer un cours vraiment complet (minimum 10 slides):</p>
+            <p className="mt-1">L'IA crée un cours complet (minimum 10 slides) au style « cours »:</p>
             <ul className="list-disc list-inside mt-1 ml-2">
-              <li>Explications humaines et naturelles, comme un vrai professeur</li>
-              <li>Français simple et clair, sans jargon compliqué</li>
-              <li>Exemples qui aident vraiment à comprendre</li>
-              <li>Chaque slide = une idée clé, bien expliquée</li>
-              <li>Pas de slides inutiles, juste du contenu utile</li>
+              <li>Français le plus simple possible; phrases courtes; vocabulaire courant</li>
+              <li>Style impersonnel (pas d'adresse directe ni tournures orales)</li>
+              <li>Une idée principale par slide; éviter la surcharge</li>
+              <li>Physique/Maths/Chimie: plusieurs formules, explications détaillées, 2-3 exemples par formule</li>
+              <li>Pas de prérequis, pas de quiz, pas de transition vers chapitre suivant</li>
+              <li>Conclusion synthétique et utile</li>
+              <li>Formules en HTML (&lt;sup&gt;, &lt;sub&gt;); pas de LaTeX</li>
             </ul>
           </div>
         </div>
