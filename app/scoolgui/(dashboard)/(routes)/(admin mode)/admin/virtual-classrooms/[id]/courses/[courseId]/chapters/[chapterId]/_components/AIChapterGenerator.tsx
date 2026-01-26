@@ -36,7 +36,6 @@ export function AIChapterGenerator({
     subject: "",
     level: "",
     objectives: "",
-    numberOfSlides: 10,
   });
 
   const handleGenerate = async () => {
@@ -64,7 +63,6 @@ export function AIChapterGenerator({
           subject: formData.subject,
           level: formData.level,
           objectives: formData.objectives,
-          numberOfSlides: formData.numberOfSlides,
         }),
       });
 
@@ -110,10 +108,10 @@ export function AIChapterGenerator({
               </div>
               <div>
                 <h3 className="font-semibold text-purple-900">
-                  Agent IA Professeur
+                  Créer un cours avec l'IA
                 </h3>
                 <p className="text-sm text-purple-700">
-                  Générez automatiquement un cours complet en slides
+                  Dis le sujet et l'IA créera un cours complet automatiquement
                 </p>
               </div>
             </div>
@@ -122,7 +120,7 @@ export function AIChapterGenerator({
               variant="outline"
               className="border-purple-300 hover:bg-purple-100"
             >
-              Générer un cours
+              Créer un cours
             </Button>
           </div>
         </CardContent>
@@ -140,10 +138,10 @@ export function AIChapterGenerator({
             </div>
             <div>
               <CardTitle className="text-purple-900">
-                Agent IA Professeur
+                Créer un cours avec l'IA
               </CardTitle>
               <CardDescription className="text-purple-700">
-                Décrivez le cours que vous souhaitez créer et l'IA générera automatiquement le contenu complet avec des slides structurées
+                Dis-nous le sujet et l'IA créera automatiquement un cours complet avec des slides bien structurées
               </CardDescription>
             </div>
           </div>
@@ -166,7 +164,7 @@ export function AIChapterGenerator({
             </Label>
             <Input
               id="subject"
-              placeholder="Ex: La Révolution française"
+              placeholder="Ex: L'électricité, la photosynthèse, la Révolution française..."
               value={formData.subject}
               onChange={(e) =>
                 setFormData({ ...formData, subject: e.target.value })
@@ -176,7 +174,7 @@ export function AIChapterGenerator({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="level">Classe (Système guinéen)</Label>
+            <Label htmlFor="level">Classe ou niveau</Label>
             <Select
               value={formData.level}
               onValueChange={(value) =>
@@ -185,7 +183,7 @@ export function AIChapterGenerator({
               disabled={isGenerating}
             >
               <SelectTrigger id="level">
-                <SelectValue placeholder="Sélectionner la classe" />
+                <SelectValue placeholder="Choisir la classe (optionnel)" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="7ème">7ème année</SelectItem>
@@ -207,10 +205,10 @@ export function AIChapterGenerator({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="objectives">Objectifs pédagogiques</Label>
+          <Label htmlFor="objectives">Ce que tu veux que les élèves apprennent</Label>
           <Textarea
             id="objectives"
-            placeholder="Ex: Comprendre les causes de la Révolution, identifier les acteurs principaux, analyser les conséquences..."
+            placeholder="Ex: Comprendre les principes de base, savoir appliquer dans des cas pratiques, analyser les problèmes..."
             value={formData.objectives}
             onChange={(e) =>
               setFormData({ ...formData, objectives: e.target.value })
@@ -220,40 +218,17 @@ export function AIChapterGenerator({
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="numberOfSlides">Nombre de slides</Label>
-          <Select
-            value={formData.numberOfSlides.toString()}
-            onValueChange={(value) =>
-              setFormData({ ...formData, numberOfSlides: parseInt(value) })
-            }
-            disabled={isGenerating}
-          >
-            <SelectTrigger id="numberOfSlides">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="8">8 slides</SelectItem>
-              <SelectItem value="10">10 slides (recommandé)</SelectItem>
-              <SelectItem value="12">12 slides</SelectItem>
-              <SelectItem value="15">15 slides</SelectItem>
-              <SelectItem value="20">20 slides</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
         <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
           <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
           <div className="text-sm text-blue-800">
-            <strong>Agent IA Professeur ScoolGui</strong>
-            <p className="mt-1">Génération de chapitres professionnels adaptés au programme guinéen :</p>
+            <strong>Comment ça marche</strong>
+            <p className="mt-1">L'IA va créer un cours vraiment complet (minimum 10 slides):</p>
             <ul className="list-disc list-inside mt-1 ml-2">
-              <li><strong>Structure pédagogique complète</strong> : Introduction, Objectifs, Explications approfondies, Synthèse</li>
-              <li><strong>Explications détaillées</strong> : Ton oral d'un excellent professeur, phrases longues autorisées</li>
-              <li><strong>Exemples intelligents</strong> : Choix du meilleur exemple pour comprendre la notion</li>
-              <li><strong>Icônes professionnelles</strong> : 🎯 📌 ⚠️ 💡 📝 ✅ 🔍 utilisées avec parcimonie</li>
-              <li><strong>Progression logique</strong> : Définition → Compréhension → Application → Consolidation</li>
-              <li><strong>Style engageant</strong> : Contenu professionnel et intéressant sans être enfantin</li>
+              <li>Explications humaines et naturelles, comme un vrai professeur</li>
+              <li>Français simple et clair, sans jargon compliqué</li>
+              <li>Exemples qui aident vraiment à comprendre</li>
+              <li>Chaque slide = une idée clé, bien expliquée</li>
+              <li>Pas de slides inutiles, juste du contenu utile</li>
             </ul>
           </div>
         </div>
@@ -263,7 +238,7 @@ export function AIChapterGenerator({
             {isGenerating && (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Génération en cours (30-60 secondes)...</span>
+                <span>Génération en cours... (ça peut prendre 30-60 secondes)</span>
               </>
             )}
           </div>
@@ -284,12 +259,12 @@ export function AIChapterGenerator({
               {isGenerating ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Génération...
+                  En cours...
                 </>
               ) : (
                 <>
                   <Sparkles className="h-4 w-4 mr-2" />
-                  Générer le cours
+                  Créer le cours
                 </>
               )}
             </Button>
