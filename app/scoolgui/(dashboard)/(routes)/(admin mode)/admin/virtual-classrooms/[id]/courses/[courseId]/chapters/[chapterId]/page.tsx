@@ -90,6 +90,9 @@ export default async function EditVirtualChapterPage({ params }: PageProps) {
             chapterId={chapterId}
             courseId={courseId}
             classroomId={id}
+            currentTitle={chapter.title || ""}
+            currentDescription={chapter.description || ""}
+            hasExistingContent={!!chapter.slideContent}
           />
         </div>
 

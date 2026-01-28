@@ -21,22 +21,41 @@ interface AIChapterGeneratorProps {
   chapterId: string;
   courseId: string;
   classroomId: string;
+  currentTitle?: string;
+  currentDescription?: string;
+  hasExistingContent?: boolean;
 }
 
 export function AIChapterGenerator({
   chapterId,
   courseId,
   classroomId,
+  currentTitle,
+  currentDescription,
+  hasExistingContent,
 }: AIChapterGeneratorProps) {
   const router = useRouter();
   const [isGenerating, setIsGenerating] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isRegenerateMode, setIsRegenerateMode] = useState(false);
   
   const [formData, setFormData] = useState({
     subject: "",
     level: "",
     objectives: "",
+    customInstructions: "",
   });
+
+  const handleRegenerate = () => {
+    setIsRegenerateMode(true);
+    setFormData({
+      subject: currentTitle || "",
+      level: "",
+      objectives: currentDescription || "",
+      customInstructions: "",
+    });
+    setIsExpanded(true);
+  };
 
   const handleGenerate = async () => {
     // Validation
@@ -63,6 +82,7 @@ export function AIChapterGenerator({
           subject: formData.subject,
           level: formData.level,
           objectives: formData.objectives,
+          customInstructions: formData.customInstructions,
         }),
       });
 
@@ -115,13 +135,24 @@ export function AIChapterGenerator({
                 </p>
               </div>
             </div>
-            <Button
-              onClick={() => setIsExpanded(true)}
-              variant="outline"
-              className="border-purple-300 hover:bg-purple-100"
-            >
-              Créer un cours
-            </Button>
+            <div className="flex gap-2">
+              {hasExistingContent && (
+                <Button
+                  onClick={handleRegenerate}
+                  variant="outline"
+                  className="border-green-300 hover:bg-green-100 text-green-700"
+                >
+                  Régénérer (améliorer)
+                </Button>
+              )}
+              <Button
+                onClick={() => setIsExpanded(true)}
+                variant="outline"
+                className="border-purple-300 hover:bg-purple-100"
+              >
+                Créer un cours
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -138,10 +169,12 @@ export function AIChapterGenerator({
             </div>
             <div>
               <CardTitle className="text-purple-900">
-                Créer un cours avec l'IA
+                {isRegenerateMode ? "Régénérer le cours (amélioration)" : "Créer un cours avec l'IA"}
               </CardTitle>
               <CardDescription className="text-purple-700">
-                Indiquez le sujet; l'IA génère un cours complet au style scolaire (impersonnel, sans phrases adressées aux élèves)
+                {isRegenerateMode 
+                  ? "L'IA va améliorer le cours existant avec un meilleur contenu, mieux aéré et structuré"
+                  : "Indiquez le sujet; l'IA génère un cours complet au style scolaire (impersonnel, sans phrases adressées aux élèves)"}
               </CardDescription>
             </div>
           </div>
@@ -218,6 +251,20 @@ export function AIChapterGenerator({
           />
         </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="customInstructions">Consignes personnalisées (optionnel)</Label>
+          <Textarea
+            id="customInstructions"
+            placeholder="Ex: Ajouter plus d'exemples africains, utiliser un ton plus décontracté, mettre l'accent sur les applications pratiques..."
+            value={formData.customInstructions}
+            onChange={(e) =>
+              setFormData({ ...formData, customInstructions: e.target.value })
+            }
+            disabled={isGenerating}
+            rows={2}
+          />
+        </div>
+
         <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
           <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
           <div className="text-sm text-blue-800">
@@ -227,10 +274,10 @@ export function AIChapterGenerator({
               <li>Français le plus simple possible; phrases courtes; vocabulaire courant</li>
               <li>Style impersonnel (pas d'adresse directe ni tournures orales)</li>
               <li>Une idée principale par slide; éviter la surcharge</li>
-              <li>Physique/Maths/Chimie: plusieurs formules, explications détaillées, 2-3 exemples par formule</li>
+              <li>Physique/Maths/Chimie: plusieurs formules LaTeX, explications détaillées, 2-3 exemples par formule</li>
+              <li>Formules complexes (intégrales, limites, systèmes) en LaTeX/KaTeX</li>
               <li>Pas de prérequis, pas de quiz, pas de transition vers chapitre suivant</li>
               <li>Conclusion synthétique et utile</li>
-              <li>Formules en HTML (&lt;sup&gt;, &lt;sub&gt;); pas de LaTeX</li>
             </ul>
           </div>
         </div>

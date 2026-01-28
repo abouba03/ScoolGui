@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
       subject,
       level,
       objectives,
+      customInstructions,
       numberOfSlides = 10,
     } = body;
 
@@ -48,32 +49,49 @@ export async function POST(req: NextRequest) {
     }
 
     // Créer le prompt pour DeepSeek (style cours, non conversationnel)
-    const prompt = `Rédiger un cours complet pour ScoolGui en français le plus simple possible, clair et structuré, destiné à être lu par des élèves. Le texte doit être au style "cours" (impersonnel et normatif):
+    const prompt = `Rédiger un cours EXCELLENT et complet pour ScoolGui en français le plus simple possible, clair et structuré, destiné à être lu par des élèves. Le texte doit être au style "cours" (impersonnel et normatif):
   - Sans salutations; sans adresse directe aux élèves.
   - Sans tournures orales (pas de "bonjour", "vous allez", "imaginez", "nous" ou "on").
 
 Exigences générales:
-- Minimum 10 slides; ajouter des slides supplémentaires si nécessaire pour garantir l'exhaustivité.
+- Minimum 12-13 slides; ajouter des slides supplémentaires si nécessaire pour garantir l'exhaustivité et la qualité.
 - Une seule idée principale par slide; éviter la surcharge.
 - Pas de slide de prérequis; au besoin, un court rappel intégré dans une slide pertinente.
 - Pas de slide de vérification de compréhension (pas de quiz).
 - Pas de slide de transition vers le prochain chapitre; conclure par une synthèse solide.
 - Adapter au contexte du système éducatif guinéen quand pertinent.
+- QUALITÉ MAXIMALE: Explications complètes, claires et précises; aucun raccourci ni simplification excessive.
 
 Informations du cours:
 - Sujet: ${subject}
 - Classe/Niveau: ${level || "Tous niveaux"}
-- Objectifs: ${objectives || "Maîtrise des notions du sujet"}
+- Objectifs: ${objectives || "Maîtrise excellente des notions du sujet"}
+${customInstructions ? `\n- Consignes personnalisées du professeur: ${customInstructions}` : ""}
 
-**RÈGLES SPÉCIALES POUR PHYSIQUE, MATHÉMATIQUES, CHIMIE:**
-Si le sujet concerne la physique, les mathématiques ou la chimie:
-- Donner PLUSIEURS formules pertinentes (minimum 3-5 formules par concept).
-- Expliquer chaque formule en détail: signification de chaque symbole, unités, conditions d'application.
-- Donner PLUSIEURS exemples concrets (minimum 2-3 exemples par formule) avec calculs détaillés étape par étape.
-- Ajouter le contexte d'application: quand utiliser cette formule, pourquoi elle est importante.
-- Montrer les liens entre les formules (dérivation, cas particuliers).
-- Inclure des exemples numériques simples mais complets.
-- Pour chaque formule: Format: [Formule en HTML] → Explication simple → Exemple chiffré → Application pratique.
+**RÈGLES SPÉCIALES POUR PHYSIQUE, MATHÉMATIQUES, CHIMIE ET SCIENCES EXACTES:**
+Si le sujet concerne la physique, les mathématiques, la chimie ou toute science exacte:
+- **EXHAUSTIVITÉ**: Présenter TOUTES les propriétés, règles et relations pertinentes pour le sujet.
+- **ÉQUATIONS CHIMIQUES**: 
+  * Utiliser formule chimique correcte avec indices (H<sub>2</sub>O, CO<sub>2</sub>, CaCO<sub>3</sub>, etc.)
+  * Présenter les équations chimiques équilibrées complètement (réactifs → produits avec coefficients)
+  * Expliquer le rôle de chaque composant
+  * Indiquer les conditions de réaction (température, catalyseur, etc.) si pertinent
+  * Fournir 2-3 exemples concrets avec applications pratiques
+- **FORMULES MATHÉMATIQUES/PHYSIQUES**:
+  * Donner PLUSIEURS formules pertinentes (minimum 3-5 formules par concept majeur).
+  * Expliquer DÉTAILLÉ chaque symbole: signification, unité SI, conditions d'application, cas limites.
+  * Montrer les dérivations et liens entre formules (origines, évolutions, cas particuliers).
+  * Fournir PLUSIEURS exemples numériques complets (minimum 2-3 par formule) avec calculs détaillés étape par étape.
+  * Ajouter le contexte historique/pratique: pourquoi cette formule existe, quand l'utiliser, applications réelles.
+  * Format pour chaque concept: [Définition] → [Formule(s)] → [Explication symboles/unités] → [2-3 exemples numérotés avec calculs] → [Applications pratiques].
+- **PROPRIÉTÉS ET RÈGLES**:
+  * Pour sciences exactes, lister et expliquer TOUTES les propriétés principales du concept.
+  * Pour chaque règle: état la règle, justification scientifique, exceptions éventuelles, exemples d'application.
+  * Si classification existe (familles, catégories, types), présenter la classification complète avec exemples pour chaque catégorie.
+- **PRÉSENTATION SCIENTIFIQUE**:
+  * Utiliser la notation scientifique appropriée pour chaque discipline.
+  * Tableaux de données quand nécessaire pour comparer (ex: propriétés chimiques, constantes physiques).
+  * Diagrammes textuels pour structures ou relations complexes.
 
 Format JSON attendu (réponse uniquement en JSON valide, sans texte additionnel):
 {
@@ -84,22 +102,51 @@ Format JSON attendu (réponse uniquement en JSON valide, sans texte additionnel)
   ]
 }
 
-Structure recommandée:
+Structure recommandée (12-13 slides minimum):
 - Slide 1 — Titre et introduction contextuelle: présenter le thème, situer l'importance dans le programme, indiquer l'objectif général.
-- Slides 2 à 9+ — Développement progressif: définir, expliquer, illustrer, synthétiser; une idée par slide, progression du simple au complexe.
-  * Pour physique/maths/chimie: chaque concept majeur doit avoir sa propre slide avec formule(s), explication détaillée, et 2-3 exemples.
-- Dernière slide — Conclusion: synthèse des points essentiels, pistes d'application.
+- Slides 2-3 — Définitions et concepts fondamentaux: établir la base, introduire la terminologie, contextualiser.
+- Slides 4-10+ — Développement progressif et exhaustif:
+  * Présenter chaque concept majeur sur sa propre slide
+  * Pour sciences exactes: concept + formules + propriétés + explications + 2-3 exemples complets
+  * Progression du simple au complexe, du particulier au général
+  * Chaque slide: une idée, une ou deux formules max, exemples clairs et calculés
+- Slide 11-12 — Applications pratiques et synthèse:
+  * Slide applications: comment utiliser les concepts dans la réalité
+  * Slide synthèse: résumé des points clés, relations entre concepts
+- Dernière slide — Conclusion: synthèse des essentiels, pistes d'approfondissement, liens avec d'autres sujets si pertinent.
 
 Règles de rédaction:
 - Style impersonnel et normatif; phrases déclaratives.
 - Français très simple: phrases courtes (8–16 mots), vocabulaire courant.
 - Éviter la voix passive, les subordonnées complexes et les doubles négations.
 - Définir chaque terme technique dès sa première apparition (Format: terme — explication simple).
-- Adapter le niveau au ${level || "niveau collège"}; si non spécifié, rester accessible.
-- HTML structuré: <h3>/<h4> titres, <p> paragraphes, <ul><li> listes (4–6 éléments max), <strong> termes clés, <em> emphase légère, <br> pour aérer si nécessaire.
-- Formules scientifiques/mathématiques en HTML: utiliser <sup> (exposants) et <sub> (indices). Ex.: E = mc<sup>2</sup>, H<sub>2</sub>O, x<sup>2</sup>.
-- Pour physique/maths/chimie: présenter chaque formule dans un paragraphe dédié, puis l'expliquer terme par terme, puis donner 2-3 exemples numériques complets.
-- Ne pas utiliser LaTeX; écrire les fractions avec "/" ou en description.
+- Adapter le niveau au ${level || "niveau collège"}; si non spécifié, rester accessible mais rigoureux.
+- **CLARTÉ MAXIMALE**: Chaque phrase doit être comprise du premier coup; utiliser des exemples pour éclaircir.
+
+**RÈGLES D'AÉRATION DU TEXTE (TRÈS IMPORTANT):**
+- NE JAMAIS condenser le texte. TOUJOURS aérer.
+- Chaque idée = un paragraphe <p> séparé.
+- Entre deux paragraphes importants: ajouter <br> pour créer un espace visuel.
+- Pour les listes: utiliser <ul><li> avec espaces entre items importants.
+- Exemple: Premier paragraphe avec <p>, puis <br>, puis autre <p> pour idée suivante.
+- Mettre <br> avant et après les listes <ul> pour bien séparer.
+- Pour formules: mettre dans un paragraphe dédié avec espace avant/après.
+- Pour exemples numérotés: chaque étape de calcul sur sa propre ligne dans un <pre> ou paragraphes séparés.
+
+- HTML structuré: <h3>/<h4> titres, <p> paragraphes, <ul><li> listes (4–6 éléments max), <strong> termes clés, <em> emphase légère, <br> pour aérer si nécessaire, <pre> pour calculs/étapes.
+- **FORMULES SCIENTIFIQUES/MATHÉMATIQUES:**
+  * Pour formules SIMPLES: HTML avec <sup> et <sub>. Ex.: H<sub>2</sub>O, x<sup>2</sup>
+  * Pour formules COMPLEXES (intégrales, limites, systèmes, matrices, fractions, exposants, racines, etc.): UTILISER LaTeX avec KaTeX.
+  * Format LaTeX inline: <span class="ql-formula" data-value="LATEX_ICI"></span>
+  * Exemples LaTeX:
+    - Fraction: <span class="ql-formula" data-value="\\frac{a}{b}"></span>
+    - Intégrale: <span class="ql-formula" data-value="\\int_{a}^{b} f(x) dx"></span>
+    - Limite: <span class="ql-formula" data-value="\\lim_{x \\to \\infty} f(x)"></span>
+    - Système: <span class="ql-formula" data-value="\\begin{cases} x + y = 5 \\\\ 2x - y = 1 \\end{cases}"></span>
+    - Racine: <span class="ql-formula" data-value="\\sqrt[n]{a}"></span>
+    - Exposant/puissance: <span class="ql-formula" data-value="a^{n}"></span>
+  * IMPORTANT: Échapper les backslashes (utiliser \\\\) dans le JSON pour LaTeX.
+- Pour physique/maths/chimie: présenter chaque formule dans un paragraphe dédié avec LaTeX, puis l'expliquer terme par terme en détail, puis donner 2-3 exemples numériques complets avec calculs étape par étape.
 - Icônes (🎯 📌 ⚠️ 💡 📝 ✅ 🔍) autorisées avec parcimonie pour signaler des éléments clés, sans excès.
 
 Contraintes:
