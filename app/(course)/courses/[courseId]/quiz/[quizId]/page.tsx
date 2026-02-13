@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { useUser } from "@clerk/nextjs";
 import { CheckCircle, ChevronRight } from "lucide-react";
 import { PageLoader } from "@/components/page-loader";
+import QuillViewer from "@/components/QuillViewer";
 
 interface Quiz {
   title: string;
@@ -98,7 +99,9 @@ export default function QuizPage() {
       </div>
 
       <div className="w-full max-w-2xl bg-card text-foreground border rounded-lg shadow-sm p-6 mt-4">
-        <h2 className="font-semibold text-lg">{currentQuestion.text}</h2>
+        <div className="mb-2">
+          <QuillViewer html={currentQuestion.text} className="font-semibold text-lg m-0 p-0" />
+        </div>
         <div className="space-y-3 mt-4">
           {currentQuestion.answers.map((answer) => (
             <div
@@ -110,7 +113,7 @@ export default function QuizPage() {
               }`}
               onClick={() => handleAnswer(answer.id)}
             >
-              {answer.text}
+              <QuillViewer html={answer.text} className="m-0 p-0" />
             </div>
           ))}
         </div>

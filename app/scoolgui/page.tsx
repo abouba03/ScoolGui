@@ -8,6 +8,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { scoolGuiInfo } from "@/components/chat-data-info";
 import { Chatbot } from "@/components/chat-bot";
+import { UserInfoSlides } from "@/components/user-info-slides";
+import { prisma } from "@/lib/db";
 
 export default async function FormationPage() {
   const authData = await auth();
@@ -27,6 +29,52 @@ export default async function FormationPage() {
     await addUserToDatabase(userId, fullName, email, image);
   }
 
+  // Vérifier les infos utilisateur dans la base de données
+  const dbUser = await prisma.user.findUnique({
+    where: { clerkId: userId },
+    select: {
+      firstName: true,
+      lastName: true,
+      phone: true,
+      dateOfBirth: true,
+      city: true,
+      school: true,
+      academicLevel: true
+    }
+  });
+
+  // Vérifier si les infos importantes manquent
+  const isMissingInfo = !dbUser?.firstName || 
+                        !dbUser?.lastName || 
+                        !dbUser?.phone ||
+                        !dbUser?.dateOfBirth ||
+                        !dbUser?.city ||
+                        !dbUser?.school ||
+                        !dbUser?.academicLevel;
+
+  // Si les infos manquent, afficher le formulaire en slides
+  if (isMissingInfo) {
+    return (
+      <main className="min-h-screen flex items-center justify-center flex-col bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 px-6  pb-16">
+        <div className="mb-8 text-center max-w-md">
+          <h1 className="text-3xl font-bold mb-2 text-gray-900">Complétez votre profil</h1>
+          <p className="text-gray-600 text-sm">
+            Quelques informations pour personnaliser votre expérience ScoolGui
+          </p>
+        </div>
+
+        <UserInfoSlides 
+          userId={userId}
+          existingData={dbUser ? {
+            ...dbUser,
+            dateOfBirth: dbUser.dateOfBirth ? dbUser.dateOfBirth.toISOString().split('T')[0] : null
+          } : undefined}
+        />
+      </main>
+    );
+  }
+
+  // Sinon, afficher le message de bienvenue
   return (
     <main className="max-h-screen flex items-center justify-center flex-col bg-background px-6 pt-16">
       <div className="max-w-3xl w-full bg-card text-card-foreground shadow-xl rounded-xl p-10 text-center space-y-6 border border-border">

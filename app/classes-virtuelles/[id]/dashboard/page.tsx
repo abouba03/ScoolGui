@@ -386,7 +386,7 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
                           <div className="text-sm font-semibold">{(() => {
                             try { return Object.values(chapterCounts || {}).reduce((a:number,b:any)=>a+(b||0),0); } catch { return 0; }
                           })()}</div>
-                          <div className="text-xs text-muted-foreground">Chapitres totaux</div>
+                          <div className="text-xs text-muted-foreground">Cours</div>
                         </div>
                       </div>
 
@@ -431,7 +431,7 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
                       </div>
 
                       <div className="w-48 text-right text-xs text-muted-foreground">
-                        <div>Basé sur chapitres regardés/terminés</div>
+                        <div>Basé sur les cours regardés/terminés</div>
                       </div>
                     </div>
                   </div>

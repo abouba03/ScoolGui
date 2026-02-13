@@ -12,45 +12,136 @@ interface QuillViewerProps {
 
 const QuillViewer = ({ html, className }: QuillViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [sanitizedHtml, setSanitizedHtml] = useState("");
+  const [sanitizedHtml, setSanitizedHtml] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(true);
+  const observerRef = useRef<MutationObserver | null>(null);
 
+  // Import and sanitize HTML using DOMPurify
   useEffect(() => {
-    // Import DOMPurify dynamiquement côté client uniquement
-    import("dompurify").then((module) => {
-      const DOMPurify = module.default;
-      const sanitized = DOMPurify.sanitize(html || "<p>Contenu vide</p>", {
-        ADD_ATTR: ["class", "data-value", "style"],
-        ADD_TAGS: ["iframe"],
-      });
-      setSanitizedHtml(sanitized);
-    });
+    if (!html) {
+      setSanitizedHtml("<p>Contenu vide</p>");
+      setIsLoading(false);
+      return;
+    }
+    import("dompurify")
+      .then((module) => {
+        const DOMPurify = module.default;
+        try {
+          const sanitized = DOMPurify.sanitize(html, {
+            ADD_ATTR: ["class", "data-value", "style"],
+            ADD_TAGS: ["span"],
+            ALLOWED_TAGS: ["p", "h3", "h4", "ul", "li", "strong", "em", "br", "span", "a", "sub", "sup", "pre"],
+            ALLOWED_ATTR: ["class", "data-value", "style", "href", "target"],
+          });
+          setSanitizedHtml(sanitized && sanitized.trim() ? sanitized : html);
+        } catch (err) {
+          console.error("DOMPurify sanitize error", err);
+          setSanitizedHtml(html);
+        }
+      })
+      .catch((err) => {
+        console.error("Import DOMPurify failed", err);
+        setSanitizedHtml(html);
+      })
+      .finally(() => setIsLoading(false));
   }, [html]);
 
+  // Helper: render KaTeX for unrendered .ql-formula nodes inside a root element
+  const renderFormulas = (root: HTMLElement) => {
+    try {
+      const formulas = root.querySelectorAll('.ql-formula:not([data-katex-rendered])');
+      formulas.forEach((node) => {
+        const el = node as HTMLElement;
+        const latex = el.dataset.value;
+        if (!latex) {
+          el.setAttribute('data-katex-rendered', '1');
+          return;
+        }
+
+        if (!root.contains(el)) return;
+
+        const span = document.createElement('span');
+        try {
+          katex.render(latex, span, { throwOnError: false, strict: false });
+          // copy attributes except data-value
+          for (let i = 0; i < el.attributes.length; i++) {
+            const attr = el.attributes[i];
+            if (attr.name === 'data-value') continue;
+            span.setAttribute(attr.name, attr.value);
+          }
+          span.setAttribute('data-katex-rendered', '1');
+          el.replaceWith(span);
+        } catch (err) {
+          console.error('KaTeX render error', err);
+          el.setAttribute('data-katex-rendered', '1');
+        }
+      });
+    } catch (err) {
+      console.error('QuillViewer renderFormulas error', err);
+    }
+  };
+
+  // Imperatively set innerHTML when sanitizedHtml changes, and render formulas once.
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || isLoading || !sanitizedHtml) return;
 
-    const formulas = container.querySelectorAll(".ql-formula");
-    formulas.forEach((node) => {
-      const latex = (node as HTMLElement).dataset.value;
-      if (!latex) return;
+    // skip if unchanged
+    if ((container.dataset.__lastHtml || '') === sanitizedHtml) return;
 
-      const span = document.createElement("span");
-      try {
-        katex.render(latex, span, {
-          throwOnError: false,
+    // clear and insert editor
+    container.innerHTML = '';
+    const editor = document.createElement('div');
+    editor.className = 'ql-editor';
+    editor.innerHTML = sanitizedHtml;
+
+    // inject CSS for KaTeX sizing once (increase sizes for titles/options/results)
+    const styleId = 'quillviewer-katex-style';
+    if (!document.getElementById(styleId)) {
+        const styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        styleEl.innerHTML = `
+          /* Slightly larger KaTeX for titles/options/results */
+          .ql-editor .katex { font-size: 1.08em; line-height: 1; display: inline-block; vertical-align: middle; }
+          .ql-editor .katex .katex-display { font-size: 1.2em; }
+          /* Ensure block-level display formulas don't overflow */
+          .ql-editor .katex-display { display: block; margin: 0.4em 0; }
+        `;
+        document.head.appendChild(styleEl);
+    }
+
+    container.appendChild(editor);
+    container.dataset.__lastHtml = sanitizedHtml;
+
+    // render formulas in the new content
+    setTimeout(() => renderFormulas(editor), 0);
+
+    // setup observer to render formulas added later
+    if (!observerRef.current) {
+      observerRef.current = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          if (mutation.type === 'childList') {
+            if (mutation.addedNodes.length) {
+              renderFormulas(container);
+            }
+          }
         });
-        node.replaceWith(span);
-      } catch (e) {
-        console.error("Erreur de rendu KaTeX :", e);
+      });
+      observerRef.current.observe(container, { childList: true, subtree: true });
+    }
+
+    return () => {
+      // disconnect observer on cleanup
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
       }
-    });
-  }, [sanitizedHtml]);
+    };
+  }, [sanitizedHtml, isLoading]);
 
   return (
-    <div ref={containerRef} className={`prose dark:prose-invert max-w-none whitespace-pre-wrap break-words ${className || ""}`}>
-      {/* Wrap the HTML in a .ql-editor container so CSS rules targeting .ql-editor (lists, alignment, headers) apply */}
-      <div className="ql-editor" dangerouslySetInnerHTML={{ __html: sanitizedHtml || "<p>Chargement...</p>" }} />
+    <div ref={containerRef} className={`prose dark:prose-invert max-w-none whitespace-pre-wrap break-words ${className || ''}`}>
+      {isLoading ? <div className="ql-editor"><p>Chargement...</p></div> : null}
     </div>
   );
 };
