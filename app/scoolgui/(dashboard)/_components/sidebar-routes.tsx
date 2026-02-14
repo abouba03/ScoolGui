@@ -25,7 +25,6 @@ import { SidebarItem } from "./sidebar-item";
 import { usePathname } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { SidebarDropdownItem } from "./SidebarDropdownItem";
-import { SheetClose } from "@/components/ui/sheet";
 
 interface RouteItem {
   icon: typeof Home; // LucideIcon
@@ -66,7 +65,7 @@ const adminRoutes: RouteItem[] = [
 ];
 
 // ✅ Composant principal
-export const SidebarRoutes = ({ closeOnNavigate = false, mobile = false }: { closeOnNavigate?: boolean, mobile?: boolean }) => {
+export const SidebarRoutes = ({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) => {
   const pathname = usePathname();
   const { user } = useUser();
 
@@ -87,7 +86,7 @@ export const SidebarRoutes = ({ closeOnNavigate = false, mobile = false }: { clo
     <div className="flex flex-col w-full">
       {routes.map((route) => {
         if (route.subItems) {
-          const elem = (
+          return (
             // @ts-ignore - pass mobile styling flag to child for larger touch targets on mobile sheet
             <SidebarDropdownItem
               key={route.label}
@@ -95,12 +94,12 @@ export const SidebarRoutes = ({ closeOnNavigate = false, mobile = false }: { clo
               label={route.label}
               subItems={route.subItems}
               mobile={mobile}
+              onNavigate={onNavigate}
             />
           );
-          return closeOnNavigate ? <SheetClose asChild key={route.label}>{elem}</SheetClose> : elem;
         }
 
-        const elem = (
+        return (
           // @ts-ignore - intentionally forwarding mobile flag to adjust sizes inside the sheet
           <SidebarItem
             key={route.href}
@@ -108,10 +107,9 @@ export const SidebarRoutes = ({ closeOnNavigate = false, mobile = false }: { clo
             label={route.label}
             href={route.href!}
             mobile={mobile}
+            onNavigate={onNavigate}
           />
         );
-
-        return closeOnNavigate ? <SheetClose asChild key={route.href}>{elem}</SheetClose> : elem;
       })}
     </div>
   );

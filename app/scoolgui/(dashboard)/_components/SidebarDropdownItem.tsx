@@ -15,6 +15,7 @@ interface SidebarDropdownItemProps {
     icon?: LucideIcon;
   }[];
   mobile?: boolean;
+  onNavigate?: () => void;
 }
 
 export const SidebarDropdownItem = ({
@@ -22,6 +23,7 @@ export const SidebarDropdownItem = ({
   label,
   subItems,
   mobile = false,
+  onNavigate,
 }: SidebarDropdownItemProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
@@ -64,7 +66,10 @@ export const SidebarDropdownItem = ({
             return (
               <button
                 key={subItem.href}
-                onClick={() => router.push(subItem.href)}
+                onClick={() => {
+                  onNavigate?.();
+                  router.push(subItem.href);
+                }}
                 className={cn(
                   mobile
                     ? "flex items-center text-base font-[600] py-3 pl-2 pr-3 rounded-md text-muted-foreground transition hover:text-primary hover:bg-primary/10"

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, BookOpen, Star, CalendarDays, Search } from "lucide-react";
+import { Pencil, BookOpen, Star, CalendarDays, Search, TrendingUp, CheckCircle } from "lucide-react";
 import { prisma } from "@/lib/db";
 
 export default async function ExercicesPage({ params, searchParams }: { params: { id: string }; searchParams?: { course?: string; q?: string } }) {
@@ -37,38 +37,130 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
   const courseMap = Object.fromEntries(courses.map((c) => [c.id, c.title]));
 
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6">
-      <div className="relative mb-6">
-        <div className="hidden md:block absolute -left-16 -top-12 w-48 h-48 rounded-full bg-primary/8 blur-3xl pointer-events-none" />
-
-        <div className="space-y-4">
-          <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/30 to-secondary/10 flex items-center justify-center ring-1 ring-primary/10 shadow-sm">
-              <Pencil className="w-6 h-6 text-primary" />
+    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        {/* Hero Section */}
+        <div className="mb-8">
+          <Card className="relative overflow-hidden p-6 bg-gradient-to-br from-primary/6 to-secondary/4 ring-1 ring-primary/10">
+            <div className="absolute -left-20 -top-20 w-56 h-56 rounded-full opacity-20 bg-primary/20 blur-3xl" />
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div className="flex-1">
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Exercices</h1>
+                <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
+                  Parcourez et pratiquez avec les exercices de la classe — Améliorez vos compétences à votre rythme.
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <Badge className="bg-primary/10 text-primary border-primary/20">
+                    {exercices.length} exercice{exercices.length > 1 ? 's' : ''} disponible{exercices.length > 1 ? 's' : ''}
+                  </Badge>
+                </div>
+              </div>
+              <div className="hidden md:flex items-center gap-4">
+                <Pencil className="h-10 w-10 text-primary" />
+              </div>
             </div>
+          </Card>
+        </div>
 
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Exercices</h1>
-              <p className="text-sm text-muted-foreground mt-1">Parcourez les exercices de la classe — clair et optimisé pour tous les écrans.</p>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <div className="inline-flex items-center gap-2 bg-muted/10 px-2 py-1 rounded">{exercices.length} résultat{exercices.length > 1 ? 's' : ''}</div>
-                <div className="text-muted-foreground">•</div>
-                <div className="text-muted-foreground">Affinez avec recherche et filtres</div>
+        {/* Info Banner - Nouveaux exercices (plus compact) */}
+        <div className="mb-6">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl p-4 shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                <TrendingUp className="h-4 w-4 text-white" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium">
+                  <span className="font-bold">Nouveaux exercices chaque semaine !</span> Entraîne-toi régulièrement pour maximiser ta réussite aux examens. 🎯
+                </p>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Toolbar: stacked on small, inline on larger screens */}
-          <form method="GET" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr,220px,120px] gap-2">
-            <div className="flex items-center gap-2 bg-muted/10 rounded-xl px-3 py-2">
+        {/* Stats */}
+        <div className="mb-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Card className="p-4 hover:shadow-lg transition-shadow">
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Pencil className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{exercices.length}</div>
+                    <div className="text-xs text-muted-foreground">Total</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="p-4 hover:shadow-lg transition-shadow">
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-slate-900 dark:text-white">0</div>
+                    <div className="text-xs text-muted-foreground">Complétés</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="p-4 hover:shadow-lg transition-shadow">
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                    <Star className="h-5 w-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-slate-900 dark:text-white">0</div>
+                    <div className="text-xs text-muted-foreground">Points</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="p-4 hover:shadow-lg transition-shadow">
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
+                    <BookOpen className="h-5 w-5 text-purple-600" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{courses.length}</div>
+                    <div className="text-xs text-muted-foreground">Matières</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Filtres et Recherche */}
+        <Card className="mb-6 p-4">
+          <form method="GET" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr,220px,120px] gap-3">
+            <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
               <Search className="w-4 h-4 text-muted-foreground" />
-              <input name="q" defaultValue={q} placeholder="Rechercher un exercice..." className="bg-transparent text-sm outline-none placeholder:text-muted-foreground w-full" />
+              <input 
+                name="q" 
+                defaultValue={q} 
+                placeholder="Rechercher un exercice..." 
+                className="bg-transparent text-sm outline-none placeholder:text-muted-foreground w-full" 
+              />
             </div>
 
-            <div className="flex items-center gap-2 bg-muted/10 rounded-xl px-3 py-2">
+            <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
               <BookOpen className="w-4 h-4 text-muted-foreground" />
-              <select id="course" name="course" className="bg-transparent border-0 text-sm outline-none p-1 pr-6 w-full" defaultValue={course}>
+              <select 
+                id="course" 
+                name="course" 
+                className="bg-transparent border-0 text-sm outline-none p-1 pr-6 w-full" 
+                defaultValue={course}
+              >
                 <option value="">Toutes les matières</option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>{c.title}</option>
@@ -76,63 +168,75 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
-              <select name="sort" defaultValue="recent" className="bg-transparent text-sm border border-muted/10 rounded px-2 py-1 w-full">
-                <option value="recent">Plus récent</option>
-                <option value="points">Plus de points</option>
-              </select>
-              <Button type="submit" size="sm" className="ml-0 w-full sm:w-auto">Appliquer</Button>
-            </div>
+            <Button type="submit" size="sm" className="w-full">Appliquer</Button>
           </form>
-        </div>
-      </div>
+        </Card>
 
-      {exercices.length === 0 ? (
-        <div className="text-muted-foreground text-center py-20">
-          <Pencil className="mx-auto mb-2 w-14 h-14 opacity-30" />
-          <div className="text-xl font-semibold">Aucun exercice trouvé</div>
-          <div className="text-sm mt-2">Essayez d'élargir vos filtres ou créez un nouvel exercice.</div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {exercices.map((exo) => (
-            <Card key={exo.id} className="group relative overflow-hidden rounded-2xl shadow-sm hover:shadow-lg transition transform hover:-translate-y-1">
-              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-secondary" />
-              <div className="p-5 pl-6 flex flex-col h-full">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-md bg-primary/6 flex items-center justify-center text-primary shrink-0">
-                    <Pencil className="w-5 h-5" />
+        {/* Liste des exercices */}
+        {exercices.length === 0 ? (
+          <Card className="max-w-2xl mx-auto">
+            <CardContent className="p-8 text-center">
+              <Pencil className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+              <h3 className="text-xl font-bold mb-2">Aucun exercice trouvé</h3>
+              <p className="text-sm text-muted-foreground">
+                Essayez d'élargir vos filtres ou revenez plus tard pour voir les nouveaux exercices.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {exercices.map((exo) => (
+              <Card 
+                key={exo.id} 
+                className="group relative overflow-hidden hover:shadow-lg transition-all"
+              >
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-secondary" />
+                
+                <CardContent className="p-5 pl-6">
+                  <div className="flex items-start gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Pencil className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-base line-clamp-2 text-slate-900 dark:text-white mb-2">
+                        {exo.title}
+                      </h3>
+                      {exo.courseId && (
+                        <Badge variant="secondary" className="text-xs">
+                          {courseMap[exo.courseId]}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="font-semibold text-base line-clamp-2 text-slate-900 dark:text-white">{exo.title}</div>
-                      <div className="flex items-center gap-2">
-                        {exo.courseId && (
-                          <Badge className="bg-primary/10 text-primary text-xs">{courseMap[exo.courseId]}</Badge>
-                        )}
+
+                  <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
+                    {exo.description ? exo.description.replace(/<[^>]+>/g, "").slice(0, 160) : 'Aucune description'}
+                  </p>
+
+                  <div className="flex items-center justify-between pt-4 border-t">
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Star className="w-4 h-4 text-amber-500" />
+                        <span className="font-medium">{exo.points ?? '-'} pts</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <CalendarDays className="w-4 h-4" />
+                        <span>{new Date(exo.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>
                       </div>
                     </div>
-                    <div className="text-sm text-muted-foreground mt-2 line-clamp-3">{exo.description ? exo.description.replace(/<[^>]+>/g, "").slice(0, 160) : 'Aucune description'}</div>
-                  </div>
-                </div>
 
-                <div className="mt-4 mb-1 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-1"><Star className="w-4 h-4 text-yellow-500" /> <span className="font-medium">{exo.points ?? '-'}</span></div>
-                    <div className="flex items-center gap-1"><CalendarDays className="w-4 h-4" /> <span>{new Date(exo.createdAt).toLocaleDateString('fr-FR')}</span></div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Button asChild size="sm" className="hidden sm:inline-flex">
-                      <Link href={`/classes-virtuelles/${id}/exercices/${exo.id}`}>Voir</Link>
+                    <Button asChild size="sm" variant="default">
+                      <Link href={`/classes-virtuelles/${id}/exercices/${exo.id}`}>
+                        Commencer
+                      </Link>
                     </Button>
                   </div>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,20 +1,27 @@
+"use client";
+
 import { Menu } from "lucide-react";
+import { useState } from "react";
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { VirtualClassSidebar } from "./classe-sidebar";
-import { useParams } from "next/navigation";
+import { VirtualClassSidebarClient } from "./classe-sidebar-client";
 
-export const ClasseMobileSidebar = () => {
-  const params = useParams();
-  // params.id correspond à l'id de la classe virtuelle dans l'URL dynamique
-  const classroomId = typeof params?.id === "string" ? params.id : Array.isArray(params?.id) ? params.id[0] : "";
+interface ClasseMobileSidebarProps {
+  classroomId: string;
+  classroomName: string;
+}
+
+export const ClasseMobileSidebar = ({ classroomId, classroomName }: ClasseMobileSidebarProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleClose = () => setIsOpen(false);
 
   return (
     <div className="md:hidden">
-      <Sheet>
+      <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
           <button className="p-3 rounded-md bg-primary/10 text-primary shadow-sm pr-2">
             <Menu className="w-6 h-6" />
@@ -24,7 +31,12 @@ export const ClasseMobileSidebar = () => {
           side="left"
           className="p-0"
         >
-          <VirtualClassSidebar classroomId={classroomId} mobile={true} />
+          <VirtualClassSidebarClient 
+            classroomId={classroomId} 
+            classroomName={classroomName} 
+            mobile={true}
+            onNavigate={handleClose}
+          />
         </SheetContent>
       </Sheet>
     </div>

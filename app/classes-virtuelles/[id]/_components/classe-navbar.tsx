@@ -20,9 +20,11 @@ import { Logo } from "@/app/scoolgui/(dashboard)/_components/logo";
 
 interface ClasseNavbarProps {
   userId?: string;
+  classroomId: string;
+  classroomName: string;
 }
 
-export const ClasseNavbar = ({ userId }: ClasseNavbarProps) => {
+export const ClasseNavbar = ({ userId, classroomId, classroomName }: ClasseNavbarProps) => {
   const router = useRouter();
   const { user } = useUser();
 
@@ -38,7 +40,7 @@ export const ClasseNavbar = ({ userId }: ClasseNavbarProps) => {
       {/* left: hamburger or placeholder to keep center aligned */}
       <div className="absolute left-4 top-0 h-16 flex items-center w-48">
         <div className="md:hidden">
-          <ClasseMobileSidebar />
+          <ClasseMobileSidebar classroomId={classroomId} classroomName={classroomName} />
         </div>
       </div>
 

@@ -1,9 +1,10 @@
 "use client"
 
 import { LucideIcon, Home, BookOpen, Pencil, FileText, MessageSquare, Trophy, HelpCircle } from "lucide-react"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { useEffect, useRef, KeyboardEvent } from "react"
+import { useEffect, useRef } from "react"
+import Link from "next/link"
 
 interface ClasseSidebarItemProps {
     // iconName is a serializable string key passed from the server component
@@ -11,19 +12,17 @@ interface ClasseSidebarItemProps {
     href: string,
     label: string,
     mobile?: boolean,
+    onNavigate?: () => void,
 }
 
-export const ClasseSidebarItem = ({ iconName, href, label, mobile = false }: ClasseSidebarItemProps) => {
+export const ClasseSidebarItem = ({ iconName, href, label, mobile = false, onNavigate }: ClasseSidebarItemProps) => {
     const pathname = usePathname();
-    const router = useRouter();
-    const ref = useRef<HTMLButtonElement | null>(null);
+    const ref = useRef<HTMLAnchorElement | null>(null);
 
     const isActive =
         (pathname === "/" && href === "/") ||
         pathname === href ||
         pathname?.startsWith(`${href}/`);
-
-    const onClick = () => router.push(href);
 
     // Map the serializable iconName to the actual Lucide icon component here (client-side)
     let Icon: LucideIcon = Home;
@@ -62,19 +61,17 @@ export const ClasseSidebarItem = ({ iconName, href, label, mobile = false }: Cla
         }
     }, [isActive]);
 
-    const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClick();
+    const handleClick = () => {
+        if (onNavigate) {
+            onNavigate();
         }
-    }
+    };
 
     return (
-        <button
+        <Link
             ref={ref}
-            onClick={onClick}
-            onKeyDown={onKeyDown}
-            type="button"
+            href={href}
+            onClick={handleClick}
             aria-current={isActive ? "page" : undefined}
             aria-label={label}
             className={cn(
@@ -98,6 +95,6 @@ export const ClasseSidebarItem = ({ iconName, href, label, mobile = false }: Cla
                 {/* subtle chevron or placeholder for future actions */}
                 <span className={cn("inline-block h-6 transition-opacity", isActive ? "opacity-100" : "opacity-0")} />
             </div>
-        </button>
+        </Link>
     );
 }

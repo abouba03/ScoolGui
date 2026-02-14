@@ -6,10 +6,8 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
-import { BookOpen, Clock, GraduationCap } from "lucide-react";
+import { BookOpen, Clock, GraduationCap, Sparkles, BarChart3 } from "lucide-react";
 import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
 import { prisma } from "@/lib/db";
 import RedirectPayment from "../_components/redirect-payement";
@@ -57,41 +55,41 @@ const courses = await prisma.virtualCourse.findMany({
   });
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
-      {/* Background gradient & overlay */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="w-full h-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10 transition-colors duration-500" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
-      </div>
-      <div className="relative z-10 p-4 sm:p-8  mx-auto">
-        <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div>
-            <h1 className="text-4xl font-extrabold mb-2 text-primary dark:text-white tracking-tight drop-shadow-lg">
-              Mes Cours
-            </h1>
-            <p className="text-lg text-muted-foreground dark:text-gray-300 font-medium">
-              Découvrez et progressez dans les cours de votre classe
-              <span className="ml-2 px-2 py-1 rounded bg-primary/10 dark:bg-secondary/20 text-primary dark:text-white font-semibold shadow-sm">
-                « {enrollment.VirtualClassroom.name} »
-              </span>
-            </p>
+    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Header Card - Inspired by mentor/chat pages */}
+        <Card className="mb-8 border-0 bg-white/60 dark:bg-slate-950/40 backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow">
+          <div className="p-6 lg:p-8">
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-3">Mes Cours</h1>
+              <p className="text-sm text-muted-foreground max-w-3xl leading-relaxed mb-4">
+                Découvrez une collection complète de cours interactifs pensés pour votre classe. Accédez à des ressources pédagogiques de qualité, pratiquez avec des exercices adaptés à votre niveau, et suivez vos progrès en temps réel. Apprenez à votre rythme et progressez vers vos objectifs académiques avec un soutien continu.
+              </p>
+              
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-300/50 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold hover:bg-blue-500/20 transition-colors">
+                  <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                  {enrollment.VirtualClassroom.name}
+                </span>
+                <Badge className="bg-primary/10 text-primary border border-primary/20 text-xs sm:text-sm font-medium hover:bg-primary/20 transition-colors">
+                  {courses.length} cours disponible{courses.length > 1 ? 's' : ''}
+                </Badge>
+              </div>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Badge className="bg-gradient-to-r from-primary/80 to-secondary/80 text-white shadow-lg px-4 py-2 text-base rounded-full border-none">
-              <BookOpen className="inline-block mr-2 h-5 w-5" />
-              {courses.length} cours
-            </Badge>
-          </div>
-        </div>
+        </Card>
 
         {courses.length === 0 ? (
-          <div className="flex justify-center items-center h-64">
-            <p className="text-muted-foreground text-center dark:text-gray-400 text-lg font-medium">
-              Aucun cours disponible pour le moment.
-            </p>
-          </div>
+          <Card className="py-16">
+            <div className="text-center">
+              <Sparkles className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+              <p className="text-muted-foreground text-lg font-medium">
+                Aucun cours disponible pour le moment.
+              </p>
+            </div>
+          </Card>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
             {courses.map((course, index) => {
               const courseProgress = courseProgressList.find((cp) => cp.courseId === course.id);
               // Assume progress is a record of chapterId (string or number) to boolean
@@ -113,78 +111,82 @@ const courses = await prisma.virtualCourse.findMany({
                 ? Math.round((completedChapters / chapters.length) * 100)
                 : 0;
 
-              // Nettoyer la description pour retirer les balises <p>...</p> et autres balises HTML, puis tronquer si besoin
+              // Nettoyer la description
               let desc = course.description ?? "";
               let plainDesc = desc.replace(/<\/?p[^>]*>/gi, "").replace(/<[^>]+>/g, "");
-              let truncated = plainDesc.length > 120 ? plainDesc.slice(0, 120) + "..." : plainDesc;
+              let truncated = plainDesc.length > 100 ? plainDesc.slice(0, 100) + "..." : plainDesc;
+
+              // Couleurs pour les cartes
+              const colors = [
+                { bg: "from-blue-50 to-blue-100/50", border: "border-blue-200/30", accent: "bg-blue-500/10", text: "text-blue-600", progressBg: "bg-blue-200/40", progressFill: "bg-blue-500" },
+                { bg: "from-purple-50 to-purple-100/50", border: "border-purple-200/30", accent: "bg-purple-500/10", text: "text-purple-600", progressBg: "bg-purple-200/40", progressFill: "bg-purple-500" },
+                { bg: "from-green-50 to-green-100/50", border: "border-green-200/30", accent: "bg-green-500/10", text: "text-green-600", progressBg: "bg-green-200/40", progressFill: "bg-green-500" },
+                { bg: "from-amber-50 to-amber-100/50", border: "border-amber-200/30", accent: "bg-amber-500/10", text: "text-amber-600", progressBg: "bg-amber-200/40", progressFill: "bg-amber-500" },
+                { bg: "from-rose-50 to-rose-100/50", border: "border-rose-200/30", accent: "bg-rose-500/10", text: "text-rose-600", progressBg: "bg-rose-200/40", progressFill: "bg-rose-500" },
+              ];
+              const color = colors[index % colors.length];
 
               return (
-                <Card
+                <a
                   key={course.id}
-                  className={`
-                    flex flex-col shadow-xl hover:shadow-2xl duration-300
-                    bg-white/70 dark:bg-background/70 border-none rounded-2xl
-                    backdrop-blur-md ring-1 ring-primary/10 dark:ring-secondary/20
-                    hover:scale-[1.025] hover:-translate-y-1 transition-transform
-                    relative overflow-hidden group
-                  `}
-                  style={{
-                    boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.10)",
-                  }}
+                  href={`/classes-virtuelles/${enrollment.VirtualClassroom.id}/courses/${course.id}`}
+                  className={`group relative overflow-hidden rounded-xl sm:rounded-2xl p-3 sm:p-4 bg-gradient-to-br ${color.bg} ${color.border} border transition-all duration-300 hover:shadow-xl hover:scale-[1.02] cursor-pointer dark:from-slate-900/40 dark:to-slate-800/30 dark:border-slate-700/30 dark:hover:border-slate-600/50`}
                 >
-                  {/* Decorative gradient overlay */}
-                  <div className="absolute -top-8 -right-8 w-32 h-32 bg-gradient-to-br from-primary/30 to-secondary/10 rounded-full blur-2xl opacity-40 group-hover:opacity-60 transition-opacity duration-300 pointer-events-none" />
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between mb-2">
-                      <Badge
-                        variant="outline"
-                        className="text-xs font-bold bg-gradient-to-r from-secondary/30 to-primary/20 dark:from-primary/30 dark:to-secondary/20 border-none shadow-sm px-3 py-1 rounded-full"
-                      >
-                        Matière {index + 1}
-                      </Badge>
-                      <GraduationCap className="h-5 w-5 text-primary dark:text-secondary" />
-                    </div>
-                    <CardTitle className="text-xl font-bold line-clamp-1 text-primary dark:text-white drop-shadow-sm">
-                      {course.title}
-                    </CardTitle>
-                    <CardDescription className="line-clamp-2 text-base text-muted-foreground dark:text-gray-300 mt-1">
-                      {truncated}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex-grow flex flex-col justify-between space-y-4">
-                    <div>
-                      <div className="flex justify-between mb-1 text-sm font-semibold text-primary ">
-                        <span>Progression</span>
-                        <span>{progressPercent}%</span>
+                  {/* Premium shine effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 group-hover:from-white/0 group-hover:via-white/20 group-hover:to-white/0 transition-all duration-500 pointer-events-none" />
+                  
+                  {/* Content */}
+                  <div className="relative z-10 flex flex-col h-full">
+                    {/* Top section */}
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <div className="flex-1 min-w-0">
+                        <Badge className={`${color.accent} ${color.text} border-0 text-xs font-semibold mb-1.5 inline-block`}>
+                          {chapters.length} leçons
+                        </Badge>
+                        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white line-clamp-2 leading-tight">
+                          {course.title}
+                        </h3>
                       </div>
-                      <Progress
-                        value={progressPercent}
-                        className="h-2 rounded-full bg-secondary/30 dark:bg-primary/20"
-                        style={{
-                          boxShadow: "0 2px 8px 0 rgba(80, 80, 200, 0.10)",
-                        }}
-                      />
+                      <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg ${color.accent} flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-transform`}>
+                        <BookOpen className={`h-4 w-4 sm:h-5 sm:w-5 ${color.text}`} />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground dark:text-gray-400">
-                      <Clock className="h-4 w-4" />
-                      <span>Durée estimée: <span className="font-semibold text-primary">+8 heures</span></span>
+
+                    {/* Description - very compact */}
+                    {truncated && (
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 mb-2.5 opacity-80">
+                        {truncated}
+                      </p>
+                    )}
+
+                    {/* Progress bar - sleek */}
+                    <div className="space-y-1.5 mb-3">
+                      <div className={`w-full h-1 sm:h-1.5 ${color.progressBg} rounded-full overflow-hidden`}>
+                        <div 
+                          className={`h-full ${color.progressFill} rounded-full transition-all duration-700`} 
+                          style={{ width: `${progressPercent}%` }} 
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{progressPercent}%</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-400">{completedChapters}/{chapters.length}</span>
+                      </div>
                     </div>
-                    <div className="pt-2">
-                      <Link
-                        href={`/classes-virtuelles/${enrollment.VirtualClassroom.id}/courses/${course.id}`}
-                        className={`
-                          inline-block w-full text-center rounded-lg
-                          bg-gradient-to-r from-primary/90 to-green-800 
-                          text-white text-base py-2 font-bold shadow-md
-                          hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl
-                          transition-all duration-200
-                        `}
-                      >
-                        Continuer le cours
-                      </Link>
+
+                    {/* Footer stats - pills */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <div className={`px-2 py-1 rounded-full text-xs font-medium ${color.accent} ${color.text} inline-flex items-center gap-1`}>
+                        <Clock className="w-3 h-3" />
+                        <span>~8h</span>
+                      </div>
+                      {progressPercent === 100 && (
+                        <div className="px-2 py-1 rounded-full text-xs font-bold bg-green-500/20 text-green-700 dark:text-green-400 inline-flex items-center gap-1">
+                          <span>✓ Terminé</span>
+                        </div>
+                      )}
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </a>
               );
             })}
           </div>

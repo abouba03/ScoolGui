@@ -10,9 +10,10 @@ interface SidebarItemProps {
     href: string,
     label: string,
     mobile?: boolean,
+    onNavigate?: () => void,
 }
 
-export const SidebarItem = ({ icon: Icon, href, label, mobile = false }: SidebarItemProps) => {
+export const SidebarItem = ({ icon: Icon, href, label, mobile = false, onNavigate }: SidebarItemProps) => {
     const pathname = usePathname();
     const router = useRouter();
 
@@ -21,7 +22,10 @@ export const SidebarItem = ({ icon: Icon, href, label, mobile = false }: Sidebar
         pathname === href ||
         pathname?.startsWith(`${href}/`);
 
-    const onClick = () => router.push(href);
+    const onClick = () => {
+        onNavigate?.();
+        router.push(href);
+    };
 
     return (
         <button

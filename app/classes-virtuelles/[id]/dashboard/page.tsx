@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
-  BookOpen, FileText, MessageSquare, HelpCircle, Clock, Calendar, GraduationCap, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, UserCheck, UserX, Users, CreditCard, Eye
+  BookOpen, FileText, MessageSquare, HelpCircle, Clock, Calendar, GraduationCap, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, UserCheck, UserX, Users, CreditCard, Eye, TrendingUp
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
@@ -213,32 +213,21 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
   const [showAllAssignments, setShowAllAssignments] = [false, () => {}];
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-transparent">
-      {/* Decorative background blobs */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="hidden md:block absolute -left-24 -top-24 w-80 h-80 rounded-full bg-primary/8 blur-3xl opacity-70" />
-        <div className="hidden lg:block absolute -right-24 -bottom-24 w-64 h-64 rounded-full bg-secondary/8 blur-2xl opacity-60" />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/6 via-secondary/10 to-background/4 dark:from-primary/12 dark:via-secondary/18 transition-colors duration-500" />
-      </div>
-      <div className="relative z-10 p-4 sm:p-8 mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/30 to-secondary/8 flex items-center justify-center ring-1 ring-primary/10 shadow-sm">
-              <Users className="h-7 w-7 text-primary" />
-            </div>
+    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Header with Card */}
+        <Card className="mb-8 p-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold mb-1 text-slate-900 dark:text-white">Tableau de bord</h1>
-              <p className="text-sm text-muted-foreground">Salut <span className="font-semibold">{user.firstName || ""} {user.lastName || ""}</span> — aperçu rapide de <span className="px-2 py-1 rounded bg-primary/10 text-primary font-semibold">{className}</span></p>
-              <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-                <Eye className="w-4 h-4" />
-                <span>{totalAssignments} devoirs • {coursesForDisplay.length} cours récents</span>
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Tableau de bord</h1>
+              <p className="mt-2 text-sm text-muted-foreground max-w-2xl">Salut <span className="font-semibold">{user.firstName || ""} {user.lastName || ""}</span> — aperçu rapide de <span className="px-2 py-1 rounded bg-primary/10 text-primary font-semibold">{className}</span></p>
+              <div className="mt-3 flex items-center gap-3">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-semibold">{totalAssignments} devoirs</span>
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-sm font-medium">{coursesForDisplay.length} cours récents</span>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex gap-2">
+            <div className="flex items-center gap-3">
               <Badge className={`${paymentStatus ? "bg-green-500 text-white" : "bg-destructive/80 text-white"} px-3 py-2 rounded-full shadow-sm flex items-center gap-2`}>
                 <CreditCard className="h-4 w-4" />
                 <span className="text-sm">{paymentStatus ? "Compte payé" : "Paiement en attente"}</span>
@@ -249,95 +238,116 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
               </Badge>
             </div>
           </div>
+        </Card>
+
+        {/* Stats Grid - Creative Modern Design */}
+        <div className="mb-6 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          {/* Progression globale */}
+          <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-950/30 dark:to-blue-900/20 border border-blue-200/30 dark:border-blue-800/30 hover:shadow-lg hover:border-blue-300/50 dark:hover:border-blue-700/50 transition-all duration-300">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-blue-500/5 to-blue-500/0 group-hover:from-blue-500/10 group-hover:to-blue-500/5 transition-all duration-300" />
+            <div className="relative z-10 flex items-end justify-between">
+              <div>
+                <p className="text-[10px] sm:text-xs font-medium text-blue-600/80 uppercase tracking-wider mb-0.5 sm:mb-1">Progression</p>
+                <p className="text-xl sm:text-3xl font-bold text-blue-700 dark:text-blue-300">{completionPercent}%</p>
+                <div className="mt-1 sm:mt-2 h-0.5 sm:h-1 w-12 sm:w-16 bg-gradient-to-r from-blue-500 to-blue-300 rounded-full" />
+              </div>
+              <div className="text-3xl sm:text-5xl font-bold text-blue-300/40 group-hover:text-blue-300/60 transition-colors flex-shrink-0">
+                <GraduationCap className="w-7 h-7 sm:w-12 sm:h-12" />
+              </div>
+            </div>
+          </div>
+
+          {/* À rendre */}
+          <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-amber-50 to-orange-100/50 dark:from-amber-950/30 dark:to-orange-900/20 border border-amber-200/30 dark:border-amber-800/30 hover:shadow-lg hover:border-amber-300/50 dark:hover:border-amber-700/50 transition-all duration-300">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/0 via-amber-500/5 to-amber-500/0 group-hover:from-amber-500/10 group-hover:to-amber-500/5 transition-all duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-start justify-between mb-2 sm:mb-3">
+                <div>
+                  <p className="text-[10px] sm:text-xs font-medium text-amber-600/80 uppercase tracking-wider">À rendre</p>
+                  <p className="text-xl sm:text-3xl font-bold text-amber-700 dark:text-amber-300 mt-0.5 sm:mt-1">{assignmentsToDo.length}</p>
+                </div>
+                <div className="text-3xl sm:text-5xl font-bold text-amber-300/40 group-hover:text-amber-300/60 transition-colors flex-shrink-0">
+                  <FileText className="w-7 h-7 sm:w-10 sm:h-10" />
+                </div>
+              </div>
+              {assignmentsLate.length > 0 && (
+                <div className="inline-block px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full bg-red-500/20 border border-red-300/50">
+                  <span className="text-[9px] sm:text-xs font-bold text-red-700 dark:text-red-400">{assignmentsLate.length} retard</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Déjà soumis */}
+          <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-green-50 to-emerald-100/50 dark:from-green-950/30 dark:to-emerald-900/20 border border-green-200/30 dark:border-green-800/30 hover:shadow-lg hover:border-green-300/50 dark:hover:border-green-700/50 transition-all duration-300">
+            <div className="absolute inset-0 bg-gradient-to-r from-green-500/0 via-green-500/5 to-green-500/0 group-hover:from-green-500/10 group-hover:to-green-500/5 transition-all duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-[10px] sm:text-xs font-medium text-green-600/80 uppercase tracking-wider mb-0.5 sm:mb-1">Soumis</p>
+                  <p className="text-xl sm:text-3xl font-bold text-green-700 dark:text-green-300">{assignmentsSubmitted.length}</p>
+                  <p className="text-[9px] sm:text-xs text-green-600/60 mt-0.5 sm:mt-1">{allAssignments.length > 0 ? Math.round((assignmentsSubmitted.length / allAssignments.length) * 100) : 0}%</p>
+                </div>
+                <div className="text-3xl sm:text-5xl font-bold text-green-300/40 group-hover:text-green-300/60 transition-colors flex-shrink-0">
+                  <CheckCircle className="w-7 h-7 sm:w-12 sm:h-12" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Cours terminés */}
+          <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-purple-50 to-violet-100/50 dark:from-purple-950/30 dark:to-violet-900/20 border border-purple-200/30 dark:border-purple-800/30 hover:shadow-lg hover:border-purple-300/50 dark:hover:border-purple-700/50 transition-all duration-300">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/5 to-purple-500/0 group-hover:from-purple-500/10 group-hover:to-purple-500/5 transition-all duration-300" />
+            <div className="relative z-10">
+              <div className="flex items-start justify-between mb-1.5 sm:mb-2">
+                <div>
+                  <p className="text-[10px] sm:text-xs font-medium text-purple-600/80 uppercase tracking-wider mb-0.5 sm:mb-1">Cours</p>
+                  <p className="text-xl sm:text-3xl font-bold text-purple-700 dark:text-purple-300">{completedCourses}/{totalCourses}</p>
+                </div>
+                <div className="text-3xl sm:text-5xl font-bold text-purple-300/40 group-hover:text-purple-300/60 transition-colors flex-shrink-0">
+                  <BookOpen className="w-7 h-7 sm:w-12 sm:h-12" />
+                </div>
+              </div>
+              <div className="w-full h-1 sm:h-1.5 bg-purple-200/40 rounded-full overflow-hidden mt-1 sm:mt-2">
+                <div className="h-full bg-gradient-to-r from-purple-500 to-violet-400 rounded-full transition-all duration-500" style={{ width: `${totalCourses > 0 ? Math.round((completedCourses / totalCourses) * 100) : 0}%` }} />
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Statistiques principales */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="rounded-2xl shadow-sm">
-            <CardContent className="flex flex-col items-start gap-3 p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <GraduationCap className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <div className="text-sm text-muted-foreground">Progression globale</div>
-                  <div className="text-2xl font-bold">{completionPercent}%</div>
-                </div>
-              </div>
-              <Progress value={completionPercent} className="w-full mt-2" />
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-2xl shadow-sm">
-            <CardContent className="flex flex-col items-start gap-3 p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-                  <FileText className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <div className="text-sm text-muted-foreground">À rendre</div>
-                  <div className="text-2xl font-bold">{assignmentsToDo.length}</div>
-                </div>
-              </div>
-              <div className="text-xs text-muted-foreground mt-1">{assignmentsLate.length} en retard</div>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-2xl shadow-sm">
-            <CardContent className="flex flex-col items-start gap-3 p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                </div>
-                <div>
-                  <div className="text-sm text-muted-foreground">Déjà soumis</div>
-                  <div className="text-2xl font-bold">{assignmentsSubmitted.length}</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Prochain devoir à rendre */}
+        {/* Next Assignment Alert */}
         {nextAssignment && (
-          <Card className="mb-8 rounded-2xl shadow-sm bg-gradient-to-br from-primary/6 to-background/6">
-            <CardContent className="p-4">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-                      <AlertTriangle className="h-5 w-5 text-destructive" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-lg">{nextAssignment.title}</h3>
-                      <p className="text-sm text-muted-foreground mb-1 line-clamp-2">{nextAssignment.description}</p>
-                      <Badge variant={(() => {
+          <Card className="mb-8 p-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-amber-200 dark:border-amber-800">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="flex-1">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
+                    <AlertTriangle className="h-5 w-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">{nextAssignment.title}</h3>
+                    <p className="text-sm text-muted-foreground">{nextAssignment.description}</p>
+                    <Badge variant="outline" className="mt-1">
+                      {(() => {
                         const diff = Math.ceil((new Date(nextAssignment.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-                        return diff <= 2 ? "destructive" : "default";
-                      })()}>
-                        {(() => {
-                          const diff = Math.ceil((new Date(nextAssignment.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-                          return diff > 0
-                            ? `${diff} jour${diff > 1 ? "s" : ""} restant${diff > 1 ? "s" : ""}`
-                            : "Dernier jour";
-                        })()}
-                      </Badge>
-                    </div>
+                        return diff > 0
+                          ? `${diff} jour${diff > 1 ? "s" : ""} restant${diff > 1 ? "s" : ""}`
+                          : "Dernier jour";
+                      })()}
+                    </Badge>
                   </div>
                 </div>
-                <div className="flex-shrink-0 w-full md:w-auto">
-                  <Button asChild className="w-full md:w-auto">
-                    <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/assignments/${nextAssignment.id}` : "#"}>
-                      Commencer
-                    </Link>
-                  </Button>
-                </div>
               </div>
-            </CardContent>
+              <Button asChild className="w-full md:w-auto">
+                <Link href={enrollment ? `/classes-virtuelles/${enrollment.classroomId}/assignments/${nextAssignment.id}` : "#"}>
+                  Commencer
+                </Link>
+              </Button>
+            </div>
           </Card>
         )}
 
-        {/* Grille principale */}
+        {/* Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Cours récents */}
           <Card className="rounded-2xl shadow-sm">
