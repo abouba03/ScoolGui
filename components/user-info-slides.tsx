@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 
 interface UserInfoSlidesProps {
   userId?: string;
+  redirectTo?: string | null;
   existingData?: {
     firstName?: string | null;
     lastName?: string | null;
@@ -62,7 +63,7 @@ interface StepConfig {
   validation?: (value: string) => { valid: boolean; message?: string };
 }
 
-export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
+export function UserInfoSlides({ userId, redirectTo = '/scoolgui', existingData }: UserInfoSlidesProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -83,7 +84,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
       id: 'firstName',
       label: 'Prénom',
       title: 'Quel est votre prénom ?',
-      icon: <User className="w-8 h-8 text-blue-500" />,
+      icon: <User className="w-8 h-8 text-slate-700" />,
       placeholder: 'Mamadou, Fatoumata, Halimatou...',
       field: 'firstName'
     },
@@ -91,7 +92,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
       id: 'lastName',
       label: 'Nom',
       title: 'Quel est votre nom de famille ?',
-      icon: <User className="w-8 h-8 text-blue-600" />,
+      icon: <User className="w-8 h-8 text-slate-700" />,
       placeholder: 'Diallo, Bah, Sow, Traoré...',
       field: 'lastName'
     },
@@ -99,7 +100,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
       id: 'phone',
       label: 'Téléphone',
       title: 'Votre numéro WhatsApp ?',
-      icon: <Phone className="w-8 h-8 text-green-500" />,
+      icon: <Phone className="w-8 h-8 text-slate-700" />,
       placeholder: '+2246XXXXXXXX',
       field: 'phone',
       hint: 'Guinée: +224 + 10 chiffres',
@@ -117,7 +118,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
       id: 'dateOfBirth',
       label: 'Date de naissance',
       title: 'Votre date de naissance ?',
-      icon: <Calendar className="w-8 h-8 text-purple-500" />,
+      icon: <Calendar className="w-8 h-8 text-slate-700" />,
       placeholder: 'YYYY-MM-DD',
       field: 'dateOfBirth',
       type: 'date',
@@ -136,7 +137,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
       id: 'city',
       label: 'Ville',
       title: 'Votre ville de résidence ?',
-      icon: <MapPin className="w-8 h-8 text-red-500" />,
+      icon: <MapPin className="w-8 h-8 text-slate-700" />,
       placeholder: 'Conakry, Kindia, Mamou, Labé...',
       field: 'city'
     },
@@ -144,7 +145,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
       id: 'school',
       label: 'Établissement',
       title: 'Votre école/établissement ?',
-      icon: <BookOpen className="w-8 h-8 text-amber-500" />,
+      icon: <BookOpen className="w-8 h-8 text-slate-700" />,
       placeholder: 'Lycée Ahmed Sékou Touré, UGANC...',
       field: 'school'
     },
@@ -152,7 +153,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
       id: 'academicLevel',
       label: 'Classe/Niveau',
       title: 'Votre classe ou niveau d\'étude ?',
-      icon: <GraduationCap className="w-8 h-8 text-indigo-500" />,
+      icon: <GraduationCap className="w-8 h-8 text-slate-700" />,
       field: 'academicLevel',
       isSelect: true,
       options: [...CLASSES, 'Autre'],
@@ -176,7 +177,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
         id: 'otherAcademicLevel',
         label: 'Autre classe',
         title: 'Veuillez préciser votre classe',
-        icon: <GraduationCap className="w-8 h-8 text-indigo-500" />,
+        icon: <GraduationCap className="w-8 h-8 text-slate-700" />,
         placeholder: 'Ex: 1ère année Université, Master...',
         field: 'otherAcademicLevel'
       });
@@ -277,7 +278,12 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
 
       // Recharger la page après succès
       setTimeout(() => {
-        window.location.href = '/scoolgui';
+        if (redirectTo === null) {
+          window.location.reload();
+          return;
+        }
+
+        window.location.href = redirectTo;
       }, 2000);
     } catch (err: any) {
       toast({
@@ -293,21 +299,21 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
   if (completed) {
     return (
       <div className="w-full max-w-md mx-auto">
-        <Card className="p-6 md:p-8 text-center bg-gradient-to-br from-green-50 via-green-100 to-emerald-50 border-green-200 shadow-2xl">
+        <Card className="p-6 md:p-8 text-center border border-slate-200 bg-white shadow-xl">
           <div className="space-y-5">
             <div className="flex justify-center">
-              <div className="relative w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center animate-pulse shadow-lg">
+              <div className="relative w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center bg-slate-900 shadow-lg">
                 <CheckCircle className="w-10 h-10 md:w-12 md:h-12 text-white" />
               </div>
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl md:text-3xl font-bold text-green-700">Parfait ! ✓</h2>
-              <p className="text-green-600 font-medium text-sm">Votre profil est complété</p>
+              <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Profil complété</h2>
+              <p className="text-slate-600 font-medium text-sm">Vos informations ont été enregistrées.</p>
             </div>
-            <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+            <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
               Vos informations sont sécurisées et vous pouvez maintenant accéder à tous les cours ScoolGui.
             </p>
-            <div className="h-1 bg-gradient-to-r from-green-400 to-emerald-400 rounded-full w-16 mx-auto"></div>
+            <div className="h-1 bg-slate-300 rounded-full w-16 mx-auto"></div>
           </div>
         </Card>
       </div>
@@ -318,31 +324,27 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
   const step = stepsToShow[currentStep];
 
   return (
-    <div className="w-full h-screen md:h-auto flex items-center justify-center">
-      <div className="w-full max-w-2xl md:max-w-lg mx-auto px-3 py-3">
-        <Card className="p-0 overflow-hidden shadow-2xl border-0 bg-white rounded-2xl h-screen md:h-auto flex flex-col">
+    <div className="w-full flex items-center justify-center">
+      <div className="w-full max-w-2xl md:max-w-lg mx-auto px-2 md:px-3 py-2 md:py-3">
+        <Card className="p-0 overflow-hidden shadow-xl border border-slate-200 bg-white rounded-2xl h-auto max-h-[82vh] md:max-h-[80vh] flex flex-col">
           {/* Header Ultra-Compact */}
-          <div className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 px-4 py-3 md:px-6 md:py-4 text-white overflow-hidden flex-shrink-0">
-            {/* Décoration background */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-blue-500 rounded-full opacity-15 -mr-20 -mt-20"></div>
-            <div className="absolute bottom-0 left-0 w-32 h-32 bg-indigo-500 rounded-full opacity-15 -ml-16 -mb-16"></div>
-            
+          <div className="relative bg-slate-900 px-4 py-3 md:px-6 md:py-4 text-white flex-shrink-0 border-b border-slate-800">
             <div className="relative">
               {/* Une ligne compacte */}
               <div className="flex items-center justify-between gap-3 mb-2">
                 <div className="min-w-0 flex-1">
                   <h3 className="text-base md:text-lg font-bold truncate">{step.label}</h3>
-                  <p className="text-blue-100 text-xs md:text-xs font-medium">Étape {currentStep + 1}/{stepsToShow.length}</p>
+                  <p className="text-slate-300 text-xs md:text-xs font-medium">Étape {currentStep + 1}/{stepsToShow.length}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <div className="text-xl md:text-2xl font-bold text-blue-100">{Math.round(progress)}%</div>
+                  <div className="text-xl md:text-2xl font-bold text-white">{Math.round(progress)}%</div>
                 </div>
               </div>
               
               {/* Barre de progression compacte */}
-              <div className="w-full bg-blue-500 rounded-full h-1.5 overflow-hidden shadow-md">
+              <div className="w-full bg-slate-700 rounded-full h-1.5 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-green-400 to-emerald-400 h-1.5 rounded-full transition-all duration-700 ease-out"
+                  className="bg-white h-1.5 rounded-full transition-all duration-700 ease-out"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -354,15 +356,15 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
             <div className="p-4 md:p-6 space-y-4">
               {/* Icône et titre combinés */}
               <div className="text-center space-y-2">
-                <div className="inline-flex items-center justify-center w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-sm">
+                <div className="inline-flex items-center justify-center w-12 h-12 md:w-14 md:h-14 bg-slate-100 rounded-xl">
                   {step.icon}
                 </div>
                 <div>
-                  <h2 className="text-lg md:text-xl font-bold text-gray-900">
+                  <h2 className="text-lg md:text-xl font-bold text-slate-900">
                     {step.title}
                   </h2>
                   {step.hint && (
-                    <p className="text-xs md:text-sm text-blue-600 font-medium mt-1.5">💡 {step.hint}</p>
+                    <p className="text-xs md:text-sm text-slate-500 font-medium mt-1.5">{step.hint}</p>
                   )}
                 </div>
               </div>
@@ -375,15 +377,15 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
                       value={formData[step.field]}
                       onChange={(e) => handleInputChange(e.target.value)}
                       size={8}
-                      className="w-full px-4 md:px-5 py-2 text-sm md:text-base border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all bg-white cursor-pointer font-medium hover:border-gray-300 hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed overflow-y-auto"
+                      className="w-full px-4 md:px-5 py-2 text-sm md:text-base border-2 border-slate-200 rounded-lg focus:border-slate-900 focus:ring-2 focus:ring-slate-200 transition-all bg-white cursor-pointer font-medium hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed overflow-y-auto"
                       disabled={loading}
                       autoFocus
                     >
-                      <option value="" className="text-gray-500 py-2">
+                      <option value="" className="text-slate-500 py-2">
                         {step.placeholder || 'Sélectionnez'}
                       </option>
                       {step.options?.map((option) => (
-                        <option key={option} value={option} className="text-gray-900 font-medium py-2">
+                        <option key={option} value={option} className="text-slate-900 font-medium py-2">
                           {option}
                         </option>
                       ))}
@@ -398,7 +400,7 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
                     onKeyPress={(e) => {
                       if (e.key === 'Enter') handleNext();
                     }}
-                    className="h-11 md:h-12 px-4 text-sm md:text-base border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all font-medium placeholder:text-gray-400 hover:border-gray-300 hover:shadow-sm"
+                    className="h-11 md:h-12 px-4 text-sm md:text-base border-2 border-slate-200 rounded-lg focus:border-slate-900 focus:ring-2 focus:ring-slate-200 transition-all font-medium placeholder:text-slate-400 hover:border-slate-300"
                     disabled={loading}
                     autoFocus
                   />
@@ -411,14 +413,14 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
                   variant="outline"
                   onClick={handleBack}
                   disabled={currentStep === 0 || loading}
-                  className="flex-1 h-10 md:h-11 rounded-lg border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 font-medium transition-all disabled:opacity-50 text-xs md:text-sm"
+                  className="flex-1 h-10 md:h-11 rounded-lg border-2 border-slate-300 hover:border-slate-400 hover:bg-slate-50 font-medium transition-all disabled:opacity-50 text-xs md:text-sm"
                 >
                   <ChevronLeft className="w-3.5 h-3.5 md:w-4 md:h-4" />
                 </Button>
                 <Button
                   onClick={handleNext}
                   disabled={loading}
-                  className="flex-1 h-10 md:h-11 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold transition-all shadow-md hover:shadow-lg text-xs md:text-sm"
+                  className="flex-1 h-10 md:h-11 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition-all shadow-md hover:shadow-lg text-xs md:text-sm"
                 >
                   {loading && <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />}
                   {currentStep === stepsToShow.length - 1 ? 'Terminer' : 'Suivant'}
@@ -427,19 +429,19 @@ export function UserInfoSlides({ userId, existingData }: UserInfoSlidesProps) {
               </div>
 
               {/* Infos compactes en une seule ligne */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-2.5 md:p-3 flex items-center gap-2">
-                <svg className="w-4 h-4 md:w-5 md:h-5 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 md:p-3 flex items-center gap-2">
+                <svg className="w-4 h-4 md:w-5 md:h-5 text-slate-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
-                <p className="text-xs text-blue-700 font-medium">Données sécurisées • Chiffrement SSL • RGPD</p>
+                <p className="text-xs text-slate-600 font-medium">Données sécurisées • Chiffrement SSL • RGPD</p>
               </div>
             </div>
           </div>
 
           {/* Footer Ultra-Compact */}
-          <div className="bg-gray-50 border-t border-gray-200 px-4 md:px-6 py-2 flex items-center justify-between flex-shrink-0 text-xs">
-            <p className="text-gray-500">💾 Auto-sauvegardé</p>
-            <p className="font-medium text-gray-700">ScoolGui</p>
+          <div className="bg-slate-50 border-t border-slate-200 px-4 md:px-6 py-2 flex items-center justify-between flex-shrink-0 text-xs">
+            <p className="text-slate-500">Auto-sauvegarde</p>
+            <p className="font-medium text-slate-700">ScoolGui</p>
           </div>
         </Card>
       </div>

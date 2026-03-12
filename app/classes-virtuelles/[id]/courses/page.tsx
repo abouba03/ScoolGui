@@ -8,10 +8,12 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Clock, GraduationCap, Sparkles, BarChart3 } from "lucide-react";
-import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
+import { activate48hTrialAccess, getUserEnrollment } from "@/lib/actions/virtual-classroom";
 import { prisma } from "@/lib/db";
 import RedirectPayment from "../_components/redirect-payement";
 import { getActualStatus } from "@/lib/utils/enrollment-status";
+import { RequiredProfileModal } from "../_components/required-profile-modal";
+import { Button } from "@/components/ui/button";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -20,10 +22,82 @@ export default async function CoursesPage({ params }: Props) {
   const user = await getCurrentUser();
   if (!user) return null;
 
+  const dbUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: {
+      firstName: true,
+      lastName: true,
+      phone: true,
+      dateOfBirth: true,
+      city: true,
+      school: true,
+      academicLevel: true,
+    },
+  });
+
+  const isMissingInfo = !dbUser?.firstName ||
+    !dbUser?.lastName ||
+    !dbUser?.phone ||
+    !dbUser?.dateOfBirth ||
+    !dbUser?.city ||
+    !dbUser?.school ||
+    !dbUser?.academicLevel;
+
   const enrollment = await getUserEnrollment();
 
+  const activateTrialAction = async () => {
+    "use server";
+    await activate48hTrialAccess(id);
+  };
+
+  const hasNeverHadEnrollment = !enrollment;
+
   // ✅ Vérification simplifiée - le composant RedirectPayment gère la logique
-  if (!enrollment || enrollment.VirtualClassroom.id !== id) {
+  if (hasNeverHadEnrollment) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
+        {isMissingInfo && (
+          <RequiredProfileModal
+            userId={user.id}
+            existingData={dbUser ? {
+              ...dbUser,
+              dateOfBirth: dbUser.dateOfBirth ? dbUser.dateOfBirth.toISOString().split('T')[0] : null,
+            } : undefined}
+          />
+        )}
+
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16">
+          <Card className="border-0 bg-white/70 dark:bg-slate-950/50 backdrop-blur-sm shadow-lg">
+            <div className="p-6 sm:p-8 text-center space-y-5">
+              <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <Clock className="w-7 h-7 text-primary" />
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Accès Découverte 48h</h1>
+                <p className="text-sm sm:text-base text-muted-foreground">
+                  Vous n&apos;avez encore jamais eu d&apos;abonnement à une classe virtuelle. Activez un accès d&apos;essai de 48h pour découvrir la plateforme.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                <Badge className="bg-primary/10 text-primary border border-primary/20">Essai unique</Badge>
+                <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-300/40">Valable 48 heures</Badge>
+              </div>
+
+              <form action={activateTrialAction} className="pt-1">
+                <Button type="submit" className="w-full sm:w-auto rounded-lg font-semibold h-10 px-6">
+                  Activer mon accès 48h
+                </Button>
+              </form>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (enrollment.VirtualClassroom.id !== id) {
     return <RedirectPayment />;
   }
 
@@ -33,6 +107,15 @@ export default async function CoursesPage({ params }: Props) {
   if (actualStatus !== "ACTIVE") {
     return <RedirectPayment />;
   }
+
+  const accessEndDate = enrollment.endDate ? new Date(enrollment.endDate) : null;
+  const accessEndLabel = accessEndDate
+    ? accessEndDate.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" })
+    : null;
+  const daysLeft = accessEndDate
+    ? Math.ceil((accessEndDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+    : null;
+  const isTrial48h = enrollment.durationMonths === 0;
 
 // Fetch courses with title, id, chapters, and description
 const courses = await prisma.virtualCourse.findMany({
@@ -56,6 +139,16 @@ const courses = await prisma.virtualCourse.findMany({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
+      {isMissingInfo && (
+        <RequiredProfileModal
+          userId={user.id}
+          existingData={dbUser ? {
+            ...dbUser,
+            dateOfBirth: dbUser.dateOfBirth ? dbUser.dateOfBirth.toISOString().split('T')[0] : null,
+          } : undefined}
+        />
+      )}
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header Card - Inspired by mentor/chat pages */}
         <Card className="mb-8 border-0 bg-white/60 dark:bg-slate-950/40 backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow">
@@ -74,6 +167,12 @@ const courses = await prisma.virtualCourse.findMany({
                 <Badge className="bg-primary/10 text-primary border border-primary/20 text-xs sm:text-sm font-medium hover:bg-primary/20 transition-colors">
                   {courses.length} cours disponible{courses.length > 1 ? 's' : ''}
                 </Badge>
+                {accessEndLabel && (
+                  <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-300/40 text-xs sm:text-sm font-medium">
+                    {isTrial48h ? "Essai 48h" : "Accès"} • Expire le {accessEndLabel}
+                    {daysLeft !== null && daysLeft >= 0 ? ` (${daysLeft}j)` : ""}
+                  </Badge>
+                )}
               </div>
             </div>
           </div>

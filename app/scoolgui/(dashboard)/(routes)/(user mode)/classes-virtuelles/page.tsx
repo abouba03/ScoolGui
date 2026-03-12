@@ -2,25 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Users, Clock, Loader2, BookOpen, Star, ArrowRight, Filter, SortAsc, Crown } from "lucide-react";
-import { cn } from "@/lib/utils";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { GraduationCap, Users, Loader2, BookOpen, Sparkles } from "lucide-react";
 
 interface VirtualClassroom {
   id: string;
@@ -39,11 +27,23 @@ interface VirtualClassroom {
   isUserEnrolled?: boolean; // Nouvelle propriété pour indiquer si l'utilisateur est inscrit
 }
 
+interface EnrollmentApiResponse {
+  hasAnyEnrollment: boolean;
+  enrollment: {
+    classroomId: string;
+    enrollmentDate: string;
+    status: string;
+  } | null;
+}
+
 type SortOption = "name" | "price" | "students" | "courses" | "newest" | "oldest";
 
 export default function VirtualClassroomsPage() {
+  const router = useRouter();
   const [classrooms, setClassrooms] = useState<VirtualClassroom[]>([]);
   const [userEnrolledClassroom, setUserEnrolledClassroom] = useState<VirtualClassroom | null>(null);
+  const [hasNeverHadEnrollment, setHasNeverHadEnrollment] = useState(false);
+  const [activatingTrialFor, setActivatingTrialFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -55,10 +55,20 @@ export default function VirtualClassroomsPage() {
         
         // Récupérer l'inscription de l'utilisateur
         const enrollmentRes = await fetch("/api/user-enrollment", { cache: "no-store" });
-        let userEnrollment = null;
-        
+        let userEnrollment: EnrollmentApiResponse["enrollment"] = null;
+        let hasAnyEnrollment = false;
+
         if (enrollmentRes.ok) {
-          userEnrollment = await enrollmentRes.json();
+          const enrollmentData: EnrollmentApiResponse = await enrollmentRes.json();
+          userEnrollment = enrollmentData.enrollment;
+          hasAnyEnrollment = enrollmentData.hasAnyEnrollment;
+          setHasNeverHadEnrollment(!hasAnyEnrollment);
+        } else if (enrollmentRes.status === 404) {
+          // Compatibilité avec anciennes réponses API
+          setHasNeverHadEnrollment(true);
+        } else {
+          // fallback UI: ne pas bloquer l'affichage des CTA
+          setHasNeverHadEnrollment(false);
         }
 
         // Marquer la classe de l'utilisateur et la séparer
@@ -92,93 +102,88 @@ export default function VirtualClassroomsPage() {
   const totalStudents = allClassrooms.reduce((sum, c) => sum + c._count.VirtualClassroomEnrollment, 0);
   const availableClasses = userEnrolledClassroom ? activeClassrooms.length + 1 : activeClassrooms.length;
 
+  const formatPrice = (price: number) =>
+    price > 0 ? `${price.toLocaleString("fr-FR")} GNF` : "Gratuit";
+
+
+  const handleActivate48hTrial = async (classroomId: string) => {
+    try {
+      setActivatingTrialFor(classroomId);
+
+      const response = await fetch(`/api/virtual-classrooms/${classroomId}/trial-48h`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Impossible d'activer l'accès 48h");
+      }
+
+      router.push(`/classes-virtuelles/${classroomId}/courses`);
+      router.refresh();
+    } catch (error) {
+      console.error("Erreur activation essai 48h:", error);
+    } finally {
+      setActivatingTrialFor(null);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <div className="mx-auto p-6 max-w-7xl">
-        {/* Header Professionnel et Épuré */}
-        <div className="mb-12">
-          {/* Hero Section - Clean & Corporate */}
-          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-8 md:p-12 shadow-sm">
-            {/* Subtle accent line */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-800 via-green-500 to-transparent"></div>
-            
-            <div className="relative z-10">
-              <div className="flex items-start justify-between gap-8">
-                <div className="flex items-start gap-4 flex-1">
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800/30">
-                    <GraduationCap className="h-6 w-6 text-blue-800 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-                      Classes Virtuelles
-                    </h1>
-                    <p className="text-gray-600 dark:text-gray-400 text-base md:text-lg font-medium">
-                      Explorez nos formations en ligne de qualité professionnelle
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Stats row - Minimalist */}
-              <div className="grid grid-cols-3 gap-6 md:gap-8 mt-8 pt-8 border-t border-gray-200 dark:border-slate-800">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800/30">
-                    <div className="w-2.5 h-2.5 bg-green-600 dark:bg-green-400 rounded-full"></div>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 dark:text-gray-500 text-xs font-medium">ACTIVES</p>
-                    <p className="text-xl font-bold text-gray-900 dark:text-white">{availableClasses}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800/30">
-                    <Users className="w-2.5 h-2.5 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-gray-500 dark:text-gray-500 text-xs font-medium">INSCRITS</p>
-                    <p className="text-xl font-bold text-gray-900 dark:text-white">{totalStudents.toLocaleString()}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800/30">
-                    <Star className="w-2.5 h-2.5 text-green-600 dark:text-green-400 fill-current" />
-                  </div>
-                  <div>
-                    <p className="text-gray-500 dark:text-gray-500 text-xs font-medium">RATING</p>
-                    <p className="text-xl font-bold text-gray-900 dark:text-white">4.8/5</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-32">
-            <div className="relative mb-8">
-              <div className="w-16 h-16 border-2 border-gray-300 dark:border-slate-700 border-t-2 border-t-blue-800 rounded-full animate-spin"></div>
-            </div>
-            <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">Chargement...</p>
-          </div>
-        ) : (
-          <div className="space-y-12">
-            {/* Classe de l'utilisateur */}
-            {userEnrolledClassroom && (
+    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Card className="mb-8 border-0 bg-white/60 dark:bg-slate-950/40 backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow">
+          <div className="p-6 lg:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
               <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-1 w-8 bg-gradient-to-r from-blue-800 to-green-500"></div>
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Ma Classe</h2>
-                  <Badge className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-300 dark:border-blue-800/50">
-                    Active
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-3">Classes Virtuelles</h1>
+                <p className="text-sm text-muted-foreground max-w-3xl leading-relaxed mb-4">
+                  Accédez à vos classes, suivez vos cours et continuez votre progression dans un espace d'apprentissage moderne et structuré.
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Badge className="bg-primary/10 text-primary border border-primary/20 text-xs sm:text-sm font-medium">
+                    {availableClasses} classe{availableClasses > 1 ? "s" : ""} active{availableClasses > 1 ? "s" : ""}
+                  </Badge>
+                  <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-300/50 text-xs sm:text-sm font-medium">
+                    {totalStudents.toLocaleString("fr-FR")} inscrit{totalStudents > 1 ? "s" : ""}
                   </Badge>
                 </div>
-                <Card className="group relative overflow-hidden border border-gray-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 bg-white dark:bg-slate-900 rounded-xl">
-                  {/* Accent bar */}
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-800 to-green-500"></div>
+              </div>
 
+              <div className="grid grid-cols-3 gap-2 w-full lg:w-auto">
+                <div className="rounded-xl border border-slate-200/70 dark:border-slate-700/60 bg-white/70 dark:bg-slate-900/50 px-3 py-2 text-center min-w-[90px]">
+                  <div className="text-xs text-muted-foreground">Actives</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white">{availableClasses}</div>
+                </div>
+                <div className="rounded-xl border border-slate-200/70 dark:border-slate-700/60 bg-white/70 dark:bg-slate-900/50 px-3 py-2 text-center min-w-[90px]">
+                  <div className="text-xs text-muted-foreground">Inscrits</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white">{totalStudents.toLocaleString("fr-FR")}</div>
+                </div>
+                <div className="rounded-xl border border-slate-200/70 dark:border-slate-700/60 bg-white/70 dark:bg-slate-900/50 px-3 py-2 text-center min-w-[90px]">
+                  <div className="text-xs text-muted-foreground">Disponibles</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white">{activeClassrooms.length}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-28">
+            <div className="w-14 h-14 rounded-full border-2 border-primary/20 border-t-primary animate-spin mb-5" />
+            <p className="text-base font-semibold text-slate-900 dark:text-slate-100">Chargement des classes...</p>
+          </div>
+        ) : (
+          <div className="space-y-10">
+            {userEnrolledClassroom && (
+              <div>
+                <div className="flex items-center gap-3 mb-5">
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Ma Classe</h2>
+                  <Badge className="bg-green-500/10 text-green-700 dark:text-green-400 border border-green-300/40 dark:border-green-700/40">
+                    Inscription active
+                  </Badge>
+                </div>
+                <Card className="group relative overflow-hidden rounded-2xl border border-slate-200/70 dark:border-slate-700/60 bg-white/70 dark:bg-slate-900/50 backdrop-blur-sm shadow-sm hover:shadow-lg transition-all duration-300">
                   <div className="md:flex">
-                    {/* Image */}
-                    <div className="relative w-full md:w-64 h-48 md:h-auto overflow-hidden bg-gray-100 dark:bg-slate-800">
+                    <div className="relative w-full md:w-64 h-36 md:h-auto overflow-hidden bg-slate-100 dark:bg-slate-800/70">
                       {userEnrolledClassroom.imageUrl ? (
                         <img
                           src={userEnrolledClassroom.imageUrl}
@@ -186,56 +191,65 @@ export default function VirtualClassroomsPage() {
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center">
-                          <span className="text-4xl font-bold text-gray-400 dark:text-slate-600">
+                        <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center">
+                          <span className="text-5xl font-bold text-slate-500 dark:text-slate-500">
                             {userEnrolledClassroom.name.substring(0, 1).toUpperCase()}
                           </span>
                         </div>
                       )}
-                      <div className="absolute top-4 right-4">
-                        <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-bold border border-green-300 dark:border-green-800/50">
-                          ● Actif
+                      <div className="absolute top-3 right-3">
+                        <Badge className="bg-slate-900/80 text-white border-0 text-xs font-semibold">
+                          {userEnrolledClassroom.level}
                         </Badge>
                       </div>
                     </div>
 
-                    {/* Content */}
-                    <div className="flex-1 p-8 flex flex-col justify-between">
+                    <div className="flex-1 p-4 sm:p-5 lg:p-6 flex flex-col justify-between">
                       <div>
-                        <div className="flex items-start justify-between gap-4 mb-3">
-                          <h3 className="text-2xl font-bold text-gray-900 dark:text-white leading-tight">
+                        <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight mb-2">
                             {userEnrolledClassroom.name}
-                          </h3>
-                          <div className="flex items-center gap-1 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded border border-green-200 dark:border-green-800/50">
-                            <Star className="w-4 h-4 fill-green-600 text-green-600 dark:fill-green-400 dark:text-green-400" />
-                            <span className="text-sm font-bold text-green-700 dark:text-green-400">4.8</span>
-                          </div>
-                        </div>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-6 line-clamp-2">
+                        </h3>
+                        <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 line-clamp-2">
                           {userEnrolledClassroom.description}
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6">
-                          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                            <div className="p-1 bg-gray-100 dark:bg-slate-800 rounded">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">
                               <Users className="w-4 h-4" />
-                            </div>
-                            <span className="font-medium">{userEnrolledClassroom._count.VirtualClassroomEnrollment} inscrits</span>
+                              <span>{userEnrolledClassroom._count.VirtualClassroomEnrollment} inscrits</span>
                           </div>
-                          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                            <div className="p-1 bg-gray-100 dark:bg-slate-800 rounded">
+                          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">
                               <BookOpen className="w-4 h-4" />
-                            </div>
-                            <span className="font-medium">{userEnrolledClassroom._count.VirtualCourse} cours</span>
+                              <span>{userEnrolledClassroom._count.VirtualCourse} cours</span>
                           </div>
                         </div>
-                        <Link href={`/classes-virtuelles/${userEnrolledClassroom.id}/courses`}>
-                          <Button className="bg-gradient-to-r from-blue-800 to-green-500 hover:from-blue-900 hover:to-green-600 text-white border-0 rounded-lg font-bold text-sm">
-                            Accéder
-                          </Button>
-                        </Link>
+                        <div className="sm:ml-auto flex justify-end">
+                          {hasNeverHadEnrollment ? (
+                            <Button
+                              type="button"
+                              onClick={() => handleActivate48hTrial(userEnrolledClassroom.id)}
+                              disabled={activatingTrialFor === userEnrolledClassroom.id}
+                              className="rounded-lg font-semibold h-9 px-5 bg-slate-900 hover:bg-slate-800 text-white"
+                            >
+                              {activatingTrialFor === userEnrolledClassroom.id ? (
+                                <>
+                                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                  Activation...
+                                </>
+                              ) : (
+                                "Essai 48h"
+                              )}
+                            </Button>
+                          ) : (
+                            <Link href={`/classes-virtuelles/${userEnrolledClassroom.id}/courses`}>
+                              <Button className="rounded-lg font-semibold h-9 px-5 bg-slate-900 hover:bg-slate-800 text-white">
+                                Continuer
+                              </Button>
+                            </Link>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -243,33 +257,40 @@ export default function VirtualClassroomsPage() {
               </div>
             )}
 
-            {/* Autres classes */}
             {activeClassrooms.length > 0 && (
               <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-1 w-8 bg-gray-400 dark:bg-slate-600"></div>
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <div className="flex items-center gap-3 mb-5">
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                     {userEnrolledClassroom ? "Autres Classes" : "Classes Disponibles"}
                   </h2>
-                  <Badge variant="secondary" className="bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-0">
+                  <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-0">
                     {activeClassrooms.length}
                   </Badge>
+                  {hasNeverHadEnrollment && (
+                    <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-300/40 dark:border-amber-700/40">
+                      Accès découverte 48h disponible
+                    </Badge>
+                  )}
                 </div>
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {activeClassrooms.map((classroom, index) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                  {activeClassrooms.map((classroom, index) => {
+                    const colors = [
+                      { bg: "from-blue-50 to-blue-100/50", border: "border-blue-200/30", accent: "bg-blue-500/10", text: "text-blue-600" },
+                      { bg: "from-purple-50 to-purple-100/50", border: "border-purple-200/30", accent: "bg-purple-500/10", text: "text-purple-600" },
+                      { bg: "from-green-50 to-green-100/50", border: "border-green-200/30", accent: "bg-green-500/10", text: "text-green-600" },
+                      { bg: "from-amber-50 to-amber-100/50", border: "border-amber-200/30", accent: "bg-amber-500/10", text: "text-amber-600" },
+                      { bg: "from-rose-50 to-rose-100/50", border: "border-rose-200/30", accent: "bg-rose-500/10", text: "text-rose-600" },
+                    ];
+                    const color = colors[index % colors.length];
+
+                    return (
                     <Card
                       key={classroom.id}
-                      className="group relative overflow-hidden border border-gray-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 bg-white dark:bg-slate-900 rounded-lg flex flex-col"
-                      style={{ 
-                        animationDelay: `${index * 50}ms`,
-                        animation: 'fadeInUp 0.5s ease-out forwards'
-                      }}
+                      className={`group relative overflow-hidden rounded-2xl p-0 bg-gradient-to-br ${color.bg} ${color.border} border transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 dark:from-slate-900/40 dark:to-slate-800/30 dark:border-slate-700/30 dark:hover:border-slate-600/50`}
                     >
-                      {/* Accent bar hover */}
-                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-800 to-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 group-hover:via-white/20 transition-all duration-500 pointer-events-none" />
 
-                      {/* Image */}
-                      <div className="relative h-32 overflow-hidden bg-gray-100 dark:bg-slate-800">
+                      <div className="relative h-28 sm:h-32 overflow-hidden rounded-t-2xl bg-slate-100 dark:bg-slate-800/70">
                         {classroom.imageUrl ? (
                           <img
                             src={classroom.imageUrl}
@@ -277,148 +298,101 @@ export default function VirtualClassroomsPage() {
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center">
-                            <span className="text-2xl font-bold text-gray-400 dark:text-slate-600">
+                          <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center">
+                            <span className="text-3xl font-bold text-slate-500 dark:text-slate-500">
                               {classroom.name.substring(0, 1).toUpperCase()}
                             </span>
                           </div>
                         )}
-                        <div className="absolute top-2 right-2">
-                          <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-bold border border-green-300 dark:border-green-800/50">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute top-2 right-2 flex gap-1.5 z-10">
+                          <Badge className="bg-white/95 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 text-[10px] font-semibold border border-slate-200/70 dark:border-slate-700/60">
+                            {classroom.level}
+                          </Badge>
+                          <Badge className="bg-green-500/90 text-white text-[10px] font-semibold border-0">
                             Actif
                           </Badge>
                         </div>
-                        <div className="absolute top-2 left-2">
-                          <Badge className="bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-300 text-xs font-semibold border border-gray-300 dark:border-slate-600">
-                            {classroom.level}
-                          </Badge>
-                        </div>
                       </div>
 
-                      {/* Content */}
-                      <div className="p-4 flex-1 flex flex-col">
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <h3 className="font-bold text-sm text-gray-900 dark:text-white line-clamp-2">
+                      <div className="p-3 sm:p-4 flex flex-col relative z-10">
+                        <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white line-clamp-2 leading-tight mb-1.5">
                             {classroom.name}
-                          </h3>
-                          <div className="flex items-center gap-0.5 bg-green-50 dark:bg-green-900/20 px-1.5 py-0.5 rounded flex-shrink-0">
-                            <Star className="w-3 h-3 fill-green-600 text-green-600 dark:fill-green-400 dark:text-green-400" />
-                            <span className="text-xs font-bold text-green-700 dark:text-green-400">4.8</span>
-                          </div>
-                        </div>
+                        </h3>
 
-                        <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 mb-3 flex-1">
+                        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-2.5 opacity-90">
                           {classroom.description}
                         </p>
 
-                        <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400 mb-4 pb-4 border-t border-gray-200 dark:border-slate-800 pt-3">
-                          <div className="font-bold text-gray-900 dark:text-white">
-                            {classroom.price > 0 ? `${classroom.price.toLocaleString('fr')} GNF` : 'Gratuit'}
+                        <div className="grid grid-cols-3 gap-1.5 mb-2.5">
+                          <div className={`px-2 py-1 rounded-lg text-[11px] font-semibold ${color.accent} ${color.text} text-center`}>
+                            {formatPrice(classroom.price)}
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-flex items-center justify-center gap-1">
                             <Users className="w-3 h-3" />
                             <span>{classroom._count.VirtualClassroomEnrollment}</span>
                           </div>
+                          <div className="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-flex items-center justify-center gap-1">
+                            <BookOpen className="w-3 h-3" />
+                            <span>{classroom._count.VirtualCourse}</span>
+                          </div>
                         </div>
 
-                        <Link href={`/classes-virtuelles/${classroom.id}/courses`} className="block mt-auto">
-                          <Button 
-                            className="w-full bg-gradient-to-r from-blue-800 to-green-500 hover:from-blue-900 hover:to-green-600 text-white border-0 rounded-lg font-bold text-xs h-8"
-                            size="sm"
-                          >
-                            Accéder
-                          </Button>
-                        </Link>
+                        <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/60 flex justify-end">
+                          {hasNeverHadEnrollment ? (
+                            <Button
+                              type="button"
+                              onClick={() => handleActivate48hTrial(classroom.id)}
+                              disabled={activatingTrialFor === classroom.id}
+                              className="rounded-xl font-semibold h-9 px-4 bg-slate-900 hover:bg-slate-800 text-white"
+                              size="sm"
+                            >
+                              {activatingTrialFor === classroom.id ? (
+                                <>
+                                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                  Activation...
+                                </>
+                              ) : (
+                                "Essai 48h"
+                              )}
+                            </Button>
+                          ) : (
+                            <Link href={`/classes-virtuelles/${classroom.id}/courses`}>
+                              <Button 
+                                className="rounded-xl font-semibold h-9 px-4 bg-slate-900 hover:bg-slate-800 text-white"
+                                size="sm"
+                              >
+                                Voir les cours
+                              </Button>
+                            </Link>
+                          )}
+                        </div>
                       </div>
                     </Card>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            {/* Empty state */}
             {activeClassrooms.length === 0 && !userEnrolledClassroom && (
-              <div className="text-center py-24">
-                <div className="w-20 h-20 bg-gray-100 dark:bg-slate-800 rounded-lg flex items-center justify-center mx-auto mb-6">
-                  <BookOpen className="h-10 w-10 text-gray-400 dark:text-slate-600" />
+              <Card className="py-16 border border-dashed border-slate-300 dark:border-slate-700 bg-white/50 dark:bg-slate-900/40">
+                <div className="text-center px-4">
+                  <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <Sparkles className="h-6 w-6 text-slate-500" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                    Aucune classe disponible
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+                    Les nouvelles classes virtuelles seront publiées prochainement.
+                  </p>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                  Aucune classe disponible
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 max-w-sm mx-auto text-sm">
-                  Les classes virtuelles seront bientôt disponibles.
-                </p>
-              </div>
+              </Card>
             )}
           </div>
         )}
       </div>
-
-      {/* Animations CSS optimisées */}
-      <style jsx global>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        
-        .line-clamp-2 {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        
-        .line-clamp-3 {
-          display: -webkit-box;
-          -webkit-line-clamp: 3;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        
-        /* Scrollbar moderne */
-        ::-webkit-scrollbar {
-          width: 8px;
-          height: 8px;
-        }
-        
-        ::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        
-        ::-webkit-scrollbar-thumb {
-          background: rgba(59, 130, 246, 0.3);
-          border-radius: 4px;
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-          background: rgba(59, 130, 246, 0.5);
-        }
-
-        /* Select styling amélioré */
-        [role="combobox"] {
-          transition: all 0.3s ease;
-        }
-
-        /* Animation de chargement premium */
-        @keyframes pulse-soft {
-          0%, 100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.7;
-          }
-        }
-
-        .animate-pulse-soft {
-          animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-      `}</style>
     </div>
   );
 }

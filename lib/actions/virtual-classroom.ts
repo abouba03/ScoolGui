@@ -57,6 +57,47 @@ export async function getAvailableClassrooms() {
   return classrooms;
 }
 
+export async function activate48hTrialAccess(classroomId: string) {
+  const user = await getCurrentUser();
+  if (!user) redirect('/unauthorized');
+
+  const existingEnrollment = await prisma.virtualClassroomEnrollment.findUnique({
+    where: { studentId: user.id }
+  });
+
+  if (existingEnrollment) {
+    redirect(`/classes-virtuelles/${classroomId}/courses`);
+  }
+
+  const classroom = await prisma.virtualClassroom.findUnique({
+    where: { id: classroomId },
+    select: { id: true, isActive: true },
+  });
+
+  if (!classroom || !classroom.isActive) {
+    throw new Error('Classe virtuelle indisponible');
+  }
+
+  const startDate = new Date();
+  const endDate = new Date(startDate.getTime() + 48 * 60 * 60 * 1000);
+
+  await prisma.virtualClassroomEnrollment.create({
+    data: {
+      studentId: user.id,
+      classroomId,
+      status: 'ACTIVE',
+      paymentStatus: 'PENDING',
+      isActive: true,
+      startDate,
+      endDate,
+      durationMonths: 0,
+    },
+  });
+
+  revalidatePath(`/classes-virtuelles/${classroomId}/courses`);
+  redirect(`/classes-virtuelles/${classroomId}/courses`);
+}
+
 // export async function enrollInClassroom(classroomId: string) {
 //   const user = await getCurrentUser();
 //   if (!user) console.log('User not found', user);
