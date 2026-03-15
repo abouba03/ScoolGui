@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VideoPlayer } from "./video-player";
 import { SlideViewer } from "./slide-viewer";
-import { Button } from "@/components/ui/button";
 
 interface ChapterModalProps {
   open: boolean;
@@ -47,24 +45,27 @@ export function ChapterModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={`
-          max-w-3xl w-full border-none rounded-2xl shadow-2xl
-          bg-white/80 dark:bg-background/80 backdrop-blur-xl
-          ring-1 ring-primary/10 dark:ring-secondary/20 overflow-hidden
-          p-0
+          w-[calc(100vw-1rem)] sm:w-full sm:max-w-5xl
+          h-[calc(100vh-2rem)] sm:h-auto sm:max-h-[88vh]
+          border-none rounded-2xl sm:rounded-3xl shadow-2xl
+          bg-background/95 backdrop-blur-xl
+          ring-1 ring-primary/10 dark:ring-secondary/20
+          p-0 flex flex-col overflow-hidden
         `}
-        style={{
-          boxShadow: "0 8px 32px 0 rgba(31,38,135,0.15)",
-        }}
       >
         {/* Decorative gradient overlay */}
-        <div className="absolute top w-48 h-48 bg-gradient-to-br from-primary/20 to-secondary/10 dark:from-primary/30 dark:to-secondary/20 rounded-full blur-2xl opacity-40 pointer-events-none" />
-        <DialogHeader className="p-6 pb-2">
-          <DialogTitle className="text-2xl font-bold text-primary dark:text-white drop-shadow-sm flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-primary/80 animate-pulse" />
-            {chapter.title}
+        <div className="absolute -top-16 -left-16 w-48 h-48 bg-gradient-to-br from-primary/20 to-secondary/10 dark:from-primary/30 dark:to-secondary/20 rounded-full blur-2xl opacity-40 pointer-events-none" />
+        <DialogHeader className="relative flex-shrink-0 p-3 sm:p-4 border-b border-border/60 bg-gradient-to-r from-primary/5 to-secondary/5">
+          <DialogTitle className="text-sm sm:text-xl font-bold text-primary dark:text-white flex items-center gap-2 pr-8 leading-snug">
+            <span className="line-clamp-1">{chapter.title}</span>
           </DialogTitle>
+          {courseTitle ? (
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 line-clamp-1">
+              {courseTitle}
+            </p>
+          ) : null}
         </DialogHeader>
-        <div className="py-2 px-6">
+        <div className="relative flex-1 min-h-0 px-2 sm:px-4 py-2 sm:py-3">
           {chapter.videoUrl ? (
             <VideoPlayer
               videoUrl={chapter.videoUrl}
@@ -85,15 +86,17 @@ export function ChapterModal({
               isLocked={false}
               completeOnEnd={false} // <--- NE PAS compléter ici
               isCompleted={isCompleted}
-              onCompleted={onCompleted}
+              onCompleted={() => {
+                onCompleted?.();
+                onOpenChange(false);
+              }}
             />
           ) : (
-            <div className="text-muted-foreground text-center py-12 text-lg font-medium">
+            <div className="text-muted-foreground text-center py-10 text-sm sm:text-base font-medium">
               Aucun contenu disponible pour ce chapitre.
             </div>
           )}
         </div>
-        
       </DialogContent>
     </Dialog>
   );

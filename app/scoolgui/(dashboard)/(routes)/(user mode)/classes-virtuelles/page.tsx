@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -183,11 +184,13 @@ export default function VirtualClassroomsPage() {
                 </div>
                 <Card className="group relative overflow-hidden rounded-2xl border border-slate-200/70 dark:border-slate-700/60 bg-white/70 dark:bg-slate-900/50 backdrop-blur-sm shadow-sm hover:shadow-lg transition-all duration-300">
                   <div className="md:flex">
-                    <div className="relative w-full md:w-64 h-36 md:h-auto overflow-hidden bg-slate-100 dark:bg-slate-800/70">
+                    <div className="relative w-full md:w-64 h-36 md:h-40 overflow-hidden bg-slate-100 dark:bg-slate-800/70">
                       {userEnrolledClassroom.imageUrl ? (
-                        <img
+                        <Image
                           src={userEnrolledClassroom.imageUrl}
                           alt={userEnrolledClassroom.name}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 256px"
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
@@ -292,9 +295,11 @@ export default function VirtualClassroomsPage() {
 
                       <div className="relative h-28 sm:h-32 overflow-hidden rounded-t-2xl bg-slate-100 dark:bg-slate-800/70">
                         {classroom.imageUrl ? (
-                          <img
+                          <Image
                             src={classroom.imageUrl}
                             alt={classroom.name}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (

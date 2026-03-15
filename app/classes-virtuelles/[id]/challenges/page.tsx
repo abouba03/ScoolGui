@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
@@ -28,10 +27,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { prisma } from "@/lib/db";
-import ChallengeList from "./_components/challengeList";
-import Classement from "./_components/classement";
 import BadgeList from "./_components/BadgeList";
-import { cookies } from "next/headers";
 
 interface PageProps {
   params: { id: string };
@@ -171,23 +167,24 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   ];
 
   return (
-    <div className="p-6">
+    <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
       {/* Hero */}
       <div className="mb-8">
-        <Card className="relative overflow-hidden p-6 bg-gradient-to-br from-primary/6 to-secondary/4 ring-1 ring-primary/10">
+        <Card className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-7 bg-gradient-to-br from-primary/8 via-background to-secondary/5 ring-1 ring-primary/10 border-0 shadow-lg">
           <div className="absolute -left-20 -top-20 w-56 h-56 rounded-full opacity-20 bg-primary/20 blur-3xl" />
+          <div className="absolute -right-16 -bottom-16 w-52 h-52 rounded-full opacity-15 bg-secondary/30 blur-3xl" />
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Défis & Classement</h1>
-              <p className="mt-2 text-sm text-muted-foreground max-w-xl">Relevez des défis, gagnez des récompenses et comparez vos progrès avec la classe. C'est fun, court et efficace.</p>
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Défis & Classement</h1>
+              <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-xl">Relevez des défis, gagnez des récompenses et comparez vos progrès avec la classe. Rapide, motivant et efficace.</p>
               <div className="mt-4 flex gap-3 flex-wrap">
-                <a href={`?all=1`} className="inline-flex items-center px-4 py-2 rounded-md bg-primary text-white font-semibold shadow-sm hover:opacity-95">Voir tous les challenges</a>
-                <button className="inline-flex items-center px-4 py-2 rounded-md border border-primary/10 text-muted-foreground bg-transparent" disabled aria-disabled>Créer un défi</button>
+                <Link href={`?all=1`} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold shadow-sm hover:opacity-95">Voir tous les challenges</Link>
+                <span className="inline-flex items-center px-3 py-2 rounded-lg border border-primary/10 text-xs sm:text-sm text-muted-foreground bg-background/60">{challenges.length} actif{challenges.length > 1 ? "s" : ""}</span>
               </div>
             </div>
-            <div className="hidden md:flex items-center gap-4">
-              <div className="text-xs text-muted-foreground">Challenge progression</div>
-              <div className="text-xl font-extrabold text-primary">{myStats ? `${myStats.progress}%` : '—'}</div>
+            <div className="flex md:flex-col items-center md:items-end gap-2 md:gap-1">
+              <div className="text-[11px] sm:text-xs text-muted-foreground">Progression</div>
+              <div className="text-base sm:text-2xl font-extrabold text-primary">{myStats ? `${myStats.progress}%` : '—'}</div>
             </div>
           </div>
         </Card>
@@ -195,35 +192,35 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
       {/* Nouveau header horizontal Mes Statistiques */}
       <div className="mb-8">
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-2xl shadow-lg px-6 py-4 ring-1 ring-primary/10 dark:ring-secondary/20">
-          <div className="flex items-center gap-3">
-            <Star className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold text-primary dark:text-white">Mes Statistiques</span>
+        <div className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-2xl shadow-lg px-4 sm:px-6 py-4 sm:py-5 ring-1 ring-primary/10 dark:ring-secondary/20">
+          <div className="flex items-center gap-2 sm:gap-3 mb-4">
+            <Star className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+            <span className="text-lg sm:text-xl font-bold text-primary dark:text-white">Mes Statistiques</span>
           </div>
-          <div className="flex flex-wrap gap-6 justify-center md:justify-end w-full md:w-auto">
-            <div className="flex items-center gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="flex items-center gap-2 rounded-xl bg-background/70 px-3 py-2 ring-1 ring-primary/10">
               <Trophy className="h-5 w-5 text-primary" />
               <div>
                 <p className="text-xs text-muted-foreground">Position actuelle</p>
-                <p className="text-lg font-bold text-primary dark:text-white">
+                <p className="text-base sm:text-lg font-bold text-primary dark:text-white">
                   {myPosition > 0 ? `${myPosition}${myPosition === 1 ? "er" : "ème"}` : "Non classé"}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 rounded-xl bg-background/70 px-3 py-2 ring-1 ring-primary/10">
               <Star className="h-5 w-5 text-primary" />
               <div>
                 <p className="text-xs text-muted-foreground">Score total</p>
-                <p className="text-lg font-bold text-primary dark:text-white">
+                <p className="text-base sm:text-lg font-bold text-primary dark:text-white">
                   {myStats ? myStats.score * 3 : 0} pts
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 rounded-xl bg-background/70 px-3 py-2 ring-1 ring-primary/10">
               <Medal className="h-5 w-5 text-primary" />
               <div>
                 <p className="text-xs text-muted-foreground">Challenges faits</p>
-                <p className="text-lg font-bold text-primary dark:text-white">
+                <p className="text-base sm:text-lg font-bold text-primary dark:text-white">
                   {myStats?.challengesCompleted ?? 0}
                 </p>
               </div>
@@ -232,8 +229,8 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-7">
+        <div className="xl:col-span-8 space-y-6">
           {/* Section des challenges non faits */}
           {incompleteChallenges.length > 0 && (
             <div className="space-y-4">
@@ -244,7 +241,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   {incompleteChallenges.length}
                 </Badge>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
                 {displayChallenges
                   .filter(c => !completedChallengeIds.has(c.id))
                   .map((challenge, idx) => {
@@ -253,28 +250,28 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                     return (
                       <Card
                         key={challenge.id}
-                        className="flex flex-col justify-between rounded-2xl bg-primary/5 dark:bg-background/90 ring-1 ring-primary/10 hover:shadow-2xl hover:scale-[1.02] transition-transform duration-300 relative overflow-hidden group"
+                        className="group h-full flex flex-col rounded-2xl bg-gradient-to-br from-primary/5 to-background dark:from-primary/10 dark:to-background/95 ring-1 ring-primary/10 hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden"
                       >
-                        <div className="absolute top-2 right-2">
+                        <div className="absolute top-2 right-2 z-10">
                             <Badge variant="outline" className="bg-green-100 text-green-700 border-green-200">
                             Nouveau
                           </Badge>
                         </div>
-                        <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                        <CardHeader className="pb-2 flex flex-row items-start gap-3 min-h-[108px]">
                           <div className="flex-shrink-0">
-                            <div className="rounded-full bg-primary/10 p-2 shadow">{icon}</div>
+                            <div className="rounded-xl bg-primary/10 p-2 shadow-sm ring-1 ring-primary/10">{icon}</div>
                           </div>
                           <div className="flex-1 min-w-0">
-                            <CardTitle className="text-lg font-bold text-primary dark:text-white line-clamp-1">
+                            <CardTitle className="text-base sm:text-lg font-bold text-primary dark:text-white line-clamp-1">
                               {challenge.title}
                             </CardTitle>
-                            <CardDescription className="line-clamp-2 text-zinc-600 dark:text-zinc-300">
+                            <CardDescription className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300">
                               {challenge.description}
                             </CardDescription>
                           </div>
                         </CardHeader>
-                        <CardContent className="flex flex-col gap-3">
-                          <div className="flex flex-wrap gap-2 items-center mb-2">
+                        <CardContent className="flex flex-col gap-3 flex-1">
+                          <div className="flex flex-wrap gap-2 items-center">
                             <Badge variant="outline" className="bg-primary/10 text-primary border-none">
                               Récompense : {challenge.reward ?? "?"}
                             </Badge>
@@ -285,12 +282,14 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                               </Badge>
                             )}
                           </div>
+                            <div className="mt-auto pt-2">
                             <Link
                               href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}`}
-                              className="inline-block px-4 py-2 rounded-lg bg-primary text-white font-semibold shadow hover:opacity-95 transition text-center"
+                              className="inline-block w-full px-4 py-2.5 rounded-lg bg-primary text-white font-semibold shadow-sm hover:opacity-95 transition text-center"
                             >
                               Commencer le défi
                             </Link>
+                            </div>
                         </CardContent>
                       </Card>
                     );
@@ -309,7 +308,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   {completedChallenges.length}
                 </Badge>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
                 {completedChallenges.map((challenge, idx) => {
                   const userAttempt = attempts.find(a => a.challengeId === challenge.id);
                   const expiresAt = challenge.expiresAt ? new Date(challenge.expiresAt) : null;
@@ -317,30 +316,30 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   return (
                     <Card
                       key={challenge.id}
-                      className="flex flex-col justify-between rounded-2xl bg-primary/5 dark:bg-background/80 border border-primary/10 relative overflow-hidden opacity-90 hover:opacity-100 transition-all duration-300"
+                      className="h-full flex flex-col rounded-2xl bg-gradient-to-br from-primary/5 to-background dark:from-primary/10 dark:to-background/95 border border-primary/10 relative overflow-hidden opacity-90 hover:opacity-100 hover:-translate-y-0.5 transition-all duration-300"
                     >
                       <div className="absolute top-2 right-2">
                         <Badge className="bg-green-500 text-white border-none">
                           ✓ Terminé
                         </Badge>
                       </div>
-                      <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                      <CardHeader className="pb-2 flex flex-row items-start gap-3 min-h-[108px]">
                         <div className="flex-shrink-0">
-                          <div className="rounded-full bg-green-100 p-2 shadow">
+                          <div className="rounded-xl bg-green-100 p-2 shadow-sm ring-1 ring-green-200">
                             <Trophy className="h-6 w-6 text-green-600" />
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <CardTitle className="text-lg font-bold text-gray-700 dark:text-gray-300 line-clamp-1">
+                          <CardTitle className="text-base sm:text-lg font-bold text-gray-700 dark:text-gray-300 line-clamp-1">
                             {challenge.title}
                           </CardTitle>
-                          <CardDescription className="line-clamp-2 text-gray-500 dark:text-gray-400">
+                          <CardDescription className="line-clamp-2 text-sm text-gray-500 dark:text-gray-400">
                             {challenge.description}
                           </CardDescription>
                         </div>
                       </CardHeader>
-                      <CardContent className="flex flex-col gap-3">
-                        <div className="flex flex-wrap gap-2 items-center mb-2">
+                      <CardContent className="flex flex-col gap-3 flex-1">
+                        <div className="flex flex-wrap gap-2 items-center">
                           <Badge variant="outline" className="bg-green-50 text-green-600 border-green-200">
                             Score : {(userAttempt?.score ? userAttempt.score * 3 : 0)} pts
                           </Badge>
@@ -348,12 +347,14 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                             Récompense : {challenge.reward ?? "?"}
                           </Badge>
                         </div>
+                        <div className="mt-auto pt-2">
                         <Link
                           href={`/classes-virtuelles/${classroomId}/challenges/${challenge.id}/resultat`}
-                          className="inline-block px-4 py-2 rounded-lg bg-primary/10 text-primary font-semibold shadow-sm hover:opacity-90 transition text-center"
+                          className="inline-block w-full px-4 py-2.5 rounded-lg bg-primary/10 text-primary font-semibold shadow-sm hover:opacity-90 transition text-center"
                         >
                           Voir les résultats
                         </Link>
+                        </div>
                       </CardContent>
                     </Card>
                   );
@@ -397,7 +398,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="xl:col-span-4 space-y-6 xl:sticky xl:top-4 xl:self-start">
           {/* Classement Top 10 - En premier */}
           <Card className="shadow-xl border-0 rounded-2xl bg-primary/5 dark:bg-background/95 ring-1 ring-primary/10 dark:ring-secondary/20">
             <CardHeader className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 rounded-t-2xl">
@@ -446,6 +447,9 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                           <Medal className="h-3 w-3" />
                           {student.challengesCompleted} défis
                         </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-primary/10 overflow-hidden">
+                        <div className="h-full bg-primary rounded-full" style={{ width: `${Math.min(student.progress, 100)}%` }} />
                       </div>
                     </div>
                     {student.id === currentUserId && (

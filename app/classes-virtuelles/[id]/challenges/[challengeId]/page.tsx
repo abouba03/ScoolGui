@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { Loader2, ChevronLeft, ChevronRight, CheckCircle2 } from "lucide-react";
+import { Loader2, ChevronRight, CheckCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RedirectPayment from "../../_components/redirect-payement";
@@ -19,10 +19,6 @@ interface Challenge {
   questions: Question[];
 }
 
-interface Attempt {
-  id: string;
-}
-
 interface PageProps {
   params: { id: string; challengeId: string };
 }
@@ -39,7 +35,6 @@ export default function ChallengeSolvePage({ params }: PageProps) {
   const [answers, setAnswers] = useState<{ [questionId: string]: string }>({});
   const [submitting, setSubmitting] = useState(false);
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
-  const [enrollment, setEnrollment] = useState<any>(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -70,7 +65,6 @@ export default function ChallengeSolvePage({ params }: PageProps) {
           return;
         }
 
-        setEnrollment(enrollmentData);
         setHasAccess(true);
 
         const attemptRes = await fetch(
@@ -132,6 +126,15 @@ export default function ChallengeSolvePage({ params }: PageProps) {
 
   const questions = challenge.questions;
   const q = questions[current];
+  let qcmOptions: string[] = [];
+  if (q.type === "qcm" && q.options) {
+    try {
+      const parsed = JSON.parse(q.options);
+      qcmOptions = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      qcmOptions = [];
+    }
+  }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setAnswers({ ...answers, [q.id]: e.target.value });
@@ -163,138 +166,159 @@ export default function ChallengeSolvePage({ params }: PageProps) {
   }
 
   return (
-    <div className=" p-6 flex flex-col min-h-[80vh] justify-center">
-      <div className="mb-4 ">
-        <h1 className="text-3xl font-bold mb-2 text-primary">{challenge.title}</h1>
-        <div className="text-muted-foreground">{challenge.description}</div>
-      </div>
-      <form onSubmit={handleSubmit} className="relative bg-background rounded-2xl shadow-xl p-8 flex flex-col items-center">
-        <div className="absolute left-4 top-4 text-xs text-muted-foreground">
-          Question {current + 1} / {questions.length}
-        </div>
-        <div className="w-full flex flex-col items-center">
-          <div className="mb-6 w-full">
-            <div className="text-lg font-semibold mb-4 flex flex-col gap-2">
-              <span className=" bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold">
-                {q.type === "qcm" ? "QCM" : q.type === "vrai-faux" ? "Vrai/Faux" : "Réponse libre"}
-              </span>
-              <span className="text-center">{q.text}</span>
+    <div className="min-h-[80vh] bg-gradient-to-b from-background via-background to-primary/5">
+      <div className="mx-auto w-full max-w-3xl px-3 py-4 sm:px-6 sm:py-8">
+        <div className="mb-4 sm:mb-6">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl sm:text-3xl font-bold text-primary leading-tight">{challenge.title}</h1>
+              {challenge.description ? (
+                <p className="mt-1 text-xs sm:text-sm text-muted-foreground line-clamp-2">{challenge.description}</p>
+              ) : null}
             </div>
-            {q.type === "qcm" && q.options && (
-              <div className="space-y-3">
-                {JSON.parse(q.options).map((opt: string, i: number) => (
-                  <label
-                    key={i}
-                    className={`flex items-center gap-3 px-4 py-2 rounded-lg border cursor-pointer transition
-                      ${answers[q.id] === opt
-                        ? "border-primary bg-primary/10"
-                        : "border-border hover:bg-muted/40"}
-                    `}
-                  >
-                    <input
-                      type="radio"
-                      name={`question_${q.id}`}
-                      value={opt}
-                      checked={answers[q.id] === opt}
-                      onChange={handleChange}
-                      className="accent-primary"
-                    />
-                    <span className="text-base">{opt}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-            {q.type === "vrai-faux" && (
-              <div className="flex justify-center gap-6 mt-2">
-                {["vrai", "faux"].map((opt) => (
-                  <label
-                    key={opt}
-                    className={`flex items-center gap-3 px-4 py-2 rounded-lg border cursor-pointer transition
-                      ${answers[q.id] === opt
-                        ? "border-primary bg-primary/10"
-                        : "border-border hover:bg-muted/40"}
-                    `}
-                  >
-                    <input
-                      type="radio"
-                      name={`question_${q.id}`}
-                      value={opt}
-                      checked={answers[q.id] === opt}
-                      onChange={handleChange}
-                      className="accent-primary"
-                    />
-                    <span className="text-base capitalize">{opt}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-            {q.type === "texte" && (
-              <input
-                type="text"
-                name={`question_${q.id}`}
-                value={answers[q.id] || ""}
-                onChange={handleChange}
-                className="w-full rounded-lg border px-4 py-2 mt-2 text-base focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="Votre réponse"
-                autoComplete="off"
-              />
-            )}
+            <div className="shrink-0 rounded-full border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
+              {current + 1}/{questions.length}
+            </div>
+          </div>
+
+          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300"
+              style={{ width: `${((current + 1) / questions.length) * 100}%` }}
+            />
           </div>
         </div>
-        <div className="flex justify-between w-full mt-8">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setCurrent((c) => c - 1)}
-            disabled={current === 0}
-            className="gap-2"
-          >
-            <ChevronLeft className="h-5 w-5" />
-            Précédent
-          </Button>
-          {current < questions.length - 1 ? (
-            <Button
-              type="button"
-              onClick={() => setCurrent((c) => c + 1)}
-              disabled={!canGoNext()}
-              className="gap-2"
-            >
-              Suivant
-              <ChevronRight className="h-5 w-5" />
-            </Button>
-          ) : (
-            <Button
-              type="submit"
-              disabled={!canGoNext() || submitting}
-              className="gap-2"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="animate-spin h-5 w-5" /> Envoi...
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="h-5 w-5" /> Valider mes réponses
-                </>
-              )}
-            </Button>
+
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-2xl border border-border/70 bg-background/95 shadow-lg backdrop-blur-sm p-4 sm:p-6"
+        >
+          <div className="mb-4 sm:mb-6">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold">
+                {q.type === "qcm" ? "QCM" : q.type === "vrai-faux" ? "Vrai/Faux" : "Réponse libre"}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {Object.keys(answers).length} réponse{Object.keys(answers).length > 1 ? "s" : ""} enregistrée{Object.keys(answers).length > 1 ? "s" : ""}
+              </span>
+            </div>
+
+            <h2 className="text-base sm:text-xl font-semibold leading-relaxed text-foreground">
+              {q.text}
+            </h2>
+          </div>
+
+          {q.type === "qcm" && qcmOptions.length > 0 && (
+            <div className="space-y-2.5">
+              {qcmOptions.map((opt: string, i: number) => (
+                <label
+                  key={i}
+                  className={`
+                    flex items-center gap-3 px-3.5 py-3 rounded-xl border cursor-pointer transition-all
+                    min-h-[52px]
+                    ${answers[q.id] === opt
+                      ? "border-primary bg-primary/10 shadow-sm"
+                      : "border-border hover:bg-muted/40"}
+                  `}
+                >
+                  <input
+                    type="radio"
+                    name={`question_${q.id}`}
+                    value={opt}
+                    checked={answers[q.id] === opt}
+                    onChange={handleChange}
+                    className="accent-primary h-4 w-4"
+                  />
+                  <span className="text-sm sm:text-base leading-relaxed">{opt}</span>
+                </label>
+              ))}
+            </div>
           )}
-        </div>
-        <div className="w-full flex justify-center mt-6 gap-2">
-          {questions.map((_, idx) => (
-            <span
-              key={idx}
-              className={`inline-block h-2 w-6 rounded-full transition-all duration-200
-                ${idx === current
-                  ? "bg-primary"
-                  : answers[questions[idx].id]
-                  ? "bg-primary/40"
-                  : "bg-muted-foreground/20"}
-              `}
+
+          {q.type === "vrai-faux" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {["vrai", "faux"].map((opt) => (
+                <label
+                  key={opt}
+                  className={`
+                    flex items-center gap-3 px-3.5 py-3 rounded-xl border cursor-pointer transition-all min-h-[52px]
+                    ${answers[q.id] === opt
+                      ? "border-primary bg-primary/10 shadow-sm"
+                      : "border-border hover:bg-muted/40"}
+                  `}
+                >
+                  <input
+                    type="radio"
+                    name={`question_${q.id}`}
+                    value={opt}
+                    checked={answers[q.id] === opt}
+                    onChange={handleChange}
+                    className="accent-primary h-4 w-4"
+                  />
+                  <span className="text-sm sm:text-base capitalize font-medium">{opt}</span>
+                </label>
+              ))}
+            </div>
+          )}
+
+          {q.type === "texte" && (
+            <input
+              type="text"
+              name={`question_${q.id}`}
+              value={answers[q.id] || ""}
+              onChange={handleChange}
+              className="w-full rounded-xl border px-4 py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder="Votre réponse"
+              autoComplete="off"
             />
-          ))}
-        </div>
-      </form>
+          )}
+
+          <div className="mt-6 sm:mt-8 flex justify-end">
+            {current < questions.length - 1 ? (
+              <Button
+                type="button"
+                onClick={() => setCurrent((c) => c + 1)}
+                disabled={!canGoNext()}
+                className="gap-2 h-10 w-full sm:w-auto"
+              >
+                Suivant
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                disabled={!canGoNext() || submitting}
+                className="gap-2 h-10 w-full sm:w-auto"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="animate-spin h-4 w-4" /> Envoi...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-4 w-4" /> Valider mes réponses
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+
+          <div className="w-full flex justify-center mt-5 sm:mt-6 gap-1.5 sm:gap-2 flex-wrap">
+            {questions.map((_, idx) => (
+              <span
+                key={idx}
+                className={`inline-block h-2 w-5 sm:w-6 rounded-full transition-all duration-200
+                  ${idx === current
+                    ? "bg-primary"
+                    : answers[questions[idx].id]
+                    ? "bg-primary/40"
+                    : "bg-muted-foreground/20"}
+                `}
+              />
+            ))}
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

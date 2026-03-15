@@ -1,16 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import React, { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import MentorChat from "./MentorChat";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Sparkles } from "lucide-react";
 
 type UserProfile = {
@@ -36,14 +30,12 @@ export default function MentorChatModal({
   classId?: string | null;
 }) {
   const welcomeName = (user?.firstName || "") + (user?.lastName ? " " + user.lastName : "");
-  const welcomeText = `👋 Bonjour ${welcomeName.trim()}${welcomeName ? '!' : '!'} Je suis Mentor IA, ton assistant personnel. Pose-moi toutes tes questions sur tes cours, devoirs, ou demande un conseil. Prêt à progresser ? 🚀`;
+  const welcomeText = `Salut, ${welcomeName.trim()}${welcomeName ? '!' : '!'} Je suis Mentor IA, ton assistant personnel. Pose-moi toutes tes questions sur tes cours, devoirs, ou demande un conseil. Prêt à progresser ? 🚀`;
 
   const [messages, setMessages] = useState<Message[]>([{ role: "mentor", text: welcomeText }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
-  // auto-scroll is handled inside MentorChat (so remove external endRef usage)
 
   async function sendMessage() {
     if (!input.trim()) return;
@@ -87,51 +79,35 @@ export default function MentorChatModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={`w-[90vw] max-w-none max-h-[90vh] p-0 rounded-xl overflow-hidden`}
-        style={{ background: "transparent", boxShadow: "none" }}
-      >
-        <div className="w-full h-full overflow-hidden">
-          <Card className="flex-1 flex flex-col shadow-2xl border-0 lg:rounded-2xl bg-white/95 dark:bg-[#23272f]/95 backdrop-blur-md ring-1 ring-primary/10 dark:ring-secondary/20 min-h-0">
-            <CardHeader className="flex-shrink-0 border-b bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 lg:rounded-t-2xl px-3 py-3 lg:px-6 lg:py-4">
-              <div className="flex items-center gap-2 lg:gap-3">
-                <Avatar className="h-8 w-8 lg:h-12 lg:w-12 shadow-lg border-2 border-primary/30 dark:border-secondary/30">
-                  <AvatarImage src="/mentor-avatar.png" />
-                  <AvatarFallback>
-                    <Sparkles className="w-4 h-4 lg:w-6 lg:h-6 text-primary" />
-                  </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1">
-                  <CardTitle className="text-lg lg:text-2xl font-extrabold text-primary dark:text-white flex items-center gap-1 lg:gap-2">
-                    Mentor IA
-                    <span className="ml-1 lg:ml-2 px-1 lg:px-2 py-0.5 lg:py-1 rounded-full bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-xs font-semibold text-green-700 dark:text-green-300 shadow border border-green-200">
-                      ✅ Actif
-                    </span>
-                  </CardTitle>
-                  <CardDescription className="text-xs lg:text-sm text-muted-foreground dark:text-gray-300 hidden sm:block">
-                    Pose tes questions, demande des exercices ou une correction.
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
+      <DialogContent className="max-w-3xl w-[calc(100vw-2rem)] sm:w-[90vw] md:w-full h-[85vh] sm:h-[80vh] p-0 gap-0 flex flex-col overflow-hidden">
+        <DialogHeader className="px-3 py-2.5 sm:px-6 sm:py-4 border-b bg-muted/30 flex-shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 pr-8">
+            <div className="flex-1 min-w-0 overflow-hidden">
+              <DialogTitle className="text-sm sm:text-lg font-semibold flex items-center gap-1.5 sm:gap-2">
+                Mentor IA
+                <Badge variant="secondary" className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-[9px] sm:text-xs px-1.5 sm:px-2">
+                  Actif
+                </Badge>
+              </DialogTitle>
+              <p className="text-[10px] sm:text-sm text-muted-foreground truncate">
+                Pose tes questions, demande des exercices ou une correction.
+              </p>
+            </div>
+          </div>
+        </DialogHeader>
 
-            <CardContent className="flex-1 p-0 flex flex-col min-h-0">
-              <div className="h-[calc(90vh-120px)]">
-                <MentorChat
-                  userData={user}
-                  messages={messages}
-                  input={input}
-                  onInputChange={setInput}
-                  onSend={sendMessage}
-                  loading={loading}
-                  copyText={copyText}
-                  copiedIdx={copiedIdx}
-                  open={open}
-                />
-                <div ref={endRef} />
-              </div>
-            </CardContent>
-          </Card>
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <MentorChat
+            userData={user}
+            messages={messages}
+            input={input}
+            onInputChange={setInput}
+            onSend={sendMessage}
+            loading={loading}
+            copyText={copyText}
+            copiedIdx={copiedIdx}
+            open={open}
+          />
         </div>
       </DialogContent>
     </Dialog>

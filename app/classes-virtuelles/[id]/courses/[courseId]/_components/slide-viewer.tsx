@@ -1,14 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import axios from "axios";
-import { useRouter } from "next/navigation";
-import { toast } from "react-hot-toast";
-import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
-import { useConfettiStore } from "@/hooks/use-confetti-store";
-import DOMPurify from "dompurify";
+import { ArrowLeft, ArrowRight, Lock, CheckCircle2 } from "lucide-react";
 import QuillViewer from "@/components/QuillViewer";
 
 interface SlideViewerProps {
@@ -32,13 +26,15 @@ export const SlideViewer = ({
   onCompleted,
 }: SlideViewerProps & { onCompleted?: () => void }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const router = useRouter();
-  const confetti = useConfettiStore();
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const onNext = async () => {
     const next = currentIndex + 1;
 
     if (next >= slides.length) {
+      if (onCompleted) {
+        onCompleted();
+      }
       // NE PAS compléter ici, le quiz est obligatoire
       // if (completeOnEnd) {
       //   try {
@@ -59,18 +55,20 @@ export const SlideViewer = ({
       // }
     } else {
       setCurrentIndex(next);
+      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const onPrevious = () => {
     if (currentIndex > 0) {
       setCurrentIndex(currentIndex - 1);
+      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   if (isLocked) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-muted-foreground border bg-muted rounded-md p-4 text-center">
+      <div className="flex flex-col items-center justify-center min-h-[320px] text-muted-foreground border bg-muted rounded-xl p-6 text-center">
         <Lock className="w-8 h-8 mb-2" />
         <p className="text-sm">Ce chapitre est verrouillé. Achetez le cours pour y accéder.</p>
       </div>
@@ -78,35 +76,68 @@ export const SlideViewer = ({
   }
 
   return (
-    <div className="flex flex-col space-y-1 w-full max-w-5xl mx-auto">
-      {/* Zone d'affichage du slide */}
-      <div className="flex items-center justify-center min-h-[390px] max-h-[calc(100vh-200px)] overflow-auto border border-slate-900 rounded-lg bg-white dark:text-gray-300 p-3">
-      <QuillViewer
-      html={slides[currentIndex]?.content || "<p>Slide vide</p>"}
-      className="prose-sm sm:prose lg:prose-lg dark:text-slate-950 rounded-md p-4 max-h-[390px]"
-    />
-</div>
+    <div className="w-full h-full flex flex-col">
+      {/* Progress header - compact */}
+      <div className="flex-shrink-0 flex items-center justify-between gap-2 text-[10px] sm:text-xs px-1 mb-1.5">
+        <span className="text-muted-foreground font-medium">
+          Slide {currentIndex + 1} / {slides.length}
+        </span>
+        <span className="text-muted-foreground font-semibold">
+          {Math.round(((currentIndex + 1) / slides.length) * 100)}%
+        </span>
+      </div>
 
-      {/* Navigation */ }
-  <div className="flex justify-between items-center pt-2">
-    <Button
-      variant="outline"
-      onClick={onPrevious}
-      disabled={currentIndex === 0}
-    >
-      <ArrowLeft className="w-4 h-4 mr-1" />
-      Précédent
-    </Button>
+      {/* Progress bar - thin */}
+      <div className="flex-shrink-0 h-1 rounded-full bg-muted overflow-hidden mb-2">
+        <div
+          className="h-full rounded-full bg-primary transition-all duration-300"
+          style={{ width: `${((currentIndex + 1) / slides.length) * 100}%` }}
+        />
+      </div>
 
-    <span className="text-sm text-muted-foreground">
-      Slide {currentIndex + 1} / {slides.length}
-    </span>
+      {/* Slide content - fills remaining space */}
+      <div className="flex-1 min-h-0 flex flex-col rounded-xl border bg-background/90 shadow-sm overflow-hidden md:max-h-[58vh]">
+        <div ref={scrollRef} className="flex-1 overflow-auto px-2 sm:px-3 py-2 sm:py-3">
+          <QuillViewer
+            html={slides[currentIndex]?.content || "<p>Slide vide</p>"}
+            className="prose prose-sm dark:text-slate-950 rounded-lg bg-white p-2 sm:p-3"
+          />
+        </div>
 
-    <Button onClick={onNext} variant="default">
-      {currentIndex === slides.length - 1 ? "Terminer" : "Suivant"}
-      <ArrowRight className="w-4 h-4 ml-1" />
-    </Button>
-  </div>
-    </div >
+        {/* Navigation footer - compact */}
+        <div className="flex-shrink-0 border-t border-border/50 bg-muted/30 px-3 py-2 sm:py-2.5">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              onClick={onPrevious}
+              disabled={currentIndex === 0}
+              size="icon"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border-2 border-border/60 bg-background hover:bg-primary/10 hover:border-primary/50 hover:scale-105 transition-all duration-200 shadow-sm disabled:opacity-30 disabled:hover:scale-100 disabled:hover:bg-background"
+              aria-label="Slide précédente"
+            >
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </Button>
+
+            <Button 
+              onClick={onNext} 
+              size="icon"
+              className={`
+                h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-110
+                ${currentIndex === slides.length - 1 
+                  ? "bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600 hover:from-emerald-600 hover:via-green-600 hover:to-teal-700 text-white ring-2 ring-emerald-400/30" 
+                  : "bg-gradient-to-br from-primary via-primary/90 to-primary/80 hover:from-primary/90 hover:to-primary text-primary-foreground ring-2 ring-primary/20"
+                }
+              `}
+              aria-label={currentIndex === slides.length - 1 ? "Terminer" : "Slide suivante"}
+            >
+              {currentIndex === slides.length - 1 
+                ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /> 
+                : <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              }
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

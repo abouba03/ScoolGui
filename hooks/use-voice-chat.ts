@@ -26,9 +26,10 @@ export function useVoiceChat() {
 
     if (SpeechRecognition) {
       recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
+      recognitionRef.current.continuous = true;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = 'fr-FR';
+      recognitionRef.current.maxAlternatives = 1;
 
       recognitionRef.current.onstart = () => {
         setState((prev) => ({
@@ -60,6 +61,10 @@ export function useVoiceChat() {
       };
 
       recognitionRef.current.onerror = (event: any) => {
+        // Ignore 'no-speech' and 'aborted' errors silently
+        if (event.error === 'no-speech' || event.error === 'aborted') {
+          return;
+        }
         setState((prev) => ({
           ...prev,
           error: `Erreur microphone: ${event.error}`,

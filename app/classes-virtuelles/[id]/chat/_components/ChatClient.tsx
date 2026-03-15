@@ -38,7 +38,14 @@ export default function ChatClient({ userId, userName, classroomId, classroomNam
       const res = await fetch(`/api/virtual-chats/${encodeURIComponent(classroomId)}`);
       if (res.ok) {
         const data = await res.json();
-        setMessages(Array.isArray(data) ? data.reverse() : []);
+        if (Array.isArray(data)) {
+          const ordered = [...data].sort(
+            (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime()
+          );
+          setMessages(ordered);
+        } else {
+          setMessages([]);
+        }
       }
     } catch (err) {
       // silent
@@ -112,13 +119,6 @@ export default function ChatClient({ userId, userName, classroomId, classroomNam
           <div className="text-xs text-muted-foreground">Discussion de la classe — parle avec tes camarades en temps réel</div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="text-xs text-muted-foreground">Connecté comme</div>
-          <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">{userName}</div>
-          {!embedded && onClose ? (
-            <button onClick={onClose} aria-label="Fermer" className="ml-2 p-2 rounded-md hover:bg-slate-100">
-              ✕
-            </button>
-          ) : null}
         </div>
       </div>
 
