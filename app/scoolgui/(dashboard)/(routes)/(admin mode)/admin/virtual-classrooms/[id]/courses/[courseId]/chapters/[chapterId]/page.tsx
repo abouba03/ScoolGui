@@ -20,6 +20,7 @@ import { ChapterDisplayForm } from "./_components/ChapterDisplayForm";
 import { ChapterPresentationForm } from "./_components/ChapterPresentationForm";
 import { ChapterVideoForm } from "./_components/ChapterVideoForm";
 import { AIChapterGenerator } from "./_components/AIChapterGenerator";
+import { QuizQuestionsManager } from "./_components/QuizQuestionsManager";
 
 interface PageProps {
   params: {
@@ -41,9 +42,16 @@ export default async function EditVirtualChapterPage({ params }: PageProps) {
       id: chapterId,
       courseId,
     },
+    include: {
+      _count: {
+        select: { questions: true }
+      }
+    }
   });
 
   if (!chapter) return redirect("/");
+
+  const questionCount = chapter._count.questions;
 
   const requireFields =
     chapter.displayType === "VIDEO"
@@ -125,6 +133,11 @@ export default async function EditVirtualChapterPage({ params }: PageProps) {
                 courseId={courseId}
               />
             </div>
+            <QuizQuestionsManager 
+              chapterId={chapterId} 
+              chapterTitle={chapter.title || ""}
+              questionCount={questionCount}
+            />
           </div>
 
           <div className="space-y-6">

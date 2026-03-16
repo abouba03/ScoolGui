@@ -18,10 +18,10 @@ export function QuizHeader({ chapterTitle, onClose }: QuizHeaderProps) {
           
           {/* Contenu texte minimaliste */}
           <div>
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-              Quiz IA
+            <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+              Quiz
             </h2>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               {chapterTitle}
             </p>
           </div>

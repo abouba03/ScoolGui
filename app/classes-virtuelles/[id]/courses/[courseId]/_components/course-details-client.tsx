@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { ChapterList } from "./chapter-list";
 
 const ChapterModal = dynamic(() => import("../_components/chapter-modal").then(m => m.ChapterModal), { ssr: false });
-const ChapterQuizModal = dynamic(() => import("../_components/chapter-quiz-modal").then(m => m.ChapterQuizModal), { ssr: false });
+const QuizModal = dynamic(() => import("../_components/quiz/quiz-modal").then(m => m.QuizModal), { ssr: false });
 const MentorChatModal = dynamic(() => import("../_components/mentor-chat-modal").then(m => m.default), { ssr: false });
 
 export default function CourseDetailsClient({ course, resources, courseProgress, progressPercent, params }: any) {
@@ -23,6 +23,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
   const [selectedChapter, setSelectedChapter] = useState<any>(null);
   const [selectedIsCompleted, setSelectedIsCompleted] = useState(false);
   const [selectedNextChapterId, setSelectedNextChapterId] = useState<string | undefined>(undefined);
+  
   const [descExpanded, setDescExpanded] = useState(false);
   const [openQuizModal, setOpenQuizModal] = useState(false);
   const [selectedQuizChapter, setSelectedQuizChapter] = useState<any>(null);
@@ -324,13 +325,12 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
         )}
         {/* Modal pour le quiz du chapitre */}
         {selectedQuizChapter && (
-          <ChapterQuizModal
+          <QuizModal
             key={selectedQuizChapter.id + "-" + quizKey}
             open={openQuizModal}
             onOpenChange={setOpenQuizModal}
             chapter={selectedQuizChapter}
             courseTitle={course.title}
-            classroomName={params?.id}
             onQuizSuccess={async () => {
               await handleQuizSuccess(selectedQuizChapter.id);
             }}

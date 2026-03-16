@@ -6,9 +6,10 @@ interface QuizStartScreenProps {
   onStart: () => void;
   isLoading: boolean;
   error: string | null;
+  customMessage?: string;
 }
 
-export function QuizStartScreen({ onStart, isLoading, error }: QuizStartScreenProps) {
+export function QuizStartScreen({ onStart, isLoading, error, customMessage }: QuizStartScreenProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-8 py-16 px-4">
       
@@ -17,21 +18,21 @@ export function QuizStartScreen({ onStart, isLoading, error }: QuizStartScreenPr
 
       {/* Contenu texte clean */}
       <div className="text-center max-w-md">
-        <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
+        <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-3">
           Prêt pour le quiz?
         </h3>
-        <p className="text-sm md:text-base text-gray-600 leading-relaxed">
-          Des questions personnalisées pour tester ta compréhension et progresser. Commence quand tu veux!
+        <p className="text-sm md:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+          {customMessage || "10 questions aléatoires pour tester ta compréhension du chapitre. Commence quand tu veux!"}
         </p>
       </div>
 
       {/* CTA Button - Sans icône */}
       <Button
         onClick={onStart}
-        disabled={isLoading}
+        disabled={isLoading || !!customMessage}
         className="px-10 py-3 rounded-full bg-gradient-to-r from-gray-900 to-gray-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 disabled:opacity-50 text-base"
       >
-        {isLoading ? "Génération en cours..." : "Commencer"}
+        {isLoading ? "Chargement..." : customMessage ? "Indisponible" : "Commencer"}
       </Button>
 
       {/* Error message */}

@@ -47,6 +47,7 @@ model User {
   VirtualClassroomEnrollment              VirtualClassroomEnrollment?
   VirtualClassroomTeacher                 VirtualClassroomTeacher[]
   announcementsBotCreated                 AnnouncementBot[]
+  virtualQuizAttempts                     VirtualCourseQuizAttempt[]  @relation("VirtualQuizAttempts")
 }
 
 model Course {
@@ -573,19 +574,21 @@ model VirtualClassroomExercise {
 }
 
 model VirtualCourseChapter {
-  id            String             @id @default(uuid())
+  id            String                      @id @default(uuid())
   title         String
   description   String?
   videoUrl      String?
   position      Int
-  isPublished   Boolean            @default(false)
-  isFree        Boolean            @default(false)
-  displayType   ChapterDisplayType @default(VIDEO)
+  isPublished   Boolean                     @default(false)
+  isFree        Boolean                     @default(false)
+  displayType   ChapterDisplayType          @default(VIDEO)
   slideContent  Json?
   courseId      String
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
-  VirtualCourse VirtualCourse      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+  VirtualCourse VirtualCourse               @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  questions     VirtualCourseQuestion[]
+  quizAttempts  VirtualCourseQuizAttempt[]
 
   @@index([courseId])
 }
@@ -699,6 +702,66 @@ model AnnouncementBot {
   @@map("announcement_bot")
 }
 
+// ============================================
+// VIRTUAL COURSE QUIZ SYSTEM
+// ============================================
+
+model VirtualCourseQuestion {
+  id            String                      @id @default(uuid())
+  chapterId     String
+  type          VirtualQuestionType
+  question      String                      @db.Text
+  options       Json?                       // Pour QCM: ["Option A", "Option B", "Option C", "Option D"]
+  correctAnswer String                      @db.Text
+  explanation   String?                     @db.Text
+  points        Int                         @default(1)
+  position      Int                         @default(0)
+  isActive      Boolean                     @default(true)
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+  chapter       VirtualCourseChapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  answers       VirtualCourseQuizAnswer[]
+
+  @@index([chapterId])
+  @@index([type])
+}
+
+model VirtualCourseQuizAttempt {
+  id          String                     @id @default(uuid())
+  userId      String
+  chapterId   String
+  score       Float                      @default(0)
+  totalPoints Int                        @default(0)
+  percentage  Float                      @default(0)
+  timeTaken   Int?                       // en secondes
+  completedAt DateTime?
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+  user        User                       @relation("VirtualQuizAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  chapter     VirtualCourseChapter       @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  answers     VirtualCourseQuizAnswer[]
+
+  @@index([userId])
+  @@index([chapterId])
+  @@index([userId, chapterId])
+}
+
+model VirtualCourseQuizAnswer {
+  id           String                    @id @default(uuid())
+  attemptId    String
+  questionId   String
+  userAnswer   String                    @db.Text
+  isCorrect    Boolean?
+  scoreAwarded Float                     @default(0) // 0-100% pour les questions texte
+  aiExplanation String?                  @db.Text    // Explication IA pour les questions texte
+  createdAt    DateTime                  @default(now())
+  attempt      VirtualCourseQuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question     VirtualCourseQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@index([questionId])
+}
+
 model CourseClasses {
   A      String
   B      String
@@ -747,6 +810,12 @@ enum TypeExamen {
 enum ChapterDisplayType {
   VIDEO
   SLIDES
+}
+
+enum VirtualQuestionType {
+  QCM
+  TRUE_FALSE
+  TEXT
 }
 
 enum PaymentStatus {
