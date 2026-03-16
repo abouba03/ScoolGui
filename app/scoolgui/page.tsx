@@ -112,7 +112,7 @@ export default async function FormationPage() {
 
         {/* ✅ Bouton */}
         <div className="mt-6">
-          <Link href="/scoolgui/accueil">
+          <Link href="/scoolgui/classes-virtuelles">
             <Button size="sm" className="w-full rounded-full">
               Commencer à explorer les cours
             </Button>

@@ -39,9 +39,9 @@ interface RouteItem {
 
 // ✅ Routes utilisateurs (élèves)
 const guestRoutes: RouteItem[] = [
-  { icon: Layout, label: "Accueil", href: "/scoolgui/accueil" },
-  { icon: LibraryBig, label: "Mes cours", href: "/scoolgui/my-courses" },
+  // { icon: Layout, label: "Accueil", href: "/scoolgui/accueil" },
   { icon: School, label: "Classe Virtuelle", href: "/scoolgui/classes-virtuelles" },
+  { icon: LibraryBig, label: "Mes cours", href: "/scoolgui/my-courses" },
   { icon: Trophy, label: "Tableau de Scores", href: "/scoolgui/ranking" },
   { icon: ClipboardList, label: "Examens", href: "/scoolgui/tests" },
   { icon: MessageCircleCodeIcon, label: "AI ChatBot", href: "/scoolgui/chat" },

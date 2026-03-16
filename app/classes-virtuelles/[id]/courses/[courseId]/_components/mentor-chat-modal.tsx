@@ -74,11 +74,17 @@ export default function MentorChatModal({
     isListening,
     isPlaying,
     transcript,
+    error: voiceError,
+    isSupported: voiceSupported,
+    audioLevel,
+    isMicWorking,
     startListening,
     stopListening,
     speak,
     stopSpeaking,
     resetTranscript,
+    clearError: clearVoiceError,
+    requestMicrophoneAccess,
   } = useVoiceChat();
 
   const scrollToBottom = () => {
@@ -128,10 +134,12 @@ export default function MentorChatModal({
 
     try {
       const conversationHistory = [...messages, userMessage];
-      // Appel à l'API avec timeout
+      // Appel à l'API avec timeout - 30s en audio, 45s en texte
       const controller = new AbortController();
-      const timeoutMs = audioMode ? 12000 : 45000;
+      const timeoutMs = audioMode ? 30000 : 45000;
       timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+      console.log('[MentorChat] Appel API avec timeout:', timeoutMs, 'ms');
 
       const response = await fetch('/api/mentor/chat', {
         method: 'POST',
@@ -171,9 +179,11 @@ export default function MentorChatModal({
         isOffTopic: data.isOffTopic,
       };
 
+      console.log('[MentorChat] Réponse reçue:', data.response.substring(0, 50) + '...');
       setMessages((prev) => [...prev, mentorMessage]);
 
       if (audioMode && enableAudio) {
+        console.log('[MentorChat] Lecture audio de la réponse...');
         const plainText = toSpeechText(data.response);
         speak(plainText || 'Je suis la pour t aider. Pose moi ta question.');
       }
@@ -181,13 +191,16 @@ export default function MentorChatModal({
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
         setError('La reponse du mentor prend trop de temps. Reessaie.');
-        console.error('Error:', err);
+        console.error('[MentorChat] Timeout API atteint');
+        // Important: nettoyer l'état même en cas d'abort
+        inFlightRef.current = false;
+        setIsLoading(false);
         return;
       }
 
       // Retry mechanism
       if (retryCount < 2 && err instanceof Error) {
-        console.log(`Tentative ${retryCount + 1} échouée, nouvelle tentative...`);
+        console.log(`[MentorChat] Tentative ${retryCount + 1} échouée, nouvelle tentative...`);
         const nextRetry = retryCount + 1;
         const retryMessage = trimmedMessage;
         willRetry = true;
@@ -200,7 +213,7 @@ export default function MentorChatModal({
 
       const errorMsg = err instanceof Error ? err.message : 'Une erreur est survenue';
       setError(errorMsg);
-      console.error('Error:', err);
+      console.error('[MentorChat] Erreur API:', err);
     } finally {
       if (timeoutId) {
         clearTimeout(timeoutId);
@@ -219,8 +232,10 @@ export default function MentorChatModal({
     }
   };
 
+  // Démarrer l'écoute automatiquement en mode audio
   useEffect(() => {
     if (audioMode && !hasStartedListeningRef.current) {
+      console.log('[MentorChat] Mode audio activé, démarrage écoute...');
       setEnableAudio(true);
       hasStartedListeningRef.current = true;
       setTimeout(() => {
@@ -235,30 +250,51 @@ export default function MentorChatModal({
     }
   }, [audioMode, startListening, stopListening, stopSpeaking]);
 
+  // Envoyer le message quand l'écoute se termine avec du texte
   useEffect(() => {
+    console.log('[MentorChat] Check send: audioMode=', audioMode, 'transcript=', transcript, 'isListening=', isListening);
     if (audioMode && transcript && !isListening) {
-      setInput(transcript);
-      if (transcript.trim()) {
-        const normalized = transcript.trim();
-        if (normalized !== lastSentTranscriptRef.current) {
-          lastSentTranscriptRef.current = normalized;
-          setTimeout(() => {
-            sendMessage(normalized);
-          }, 250);
-        }
+      const normalized = transcript.trim();
+      console.log('[MentorChat] Transcript capté:', normalized);
+      if (normalized && normalized !== lastSentTranscriptRef.current) {
+        console.log('[MentorChat] Envoi du message...');
+        lastSentTranscriptRef.current = normalized;
+        setInput(normalized);
+        // Envoyer immédiatement
+        sendMessage(normalized);
       }
     }
   }, [audioMode, transcript, isListening, sendMessage]);
 
+  // Redémarrer l'écoute après que le mentor ait répondu (seulement après le premier échange)
   useEffect(() => {
-    if (audioMode && !isPlaying && !isListening && !isLoading && messages.length > 1) {
+    // Ne redémarre que si:
+    // 1. On est en mode audio
+    // 2. Le mentor ne parle pas (synthèse vocale)
+    // 3. On n'écoute pas déjà
+    // 4. Pas en cours de chargement
+    // 5. Il y a au moins un message utilisateur ET une réponse mentor après
+    const lastMessage = messages[messages.length - 1];
+    const hasCompletedExchange = lastMessage?.type === 'mentor' && messages.length > 1;
+    
+    if (audioMode && !isPlaying && !isListening && !isLoading && hasCompletedExchange) {
+      console.log('[MentorChat] Préparation redémarrage écoute après réponse mentor...');
       const timer = setTimeout(() => {
+        console.log('[MentorChat] Redémarrage écoute');
         resetTranscript();
+        lastSentTranscriptRef.current = ''; // Reset pour permettre de renvoyer le même message
         startListening();
-      }, 700);
+      }, 1500); // Délai un peu plus long pour éviter les conflits
       return () => clearTimeout(timer);
     }
-  }, [audioMode, isPlaying, isListening, isLoading, messages.length, resetTranscript, startListening]);
+  }, [audioMode, isPlaying, isListening, isLoading, messages, resetTranscript, startListening]);
+
+  // Demander l'accès au micro quand on passe en mode audio
+  useEffect(() => {
+    if (audioMode) {
+      requestMicrophoneAccess();
+    }
+  }, [audioMode, requestMicrophoneAccess]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -281,53 +317,54 @@ export default function MentorChatModal({
             chapter={chapter}
             courseTitle={courseTitle}
             mentorMessage={messages[messages.length - 1]?.type === 'mentor' ? messages[messages.length - 1]?.content : ''}
+            error={voiceError}
+            isSupported={voiceSupported}
+            onClearError={clearVoiceError}
+            audioLevel={audioLevel}
+            isMicWorking={isMicWorking}
           />
         </DialogContent>
       ) : (
-        <DialogContent className="max-w-4xl h-[85vh] p-0 gap-0 bg-transparent border-0 sm:rounded-2xl">
+        <DialogContent className="max-w-2xl h-[90vh] md:h-[85vh] p-0 gap-0 bg-transparent border-0 sm:rounded-2xl overflow-hidden">
           <DialogTitle className="sr-only">Mentor IA - Chat</DialogTitle>
           <DialogDescription className="sr-only">
             Discussion ecrite pour le chapitre {chapter.title} du cours {courseTitle}.
           </DialogDescription>
-          <div className="relative w-full h-full flex flex-col bg-gradient-to-br from-gray-100 via-gray-50 to-gray-200 rounded-2xl overflow-hidden">
+          <div className="relative w-full h-full flex flex-col bg-[#f6f6f8] dark:bg-[#101022] rounded-2xl overflow-hidden">
             
-            {/* Header avec Toggle et Titre */}
-            <div className="relative shrink-0 border-b border-gray-300/50 bg-white/40 backdrop-blur-sm">
-              <div className="px-4 md:px-6 py-5">
-                <div className="mx-auto w-full max-w-2xl flex flex-col items-center gap-4">
-                  
-                  {/* Toggle Chat/Voice */}
-                  <div className="rounded-full bg-white/80 border border-gray-300/70 p-1.5 flex items-center gap-1.5 shadow-lg">
-                    <button
-                      className="px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gray-900 shadow-md flex items-center gap-2 transition-all"
-                      aria-current="true"
-                    >
-                      <MessageSquare className="h-4 w-4" />
-                      <span>Chat</span>
-                    </button>
-                    <button
-                      onClick={() => setAudioMode(true)}
-                      className="px-5 py-2.5 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all flex items-center gap-2"
-                    >
-                      <Mic className="h-4 w-4" />
-                      <span>Voice</span>
-                    </button>
-                  </div>
+            {/* Header */}
+            <header className="shrink-0 flex items-center justify-between px-4 py-4 bg-white dark:bg-[#101022] border-b border-slate-200 dark:border-slate-800">
+              <div className="w-10" />
+              <h2 className="text-slate-900 dark:text-white text-base font-bold flex-1 text-center">Mentor IA</h2>
+              <div className="w-10" />
+            </header>
 
-                  {/* Titre et Description */}
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600 mt-2">
-                      {chapter.title}
-                    </p>
-                  </div>
+            {/* Mode Toggle */}
+            <div className="shrink-0 px-4 py-3 bg-white dark:bg-[#101022] border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-center">
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                  <button
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#0f0fbd] shadow-lg shadow-[#0f0fbd]/20"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Chat</span>
+                  </button>
+                  <button
+                    onClick={() => setAudioMode(true)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-700 transition-all"
+                  >
+                    <Mic className="w-4 h-4" />
+                    <span>Vocal</span>
+                  </button>
                 </div>
               </div>
+              <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-2">{chapter.title}</p>
             </div>
 
-            {/* Zone de Messages */}
+            {/* Messages Area */}
             <div className="relative flex-1 overflow-y-auto">
-              <div className="px-4 md:px-6 py-6">
-                <div className="mx-auto w-full max-w-2xl space-y-4">
+              <div className="px-4 py-6">
+                <div className="mx-auto w-full max-w-xl space-y-4">
                   {messages.map((message) => (
                     <div
                       key={message.id}
@@ -336,40 +373,40 @@ export default function MentorChatModal({
                       }`}
                     >
                       {message.type === 'mentor' && (
-                        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center shadow-md">
-                          <span className="text-white text-xs font-bold">M</span>
+                        <div className="flex-shrink-0 w-9 h-9 rounded-full bg-[#0f0fbd] flex items-center justify-center shadow-lg shadow-[#0f0fbd]/20">
+                          <span className="text-white text-sm font-bold">M</span>
                         </div>
                       )}
 
                       <div
-                        className={`max-w-[85%] md:max-w-[70%] rounded-2xl px-4 py-3 shadow-sm ${
+                        className={`max-w-[85%] md:max-w-[75%] rounded-2xl px-4 py-3 ${
                           message.type === 'user'
-                            ? 'bg-primary/10 rounded-br-none'
-                            : 'bg-white text-gray-900 rounded-bl-none border border-gray-300'
+                            ? 'bg-[#0f0fbd]/10 dark:bg-[#0f0fbd]/20 text-slate-900 dark:text-white rounded-br-md'
+                            : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-md shadow-sm border border-slate-200 dark:border-slate-700'
                         }`}
                       >
-                        <div className="prose prose-sm max-w-none dark:prose-invert text-gray-900">
+                        <div className="prose prose-sm max-w-none dark:prose-invert">
                           {message.type === 'mentor' ? (
                             <ReactMarkdown
                               components={{
-                                h1: ({ node, ...props }) => <h1 className="text-xl font-bold mt-4 mb-2" {...props} />,
-                                h2: ({ node, ...props }) => <h2 className="text-lg font-bold mt-3 mb-2" {...props} />,
-                                h3: ({ node, ...props }) => <h3 className="text-base font-bold mt-3 mb-2" {...props} />,
-                                h4: ({ node, ...props }) => <h4 className="text-base font-semibold mt-2 mb-1" {...props} />,
-                                p: ({ node, ...props }) => <p className="mb-2 leading-6" {...props} />,
+                                h1: ({ node, ...props }) => <h1 className="text-xl font-bold mt-4 mb-2 text-slate-900 dark:text-white" {...props} />,
+                                h2: ({ node, ...props }) => <h2 className="text-lg font-bold mt-3 mb-2 text-slate-900 dark:text-white" {...props} />,
+                                h3: ({ node, ...props }) => <h3 className="text-base font-bold mt-3 mb-2 text-slate-900 dark:text-white" {...props} />,
+                                h4: ({ node, ...props }) => <h4 className="text-base font-semibold mt-2 mb-1 text-slate-900 dark:text-white" {...props} />,
+                                p: ({ node, ...props }) => <p className="mb-2 leading-6 text-slate-700 dark:text-slate-300" {...props} />,
                                 ul: ({ node, ...props }) => <ul className="list-disc list-inside mb-2 space-y-1" {...props} />,
                                 ol: ({ node, ...props }) => <ol className="list-decimal list-inside mb-2 space-y-1" {...props} />,
-                                li: ({ node, ...props }) => <li className="mb-1" {...props} />,
-                                strong: ({ node, ...props }) => <strong className="font-bold text-gray-900" {...props} />,
+                                li: ({ node, ...props }) => <li className="mb-1 text-slate-700 dark:text-slate-300" {...props} />,
+                                strong: ({ node, ...props }) => <strong className="font-bold text-slate-900 dark:text-white" {...props} />,
                                 em: ({ node, ...props }) => <em className="italic" {...props} />,
                                 code: ({ node, inline, ...props }: any) => inline ? (
-                                  <code className="bg-gray-200 px-2 py-1 rounded text-xs font-mono text-gray-900" {...props} />
+                                  <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs font-mono text-[#0f0fbd] dark:text-blue-300" {...props} />
                                 ) : (
-                                  <code className="bg-gray-100 px-2 py-1 rounded text-xs font-mono" {...props} />
+                                  <code className="block bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded text-xs font-mono" {...props} />
                                 ),
-                                pre: ({ node, ...props }) => <pre className="bg-gray-800 text-gray-100 p-3 rounded mb-2 overflow-x-auto text-xs font-mono" {...props} />,
-                                blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-gray-400 pl-3 italic my-2" {...props} />,
-                                a: ({ node, ...props }) => <a className="text-blue-600 hover:underline" {...props} />,
+                                pre: ({ node, ...props }) => <pre className="bg-slate-900 text-slate-100 p-3 rounded-lg mb-2 overflow-x-auto text-xs font-mono" {...props} />,
+                                blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-[#0f0fbd] bg-[#0f0fbd]/5 pl-4 pr-2 py-2 italic my-2 rounded-r-lg text-slate-700 dark:text-slate-300" {...props} />,
+                                a: ({ node, ...props }) => <a className="text-[#0f0fbd] hover:underline" {...props} />,
                               }}
                             >
                               {message.content}
@@ -380,16 +417,16 @@ export default function MentorChatModal({
                         </div>
 
                         {message.type === 'mentor' && (
-                          <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-200">
+                          <div className="flex items-center gap-2 mt-3 pt-2 border-t border-slate-100 dark:border-slate-700">
                             {message.isOffTopic ? (
-                              <div className="flex items-center gap-1 text-xs text-amber-600">
-                                <AlertCircle className="h-3 w-3" />
+                              <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+                                <AlertCircle className="h-3.5 w-3.5" />
                                 <span>Partiellement hors sujet</span>
                               </div>
                             ) : (
                               <>
-                                <CheckCircle2 className="h-3 w-3 text-gray-600" />
-                                <span className="text-xs text-gray-500">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-[#0f0fbd]" />
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
                                   {message.confidence
                                     ? `Confiance: ${Math.round(message.confidence * 100)}%`
                                     : 'Réponse pertinente'}
@@ -404,12 +441,12 @@ export default function MentorChatModal({
 
                   {isLoading && (
                     <div className="flex gap-3">
-                      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center shadow-md">
-                        <span className="text-white text-xs font-bold">M</span>
+                      <div className="flex-shrink-0 w-9 h-9 rounded-full bg-[#0f0fbd] flex items-center justify-center shadow-lg shadow-[#0f0fbd]/20">
+                        <span className="text-white text-sm font-bold">M</span>
                       </div>
-                      <div className="bg-white text-gray-900 rounded-2xl rounded-bl-none px-4 py-3 border border-gray-300 shadow-sm">
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" />
+                      <div className="bg-white dark:bg-slate-800 rounded-2xl rounded-bl-md px-4 py-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                          <Loader2 className="h-4 w-4 animate-spin text-[#0f0fbd]" />
                           <span className="text-sm">Le mentor réfléchit...</span>
                         </div>
                       </div>
@@ -417,8 +454,8 @@ export default function MentorChatModal({
                   )}
 
                   {error && (
-                    <div className="bg-red-50 border border-red-300 rounded-xl px-4 py-3 shadow-sm">
-                      <p className="text-sm text-red-700 flex items-center gap-2">
+                    <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3">
+                      <p className="text-sm text-red-700 dark:text-red-300 flex items-center gap-2">
                         <AlertCircle className="h-4 w-4" />
                         {error}
                       </p>
@@ -430,43 +467,34 @@ export default function MentorChatModal({
               </div>
             </div>
 
-            {/* Zone d'Input */}
-            <div className="relative shrink-0 border-t border-gray-300/50 bg-white/40 backdrop-blur-sm">
-              <div className="px-4 md:px-6 py-4">
-                <div className="mx-auto w-full max-w-2xl">
-                  
-                  {/* Indicateurs */}
-                  {/* Input et Boutons */}
-                  <div className="flex gap-2">
-                    <Input
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      onKeyPress={handleKeyPress}
-                      placeholder="Pose une question sur ce chapitre..."
-                      disabled={isLoading}
-                      className="flex-1 rounded-full border-gray-300 bg-white/80 focus:ring-gray-400 focus:border-gray-400 px-5 text-sm"
-                    />
-
-                    {/* Bouton Envoyer */}
-                    <Button
-                      onClick={() => sendMessage(input)}
-                      disabled={isLoading || !input.trim()}
-                      size="icon"
-                      className="bg-gray-900 hover:bg-gray-800 text-white rounded-full h-10 w-10 shadow-md disabled:opacity-50"
-                    >
-                      {isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Send className="h-4 w-4" />
-                      )}
-                    </Button>
-
-                  </div>
-                  
-                  <p className="text-xs text-gray-500 mt-2 text-center">
-                    💡 Appuie sur Entrée pour envoyer
-                  </p>
+            {/* Input Area */}
+            <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101022] px-4 py-4">
+              <div className="mx-auto w-full max-w-xl">
+                <div className="flex gap-3">
+                  <Input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    placeholder="Posez votre question sur ce chapitre..."
+                    disabled={isLoading}
+                    className="flex-1 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-[#0f0fbd] focus:border-[#0f0fbd] px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400"
+                  />
+                  <Button
+                    onClick={() => sendMessage(input)}
+                    disabled={isLoading || !input.trim()}
+                    size="icon"
+                    className="bg-[#0f0fbd] hover:bg-[#0f0fbd]/90 text-white rounded-xl h-12 w-12 shadow-lg shadow-[#0f0fbd]/20 disabled:opacity-50 disabled:shadow-none transition-all hover:scale-105 active:scale-95"
+                  >
+                    {isLoading ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <Send className="h-5 w-5" />
+                    )}
+                  </Button>
                 </div>
+                <p className="text-[10px] text-slate-400 mt-2 text-center uppercase tracking-wider font-medium">
+                  Appuyez sur Entrée pour envoyer
+                </p>
               </div>
             </div>
           </div>
