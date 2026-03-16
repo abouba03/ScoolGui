@@ -30,8 +30,18 @@ const QuillViewer = ({ html, className }: QuillViewerProps) => {
           const sanitized = DOMPurify.sanitize(html, {
             ADD_ATTR: ["class", "data-value", "style"],
             ADD_TAGS: ["span"],
-            ALLOWED_TAGS: ["p", "h3", "h4", "ul", "li", "strong", "em", "br", "span", "a", "sub", "sup", "pre"],
-            ALLOWED_ATTR: ["class", "data-value", "style", "href", "target"],
+            // Autoriser tous les tags générés par l'éditeur Quill
+            ALLOWED_TAGS: [
+              "p", "h1", "h2", "h3", "h4", "h5", "h6",  // Tous les niveaux de titres
+              "ul", "ol", "li",                          // Listes à puces et ordonnées
+              "strong", "b", "em", "i", "u", "s", "del", // Gras, italique, souligné, barré
+              "br", "span", "a", "sub", "sup", "pre",
+              "blockquote", "code",                      // Citations et code
+              "img", "figure", "figcaption",             // Images
+              "table", "thead", "tbody", "tr", "th", "td", // Tableaux
+              "div",                                     // Conteneurs
+            ],
+            ALLOWED_ATTR: ["class", "data-value", "style", "href", "target", "src", "alt", "width", "height"],
           });
           setSanitizedHtml(sanitized && sanitized.trim() ? sanitized : html);
         } catch (err) {
@@ -106,6 +116,30 @@ const QuillViewer = ({ html, className }: QuillViewerProps) => {
           .ql-editor .katex .katex-display { font-size: 1.2em; }
           /* Ensure block-level display formulas don't overflow */
           .ql-editor .katex-display { display: block; margin: 0.4em 0; }
+          /* Remove default bottom margin from headings */
+          .ql-editor h1, .ql-editor h2, .ql-editor h3, .ql-editor h4, .ql-editor h5, .ql-editor h6 {
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+          }
+          /* Style lists properly */
+          .ql-editor ul, .ql-editor ol {
+            padding-left: 1.5em !important;
+            margin: 0.5em 0 !important;
+            list-style-position: outside !important;
+          }
+          .ql-editor ul {
+            list-style-type: disc !important;
+          }
+          .ql-editor ol {
+            list-style-type: decimal !important;
+          }
+          .ql-editor li {
+            display: list-item !important;
+            margin: 0.25em 0 !important;
+          }
+          .ql-editor ul > li::marker, .ql-editor ol > li::marker {
+            color: inherit;
+          }
         `;
         document.head.appendChild(styleEl);
     }
