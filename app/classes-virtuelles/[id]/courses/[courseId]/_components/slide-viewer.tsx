@@ -96,7 +96,7 @@ export const SlideViewer = ({
       </div>
 
       {/* Slide content - fills remaining space */}
-      <div className="flex-1 min-h-0 flex flex-col rounded-xl border bg-background/90 shadow-sm overflow-hidden md:max-h-[58vh]">
+      <div className="flex-1 min-h-0 h-full flex flex-col rounded-xl border bg-background/90 shadow-sm overflow-hidden">
         <div ref={scrollRef} className="flex-1 overflow-auto px-2 sm:px-3 py-2 sm:py-3">
           <QuillViewer
             html={slides[currentIndex]?.content || "<p>Slide vide</p>"}

@@ -22,6 +22,11 @@ const Editor = ({
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const quillRef = useRef<Quill | null>(null);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
       if (editorRef.current && !quillRef.current) {
@@ -85,10 +90,10 @@ const Editor = ({
         });
 
         quillInstance.on("text-change", () => {
-          onChange(quillInstance.root.innerHTML);
+          onChangeRef.current(quillInstance.root.innerHTML);
         });
       }
-    }, [onChange, value]);
+    }, [value]);
 
   // Modal state and insert handler
   const [formulaOpen, setFormulaOpen] = useState(false);

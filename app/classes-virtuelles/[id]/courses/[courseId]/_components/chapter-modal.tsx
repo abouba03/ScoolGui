@@ -45,27 +45,22 @@ export function ChapterModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={`
-          w-[calc(100vw-1rem)] sm:w-full sm:max-w-5xl
-          h-[calc(100vh-2rem)] sm:h-auto sm:max-h-[88vh]
-          border-none rounded-2xl sm:rounded-3xl shadow-2xl
-          bg-background/95 backdrop-blur-xl
-          ring-1 ring-primary/10 dark:ring-secondary/20
-          p-0 flex flex-col overflow-hidden
+          max-w-3xl w-[calc(100vw-2rem)] sm:w-[90vw] md:w-full
+          h-[85vh] sm:h-[80vh]
+          p-0 gap-0 flex flex-col overflow-hidden
         `}
       >
-        {/* Decorative gradient overlay */}
-        <div className="absolute -top-16 -left-16 w-48 h-48 bg-gradient-to-br from-primary/20 to-secondary/10 dark:from-primary/30 dark:to-secondary/20 rounded-full blur-2xl opacity-40 pointer-events-none" />
-        <DialogHeader className="relative flex-shrink-0 p-3 sm:p-4 border-b border-border/60 bg-gradient-to-r from-primary/5 to-secondary/5">
-          <DialogTitle className="text-sm sm:text-xl font-bold text-primary dark:text-white flex items-center gap-2 pr-8 leading-snug">
+        <DialogHeader className="px-3 py-2.5 sm:px-6 sm:py-4 border-b bg-muted/30 flex-shrink-0">
+          <DialogTitle className="text-sm sm:text-lg font-semibold flex items-center gap-2 pr-8 leading-snug">
             <span className="line-clamp-1">{chapter.title}</span>
           </DialogTitle>
           {courseTitle ? (
-            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 line-clamp-1">
+            <p className="text-[10px] sm:text-sm text-muted-foreground mt-0.5 line-clamp-1">
               {courseTitle}
             </p>
           ) : null}
         </DialogHeader>
-        <div className="relative flex-1 min-h-0 px-2 sm:px-4 py-2 sm:py-3">
+        <div className="flex-1 min-h-0 px-3 py-2 sm:px-6 sm:py-3 overflow-hidden">
           {chapter.videoUrl ? (
             <VideoPlayer
               videoUrl={chapter.videoUrl}
