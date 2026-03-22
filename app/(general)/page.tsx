@@ -6,6 +6,7 @@ import { Navbar } from "./_components/Navbar";
 import { Pricing } from "./_components/Pricing";
 import { StatsAndCommunity } from "./_components/StatsAndPartners";
 import { Testimonials } from "./_components/Testimonials";
+import { VirtualClassFeatures } from "./_components/VirtualClassFeatures";
 import { WhyChooseUs } from "./_components/WhyChooseUs";
 
 export const metadata: Metadata = {
@@ -78,6 +79,7 @@ export default function LandingPage() {
       />
       <Navbar />
       <Hero />
+      <VirtualClassFeatures />
       <WhyChooseUs />
       <StatsAndCommunity />
       <Testimonials />

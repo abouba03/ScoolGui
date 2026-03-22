@@ -4,7 +4,7 @@ import { Facebook, Mail, Phone, MapPin, Instagram } from "lucide-react";
 
 export const Footer = () => {
   return (
-    <footer className="w-full bg-background text-foreground border-t border-border ">
+    <footer className="w-full bg-background text-foreground border-t border-border/70">
       <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 text-sm">
         {/* Bloc logo */}
         <div>
@@ -18,10 +18,10 @@ export const Footer = () => {
         <div>
           <h3 className="text-base font-semibold mb-3">Liens rapides</h3>
           <ul className="space-y-2">
-            <li><a href="#acceuil" className="hover:underline text-muted-foreground hover:text-primary">Accueil</a></li>
-            <li><a href="#infos" className="hover:underline text-muted-foreground hover:text-primary">Infos</a></li>
-            <li><a href="#services" className="hover:underline text-muted-foreground hover:text-primary">Services</a></li>
-            <li><a href="#about" className="hover:underline text-muted-foreground hover:text-primary">À propos</a></li>
+            <li><a href="#home" className="hover:underline text-muted-foreground hover:text-primary">Accueil</a></li>
+            <li><a href="#features" className="hover:underline text-muted-foreground hover:text-primary">Fonctionnalités</a></li>
+            <li><a href="#tarifs" className="hover:underline text-muted-foreground hover:text-primary">Tarifs</a></li>
+            <li><a href="#faq" className="hover:underline text-muted-foreground hover:text-primary">FAQ</a></li>
           </ul>
         </div>
 

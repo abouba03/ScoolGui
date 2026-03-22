@@ -1,62 +1,63 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BadgeCheck, Sparkles, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Sparkles, ShieldCheck, Zap } from "lucide-react";
 
 const features = [
   {
-    icon: <BadgeCheck className="w-8 h-8 text-green-500" />,
-    title: "Apprentissage Certifié",
-    description: "Accédez à des cours validés par des experts avec des certificats reconnus.",
+    icon: BadgeCheck,
+    title: "Qualité pédagogique",
+    description: "Cours structurés et validés par des experts.",
   },
   {
-    icon: <Sparkles className="w-8 h-8 text-purple-500" />,
-    title: "Interface Moderne & Intelligente",
-    description: "Naviguez facilement grâce à une expérience utilisateur fluide et esthétique.",
+    icon: Sparkles,
+    title: "Expérience fluide",
+    description: "Interface claire, rapide et agréable à utiliser.",
   },
   {
-    icon: <ShieldCheck className="w-8 h-8 text-blue-500" />,
-    title: "Sécurité & Fiabilité",
-    description: "Vos données sont protégées avec les meilleures technologies cloud et sécurité.",
+    icon: ShieldCheck,
+    title: "Fiable et sécurisé",
+    description: "Données protégées et plateforme stable.",
+  },
+  {
+    icon: Zap,
+    title: "Progression accélérée",
+    description: "Objectifs clairs, suivi continu et feedback immédiat.",
   },
 ];
 
 export const WhyChooseUs = () => {
   return (
     <section
-      id="why"
-      className="py-10 px-6 md:px-10 bg-primary/5 dark:bg-background border-t border-border transition-colors"
+      id="features"
+      className="py-14 px-4 sm:px-6 lg:px-10 bg-background border-t border-border/70 transition-colors"
     >
-      <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-          Pourquoi <span className="text-primary">nous choisir</span> ?
-        </h2>
-        <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
-          ScoolGui se distingue par son innovation, sa fiabilité et son approche centrée sur l&apos;étudiant.
-        </p>
-      </div>
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-7 max-w-3xl mx-auto">
+          <p className="text-sm font-semibold text-primary">Pourquoi ScoolGui</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground mt-2">
+            Une plateforme pensée pour des résultats concrets
+          </h2>
+        </div>
 
-      <div className="grid gap-10 md:grid-cols-3">
-        {features.map((feature, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: index * 0.2 }}
-            viewport={{ once: true }}
-            className="bg-background border border-border p-6 rounded-xl shadow-md hover:scale-[1.03] transition-transform duration-300 text-center"
-          >
-            <div className="flex justify-center mb-4">
-              {feature.icon}
-            </div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">
-              {feature.title}
-            </h3>
-            <p className="text-muted-foreground">
-              {feature.description}
-            </p>
-          </motion.div>
-        ))}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {features.map((feature, index) => (
+            <motion.div
+              key={feature.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: index * 0.05 }}
+              viewport={{ once: true }}
+              className="rounded-xl border border-border/70 bg-muted/35 p-3.5"
+            >
+              <div className="w-8 h-8 rounded-lg border border-border bg-background flex items-center justify-center mb-2">
+                <feature.icon className="w-4 h-4 text-primary" />
+              </div>
+              <h3 className="text-sm font-semibold text-foreground">{feature.title}</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">{feature.description}</p>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

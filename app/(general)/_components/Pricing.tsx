@@ -51,73 +51,67 @@ const plans = [
 export const Pricing = () => {
   return (
     <section
-      className="relative py-24 px-4 sm:px-6 bg-gradient-to-br from-primary/5 to-muted dark:from-background dark:to-background/70"
+      className="relative py-14 px-4 sm:px-6 lg:px-10 bg-background border-t border-border/70"
       id="tarifs"
     >
-      {/* 🎉 Overlay d’annonce superposé */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: -10 }}
-        whileInView={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="absolute z-30 inset-0 bg-white/70 dark:bg-black/50 backdrop-blur-md flex items-center justify-center px-4"
-      >
-        <div className="text-center space-y-4 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-4 py-1 bg-green-600/90 text-white rounded-full text-sm font-semibold shadow-md animate-pulse">
+      <div className="max-w-5xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="mb-7 rounded-xl border border-border bg-muted/40 p-3.5 sm:p-4"
+        >
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-semibold">
             <Sparkles className="w-4 h-4" />
-            Offre de lancement – Cours 100% gratuits
+            Offre de lancement
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
-            🎁 Profitez gratuitement de tous nos cours
-          </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Pendant le premier mois, accédez à <strong>tous les cours</strong> et à notre <strong>IA éducative</strong> sans rien payer.<br />
-            Seuls les tests pour les examens officiels sont payants.
+          <p className="mt-3 text-sm sm:text-base text-muted-foreground">
+            Tous les cours sont accessibles gratuitement au démarrage. Les formules ci-dessous indiquent la grille standard qui sera activée ensuite.
           </p>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      {/* 🔒 Tarifs floutés et réduits sur mobile */}
-      <div className="relative z-10 max-w-6xl mx-auto mt-10 blur-sm pointer-events-none select-none opacity-50 overflow-hidden">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
           className="text-2xl sm:text-3xl font-bold text-foreground mb-6 text-center"
         >
-          Nos formules pour tous les profils
+          Des formules claires, sans surprise
         </motion.h2>
 
-        <div className="grid sm:grid-cols-1 md:grid-cols-3 gap-6 sm:gap-4 max-h-[480px] sm:max-h-[320px] overflow-hidden px-2">
+        <div className="grid sm:grid-cols-1 md:grid-cols-3 gap-3">
           {plans.map((plan) => (
             <motion.div
               key={plan.name}
-              whileHover={{ scale: 1.03 }}
+              whileHover={{ scale: 1.02 }}
               transition={{ type: "spring", stiffness: 200 }}
-              className={`rounded-xl p-4 sm:p-5 shadow-md border ${
+              className={`rounded-xl p-4 border ${
                 plan.highlight
-                  ? "bg-green-600/90 text-white border-green-700"
-                  : "bg-background/80 text-foreground border-border"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted/40 text-foreground border-border/70"
               }`}
             >
-              <h3 className="text-lg sm:text-xl font-bold mb-1">{plan.name}</h3>
-              <p className={`mb-2 text-sm ${plan.highlight ? "text-white/80" : "text-muted-foreground"}`}>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-base sm:text-lg font-bold">{plan.name}</h3>
+                {plan.highlight ? (
+                  <span className="text-[10px] font-semibold rounded-full px-2 py-1 bg-primary-foreground/15 text-primary-foreground">Populaire</span>
+                ) : null}
+              </div>
+              <p className={`mb-2 text-sm ${plan.highlight ? "text-primary-foreground/85" : "text-muted-foreground"}`}>
                 {plan.description}
               </p>
               <p className="text-xl font-extrabold mb-3">{plan.price}</p>
 
-              <ul className={`mb-4 space-y-1 text-sm ${plan.highlight ? "text-white" : "text-muted-foreground"}`}>
-                {plan.features.slice(0, 3).map((feature, idx) => (
+              <ul className={`mb-4 space-y-1.5 text-sm ${plan.highlight ? "text-primary-foreground" : "text-muted-foreground"}`}>
+                {plan.features.map((feature, idx) => (
                   <li key={idx} className="flex items-center gap-2">
-                    <CheckCircle className={`w-4 h-4 ${plan.highlight ? "text-white" : "text-green-600"}`} />
+                    <CheckCircle className={`w-4 h-4 ${plan.highlight ? "text-primary-foreground" : "text-primary"}`} />
                     {feature}
                   </li>
                 ))}
-                {plan.features.length > 3 && (
-                  <li className="text-xs opacity-60 italic">+ autres...</li>
-                )}
               </ul>
 
-              <Button variant={plan.highlight ? "secondary" : "default"} className="w-full text-sm">
+              <Button variant={plan.highlight ? "secondary" : "default"} className="w-full text-sm h-10 rounded-xl">
                 {plan.button}
               </Button>
             </motion.div>

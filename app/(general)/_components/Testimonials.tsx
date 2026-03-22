@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const testimonials = [
@@ -56,64 +56,75 @@ export const Testimonials = () => {
   };
 
   return (
-    <section className="py-10 px-6 bg-primary/5 dark:bg-background transition-colors" id="temoignages">
-      <div className="max-w-4xl mx-auto text-center">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-3xl font-bold text-foreground mb-10"
+    <section className="py-14 px-4 sm:px-6 lg:px-10 bg-background transition-colors border-t border-border/70" id="temoignages">
+      <div className="max-w-5xl mx-auto grid lg:grid-cols-[0.9fr_1.1fr] gap-4 lg:gap-5 items-stretch">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+          viewport={{ once: true }}
+          className="rounded-xl border border-border/70 bg-muted/40 p-4"
         >
-          Ce que disent nos étudiants
-        </motion.h2>
+          <p className="text-sm font-semibold text-primary">Témoignages</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground mt-2 leading-tight">
+            Des résultats qui parlent d’eux-mêmes
+          </h2>
+          <p className="text-muted-foreground mt-4">
+            Nos élèves apprécient la clarté des cours, la flexibilité et le suivi personnalisé.
+          </p>
+
+          <div className="mt-6 flex items-center gap-2">
+            <button
+              onClick={prev}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-background hover:bg-primary/10 transition"
+              aria-label="Témoignage précédent"
+            >
+              <ChevronLeft className="w-5 h-5 text-foreground" />
+            </button>
+            <button
+              onClick={next}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-background hover:bg-primary/10 transition"
+              aria-label="Témoignage suivant"
+            >
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </button>
+          </div>
+
+          <div className="mt-4 flex gap-2">
+            {testimonials.map((_, index) => (
+              <div
+                key={index}
+                className={`h-1.5 rounded-full transition-all ${index === current ? "w-8 bg-primary" : "w-3 bg-muted-foreground/30"}`}
+              />
+            ))}
+          </div>
+        </motion.div>
 
         <div className="relative">
           <AnimatePresence mode="wait">
             <motion.div
               key={current}
-              initial={{ opacity: 0, y: 50 }}
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -50 }}
-              transition={{ duration: 0.6 }}
-              className="bg-background border border-border p-8 rounded-xl shadow-lg mx-4 sm:mx-0 transition-colors"
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.45 }}
+              className="h-full rounded-xl border border-border/70 bg-background p-5 sm:p-6"
             >
-              <p className="text-muted-foreground italic text-lg mb-4">
+              <Quote className="w-7 h-7 text-primary/70 mb-3" />
+              <p className="text-foreground text-base sm:text-lg leading-relaxed mb-5">
                 “{testimonials[current].text}”
               </p>
-              <h4 className="text-xl font-semibold text-foreground">
-                {testimonials[current].name}
-              </h4>
-              <p className="text-sm text-muted-foreground">{testimonials[current].school}</p>
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-primary/15 border border-primary/20" />
+                <div>
+                  <h4 className="text-base sm:text-lg font-semibold text-foreground">
+                    {testimonials[current].name}
+                  </h4>
+                  <p className="text-sm text-muted-foreground">{testimonials[current].school}</p>
+                </div>
+              </div>
             </motion.div>
           </AnimatePresence>
-
-          <div className="absolute top-1/2 -translate-y-1/2 left-0 ml-2">
-            <button
-              onClick={prev}
-              className="bg-background border border-border shadow hover:bg-primary/10 p-2 rounded-full transition"
-            >
-              <ChevronLeft className="w-5 h-5 text-foreground" />
-            </button>
-          </div>
-          <div className="absolute top-1/2 -translate-y-1/2 right-0 mr-2">
-            <button
-              onClick={next}
-              className="bg-background border border-border shadow hover:bg-primary/10 p-2 rounded-full transition"
-            >
-              <ChevronRight className="w-5 h-5 text-foreground" />
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-6 flex justify-center gap-2">
-          {testimonials.map((_, index) => (
-            <div
-              key={index}
-              className={`h-2 w-2 rounded-full transition ${
-                index === current ? "bg-green-600" : "bg-muted-foreground/40"
-              }`}
-            />
-          ))}
         </div>
       </div>
     </section>

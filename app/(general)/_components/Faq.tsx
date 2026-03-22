@@ -30,24 +30,32 @@ export const Faq = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="py-14 px-6 bg-primary/5 dark:bg-background transition-colors" id="faq">
-      <div className="max-w-4xl mx-auto space-y-6 text-center">
-        <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-          ❓ Questions fréquentes
-        </h2>
+    <section className="py-14 px-4 sm:px-6 lg:px-10 bg-background transition-colors border-t border-border/70" id="faq">
+      <div className="max-w-4xl mx-auto">
+        <div className="text-center mb-6">
+          <p className="text-sm font-semibold text-primary">FAQ</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground mt-2">
+            Réponses rapides à tes questions
+          </h2>
+        </div>
 
-        <div className="space-y-3 text-left">
+        <div className="space-y-2.5 text-left">
           {questions.map((item, index) => (
             <div
               key={index}
-              className="bg-background border border-border rounded-md shadow-sm transition hover:shadow-md"
+              className="bg-background border border-border rounded-lg transition"
             >
               <button
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                className="w-full flex justify-between items-center px-6 py-4 text-left"
+                className="w-full flex justify-between items-start gap-3 px-4 py-3 text-left"
               >
-                <span className="font-medium text-foreground text-base md:text-lg">{item.q}</span>
-                <span className="text-xl font-bold text-muted-foreground">
+                <div className="flex items-start gap-3">
+                  <span className="text-xs font-semibold rounded-full bg-primary/10 text-primary px-2 py-1 mt-0.5">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-medium text-foreground text-sm sm:text-base leading-tight">{item.q}</span>
+                </div>
+                <span className="text-xl font-bold text-muted-foreground leading-none mt-0.5">
                   {openIndex === index ? "−" : "+"}
                 </span>
               </button>
@@ -57,9 +65,9 @@ export const Faq = () => {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="px-6 pb-4 text-muted-foreground text-sm md:text-base"
+                    className="px-4 pb-3 text-muted-foreground text-sm"
                   >
-                    {item.a}
+                    <div className="pl-10">{item.a}</div>
                   </motion.div>
                 )}
               </AnimatePresence>

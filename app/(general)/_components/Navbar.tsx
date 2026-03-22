@@ -14,44 +14,56 @@ export const Navbar = () => {
   const navLinks = [
     { label: "Accueil", href: "#home" },
     { label: "Fonctionnalités", href: "#features" },
-    { label: "Formations", href: "#tracks" },
-    { label: "À propos", href: "#about" },
+    { label: "Communauté", href: "#community" },
+    { label: "Témoignages", href: "#temoignages" },
+    { label: "Tarifs", href: "#tarifs" },
+    { label: "FAQ", href: "#faq" },
   ]
 
   return (
     <motion.header
-      className="w-full fixed top-0 z-50 backdrop-blur-lg bg-background/70 border-b border-border shadow-sm"
+      className="w-full fixed top-0 z-50 px-3 sm:px-5 pt-4"
       initial={{ y: -50, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3 flex items-center justify-between">
-        <Link href="/">
-          <Image src="/test-logo.png" alt="Logo" width={120} height={40} />
+      <div className="max-w-6xl mx-auto h-14 sm:h-16 px-2 sm:px-4 rounded-2xl border border-border/70 bg-background/90 backdrop-blur-xl shadow-sm flex items-center justify-between gap-4">
+        <Link href="/" className="flex items-center min-w-0">
+          <Image 
+            src="/logo-officiel.png" 
+            alt="ScoolGui" 
+            width={260} 
+            height={60} 
+            className="h-12 sm:h-14 w-auto max-w-[260px] sm:max-w-[320px] object-contain transition-all duration-300" 
+            priority 
+          />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-6">
           {navLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="text-foreground hover:text-primary transition text-sm font-medium"
+              className="relative text-sm font-medium text-foreground/80 hover:text-foreground transition-colors after:absolute after:-bottom-1 after:left-0 after:h-[1.5px] after:w-0 after:bg-primary after:transition-all hover:after:w-full"
             >
               {link.label}
             </a>
           ))}
           <Link href="/scoolgui">
-            <Button size="sm" className="rounded-full px-5">
-              Mon Compte
+            <Button size="sm" className="h-10 rounded-full px-5 text-sm">
+              Commencer
             </Button>
           </Link>
         </nav>
 
         {/* Mobile Menu */}
         <div className="md:hidden">
-          <button onClick={() => setIsOpen(!isOpen)} className="text-foreground">
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border/70 bg-background text-foreground"
+          >
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
@@ -62,14 +74,14 @@ export const Navbar = () => {
           initial={{ height: 0 }}
           animate={{ height: "auto" }}
           transition={{ duration: 0.3 }}
-          className="md:hidden bg-background/80 border-t border-border backdrop-blur-md"
+          className="md:hidden max-w-6xl mx-auto mt-2 rounded-2xl border border-border/70 bg-background/95 backdrop-blur-xl overflow-hidden"
         >
-          <ul className="flex flex-col p-4 gap-3">
+          <ul className="flex flex-col p-3 gap-1.5">
             {navLinks.map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}
-                  className="block text-sm text-muted-foreground hover:text-primary transition"
+                  className="block rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-primary hover:bg-muted/50 transition"
                   onClick={() => setIsOpen(false)}
                 >
                   {link.label}
@@ -80,10 +92,10 @@ export const Navbar = () => {
               <Link href="/scoolgui">
                 <Button
                   size="sm"
-                  className="w-full rounded-full"
+                  className="w-full rounded-full mt-1"
                   onClick={() => setIsOpen(false)}
                 >
-                  Mon Compte
+                  Commencer
                 </Button>
               </Link>
             </li>
