@@ -21,6 +21,7 @@ import { ChapterPresentationForm } from "./_components/ChapterPresentationForm";
 import { ChapterVideoForm } from "./_components/ChapterVideoForm";
 import { AIChapterGenerator } from "./_components/AIChapterGenerator";
 import { QuizQuestionsManager } from "./_components/QuizQuestionsManager";
+import { FlashcardsManager } from "./_components/FlashcardsManager";
 
 interface PageProps {
   params: {
@@ -137,6 +138,11 @@ export default async function EditVirtualChapterPage({ params }: PageProps) {
               chapterId={chapterId} 
               chapterTitle={chapter.title || ""}
               questionCount={questionCount}
+            />
+            <FlashcardsManager
+              chapterId={chapterId}
+              chapterTitle={chapter.title || ""}
+              flashcardCount={0}
             />
           </div>
 

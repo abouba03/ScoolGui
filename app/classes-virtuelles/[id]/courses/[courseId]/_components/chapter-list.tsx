@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle, Video, FileText, HelpCircle, Lock, MessageCircle, ChevronDown } from "lucide-react";
+import { CheckCircle, Video, FileText, HelpCircle, Lock, MessageCircle, ChevronDown, Layers3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,6 +17,7 @@ interface ChapterListProps {
   onOpenChapter: (chapter: any, isCompleted: boolean, nextChapterId?: string) => void;
   onOpenQuiz: (chapter: any) => void;
   onOpenMentor: (chapter: any) => void;
+  onOpenFlashcards: (chapter: any) => void;
 }
 
 export function ChapterList({
@@ -27,6 +28,7 @@ export function ChapterList({
   onOpenChapter,
   onOpenQuiz,
   onOpenMentor,
+  onOpenFlashcards,
 }: ChapterListProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -210,6 +212,16 @@ export function ChapterList({
                     <span className="font-medium">Faire le Test</span>
                   </DropdownMenuItem>
                   <div className="h-px bg-gray-200 dark:bg-zinc-700 my-1 mx-2" />
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenFlashcards(chapter);
+                    }}
+                    className="cursor-pointer rounded-lg py-2 text-sm"
+                  >
+                    <Layers3 className="h-4 w-4 mr-2 text-indigo-600 dark:text-indigo-400" />
+                    <span className="font-medium">Flashcards</span>
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={(e) => {
                       e.stopPropagation();

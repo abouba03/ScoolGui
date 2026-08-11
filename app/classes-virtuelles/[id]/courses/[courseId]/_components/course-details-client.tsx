@@ -11,6 +11,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ChapterList } from "./chapter-list";
+import { FlashcardsPanel } from "./flashcards-panel";
 
 const ChapterModal = dynamic(() => import("../_components/chapter-modal").then(m => m.ChapterModal), { ssr: false });
 const QuizModal = dynamic(() => import("../_components/quiz/quiz-modal").then(m => m.QuizModal), { ssr: false });
@@ -31,6 +32,8 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
   const [lockedMessage, setLockedMessage] = useState<string | null>(null);
   const [openMentorModal, setOpenMentorModal] = useState(false);
   const [selectedMentorChapter, setSelectedMentorChapter] = useState<any>(null);
+  const [selectedFlashcardsChapter, setSelectedFlashcardsChapter] = useState<any>(null);
+  const [flashcardsOpenSignal, setFlashcardsOpenSignal] = useState(0);
 
   const progressObj = courseProgress?.progress ?? {};
 
@@ -227,6 +230,10 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                       setSelectedMentorChapter(chapter);
                       setOpenMentorModal(true);
                     }}
+                    onOpenFlashcards={(chapter) => {
+                      setSelectedFlashcardsChapter(chapter);
+                      setFlashcardsOpenSignal((prev) => prev + 1);
+                    }}
                   />
                 </div>
               </CardContent>
@@ -284,6 +291,12 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                 </div>
               </CardContent>
             </Card>
+
+            <FlashcardsPanel
+              chapter={selectedFlashcardsChapter || course.chapters?.[0]}
+              courseTitle={course.title}
+              openSignal={flashcardsOpenSignal}
+            />
 
             <Card
               className="shadow-xl bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 border-none rounded-2xl backdrop-blur-md ring-1 ring-primary/10 dark:ring-secondary/20"
