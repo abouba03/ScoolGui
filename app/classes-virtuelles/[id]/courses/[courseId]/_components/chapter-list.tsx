@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from "react";
 import { CheckCircle, Video, FileText, HelpCircle, Lock, MessageCircle, ChevronDown, Layers3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,14 +31,17 @@ export function ChapterList({
   onOpenMentor,
   onOpenFlashcards,
 }: ChapterListProps) {
+  const [showAllChapters, setShowAllChapters] = useState(false);
+  const visibleChapters = showAllChapters ? chapters : chapters.slice(0, 5);
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {chapters.length === 0 && (
         <div className="text-muted-foreground text-center py-8">
           Aucune leçon pour ce cours.
         </div>
       )}
-      {chapters.map((chapter: any, index: number) => {
+      {visibleChapters.map((chapter: any, index: number) => {
         const isCompleted = !!progressObj[chapter.id];
         const nextChapterId = chapters[index + 1]?.id;
         const isVideo = !!chapter.videoUrl;
@@ -65,13 +69,13 @@ export function ChapterList({
           <div
             key={chapter.id}
             className={`
-              group relative rounded-xl overflow-hidden cursor-pointer transition-all duration-300
+              group relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-300
               ${isCompleted
-                ? "bg-gradient-to-r from-emerald-50 to-emerald-100/40 dark:from-emerald-950/50 dark:to-emerald-900/20 border border-emerald-200/70 dark:border-emerald-800/50"
-                : "bg-white/95 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-zinc-800/80"}
-              backdrop-blur-sm shadow-sm
-              ${!isUnlocked ? "opacity-65" : "hover:shadow-lg hover:-translate-y-0.5 hover:border-blue-300/70 dark:hover:border-blue-700/70"}
-              flex flex-col sm:flex-row
+                ? "bg-white border border-emerald-200/70 dark:bg-zinc-900/80 dark:border-emerald-900/50"
+                : "bg-white border border-slate-200/80 dark:bg-zinc-900/80 dark:border-zinc-800/80"}
+              shadow-sm
+              ${!isUnlocked ? "opacity-70" : "hover:-translate-y-0.5 hover:shadow-lg hover:border-blue-300/70 dark:hover:border-blue-700/70"}
+              flex items-start
             `}
             onClick={() => {
               if (!isUnlocked) {
@@ -82,74 +86,61 @@ export function ChapterList({
               onOpenChapter(chapter, isCompleted, nextChapterId);
             }}
           >
-            {/* Barre accent gauche */}
+            {/* Numéro */}
             <div className={`
-              hidden sm:block flex-shrink-0 w-1.5
+              flex-shrink-0 px-3 py-2.5 sm:px-3.5 sm:py-3
               ${isCompleted
-                ? "bg-gradient-to-b from-emerald-500 to-teal-600"
-                : "bg-gradient-to-b from-blue-600 to-blue-700"}
-            `}/>
-
-            {/* Numéro - Mobile en haut, Desktop à gauche */}
-            <div className={`
-              sm:flex-shrink-0 sm:w-16 sm:flex sm:items-center sm:justify-center
-              flex items-center justify-between gap-2 sm:gap-0 px-3 py-2.5 sm:p-0
-              ${isCompleted
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-blue-600 dark:text-blue-400"}
+                ? "text-emerald-700 dark:text-emerald-300"
+                : "text-slate-500 dark:text-slate-300"}
             `}>
               <div className={`
-                h-8 w-8 sm:h-9 sm:w-9 rounded-full border flex items-center justify-center text-xs sm:text-sm font-bold shadow-sm
+                h-7 w-7 sm:h-8 sm:w-8 rounded-xl border flex items-center justify-center text-[11px] sm:text-xs font-bold
                 ${isCompleted
                   ? "bg-emerald-100/90 dark:bg-emerald-950/50 border-emerald-300/70 dark:border-emerald-800/60"
-                  : "bg-blue-100/90 dark:bg-blue-950/50 border-blue-300/70 dark:border-blue-800/60"}
+                  : "bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700"}
               `}>
                 {isCompleted ? <CheckCircle className="h-4 w-4" /> : (index + 1)}
               </div>
             </div>
 
             {/* Contenu */}
-            <div className="flex-1 px-3.5 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5">
+            <div className="min-w-0 flex-1 py-2.5 pr-2 sm:py-3">
               <div className="flex-1 min-w-0">
                 <h3 className={`
-                  font-semibold text-sm sm:text-[15px] leading-tight mb-1.5 line-clamp-2 tracking-tight
+                  font-bold text-[14px] sm:text-[17px] leading-tight mb-1 line-clamp-2 tracking-tight
                   ${isCompleted 
-                    ? "text-emerald-700 dark:text-emerald-400" 
-                    : "text-gray-900 dark:text-white"}
+                    ? "text-emerald-700 dark:text-emerald-300" 
+                    : "text-slate-900 dark:text-white"}
                 `}>
                   {chapter.title}
                 </h3>
                 
                 {truncatedDesc && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400/90 line-clamp-2 hidden sm:block">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
                     {truncatedDesc}
                   </p>
                 )}
 
                 {/* Content indicators */}
-                <div className="flex gap-1.5 mt-2 sm:mt-2.5 flex-wrap">
+                <div className="flex gap-1.5 mt-1.5 sm:mt-2 flex-wrap">
                   {hasSlides && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-100/80 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-900/40">
-                      <FileText className="h-3 w-3" />
-                      <span className="text-[11px] font-semibold hidden sm:inline">Slides</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                      Slides
                     </span>
                   )}
                   {isVideo && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-blue-100/80 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200/70 dark:border-blue-900/40">
-                      <Video className="h-3 w-3" />
-                      <span className="text-[11px] font-semibold hidden sm:inline">Vidéo</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-blue-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                      Vidéo
                     </span>
                   )}
                   {!isUnlocked && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-100/80 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200/70 dark:border-red-900/40">
-                      <Lock className="h-3 w-3" />
-                      <span className="text-[11px] font-semibold hidden sm:inline">Bloqué</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-rose-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                      Bloqué
                     </span>
                   )}
                   {isCompleted && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-900/40">
-                      <CheckCircle className="h-3 w-3" />
-                      <span className="text-[11px] font-semibold hidden sm:inline">Terminé</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      Terminé
                     </span>
                   )}
                 </div>
@@ -157,16 +148,16 @@ export function ChapterList({
             </div>
 
             {/* Actions */}
-            <div className="flex-shrink-0 flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:py-3.5 border-t sm:border-t-0 border-slate-100/80 dark:border-zinc-800/70">
+            <div className="flex-shrink-0 px-2.5 py-2.5 sm:px-3 sm:py-3">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     size="sm"
                     className={`
-                      h-8 px-2.5 sm:px-3.5 rounded-lg font-semibold text-xs transition-all whitespace-nowrap
+                      h-8 px-2.5 sm:px-3 rounded-lg font-semibold text-[11px] transition-all whitespace-nowrap border
                       ${isUnlocked 
-                        ? "bg-blue-600 dark:bg-blue-600 text-white hover:bg-blue-700 dark:hover:bg-blue-700 shadow-sm hover:shadow-md" 
-                        : "bg-gray-300 dark:bg-zinc-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"}
+                        ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800" 
+                        : "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-500"}
                     `}
                     onClick={(e) => e.stopPropagation()}
                     disabled={!isUnlocked}
@@ -175,14 +166,14 @@ export function ChapterList({
                     <ChevronDown className="h-3.5 w-3.5" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52 rounded-xl shadow-xl border bg-white dark:bg-zinc-900 backdrop-blur-xl p-1">
+                <DropdownMenuContent align="end" className="w-56 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-xl backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95">
                   <DropdownMenuItem
                     onClick={(e) => {
                       e.stopPropagation();
                       onOpenChapter(chapter, isCompleted, nextChapterId);
                     }}
                     disabled={!hasSlides && !isVideo}
-                    className="cursor-pointer rounded-lg py-2 text-sm"
+                    className="cursor-pointer rounded-xl px-2.5 py-2.5 text-sm font-medium"
                   >
                     <FileText className="h-4 w-4 mr-2 text-amber-600 dark:text-amber-400" />
                     <span className="font-medium">Voir le cours</span>
@@ -193,7 +184,7 @@ export function ChapterList({
                         e.stopPropagation();
                         onOpenChapter(chapter, isCompleted, nextChapterId);
                       }}
-                      className="cursor-pointer rounded-lg py-2 text-sm"
+                      className="cursor-pointer rounded-xl px-2.5 py-2.5 text-sm font-medium"
                     >
                       <Video className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
                       <span className="font-medium">Regarder vidéo</span>
@@ -206,7 +197,7 @@ export function ChapterList({
                       onOpenQuiz(chapter);
                     }}
                     disabled={!isUnlocked}
-                    className="cursor-pointer rounded-lg py-2 text-sm"
+                    className="cursor-pointer rounded-xl px-2.5 py-2.5 text-sm font-medium"
                   >
                     <HelpCircle className="h-4 w-4 mr-2 text-purple-600 dark:text-purple-400" />
                     <span className="font-medium">Faire le Test</span>
@@ -217,7 +208,7 @@ export function ChapterList({
                       e.stopPropagation();
                       onOpenFlashcards(chapter);
                     }}
-                    className="cursor-pointer rounded-lg py-2 text-sm"
+                    className="cursor-pointer rounded-xl px-2.5 py-2.5 text-sm font-medium"
                   >
                     <Layers3 className="h-4 w-4 mr-2 text-indigo-600 dark:text-indigo-400" />
                     <span className="font-medium">Flashcards</span>
@@ -229,7 +220,7 @@ export function ChapterList({
                       onOpenMentor(chapter);
                     }}
                     disabled={!isUnlocked}
-                    className="cursor-pointer rounded-lg py-2 text-sm"
+                    className="cursor-pointer rounded-xl px-2.5 py-2.5 text-sm font-medium"
                   >
                     <MessageCircle className="h-4 w-4 mr-2 text-green-600 dark:text-green-400" />
                     <span className="font-medium">Discuter</span>
@@ -240,6 +231,21 @@ export function ChapterList({
           </div>
         );
       })}
+
+      {chapters.length > 5 && (
+        <div className="pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setShowAllChapters((prev) => !prev)}
+            className="h-10 w-full rounded-xl border-blue-200/80 bg-blue-50/70 text-sm font-semibold text-blue-700 shadow-sm transition-all duration-300 hover:bg-blue-100/70 hover:shadow-md dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+          >
+            {showAllChapters
+              ? "Afficher moins"
+              : `Afficher les ${chapters.length - 5} leçons restantes`}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

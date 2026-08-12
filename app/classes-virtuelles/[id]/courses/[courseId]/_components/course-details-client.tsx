@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle, Download, HelpCircle, ExternalLink, ChevronDown, ChevronUp, Lock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,7 +15,7 @@ import { FlashcardsPanel } from "./flashcards-panel";
 
 const ChapterModal = dynamic(() => import("../_components/chapter-modal").then(m => m.ChapterModal), { ssr: false });
 const QuizModal = dynamic(() => import("../_components/quiz/quiz-modal").then(m => m.QuizModal), { ssr: false });
-const MentorChatModal = dynamic(() => import("../_components/mentor-chat-modal").then(m => m.default), { ssr: false });
+const MentorChatModal = dynamic(() => import("./mentor-chat-modal").then(m => m.default), { ssr: false });
 
 export default function CourseDetailsClient({ course, resources, courseProgress, progressPercent, params }: any) {
   const router = useRouter();
@@ -30,10 +30,34 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
   const [selectedQuizChapter, setSelectedQuizChapter] = useState<any>(null);
   const [quizKey, setQuizKey] = useState(0);
   const [lockedMessage, setLockedMessage] = useState<string | null>(null);
+  const [isLockedMessageClosing, setIsLockedMessageClosing] = useState(false);
   const [openMentorModal, setOpenMentorModal] = useState(false);
   const [selectedMentorChapter, setSelectedMentorChapter] = useState<any>(null);
   const [selectedFlashcardsChapter, setSelectedFlashcardsChapter] = useState<any>(null);
   const [flashcardsOpenSignal, setFlashcardsOpenSignal] = useState(0);
+
+  const showLockedMessage = (message: string) => {
+    setIsLockedMessageClosing(false);
+    setLockedMessage(message);
+  };
+
+  const closeLockedMessage = () => {
+    setIsLockedMessageClosing(true);
+    setTimeout(() => {
+      setLockedMessage(null);
+      setIsLockedMessageClosing(false);
+    }, 280);
+  };
+
+  useEffect(() => {
+    if (!lockedMessage) return;
+
+    const timeoutId = setTimeout(() => {
+      closeLockedMessage();
+    }, 3000);
+
+    return () => clearTimeout(timeoutId);
+  }, [lockedMessage]);
 
   const progressObj = courseProgress?.progress ?? {};
 
@@ -80,105 +104,93 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
       </div>
       <div className="relative z-10 p-4 sm:p-8 mx-auto">
-        <div className="flex flex-col gap-4 mb-10">
-          {/* Titre du cours - priorité mobile */}
-          <div className="flex justify-center">
-            <Badge className="bg-primary/90 dark:bg-primary text-white shadow-lg px-5 py-2.5 text-base sm:text-lg rounded-2xl border border-white/10 backdrop-blur-sm">
-              <BookOpen className="inline-block mr-2 h-5 w-5" />
-              <span className="font-semibold">{course.title}</span>
-            </Badge>
-          </div>
-          
-          {/* Boutons de navigation */}
-          <div className="flex items-center justify-between gap-3">
-            <Link href={`/classes-virtuelles/${params}/courses`} className="group">
+        <header className="mb-10 rounded-3xl border border-white/60 bg-white/75 p-4 shadow-xl backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-900/70 sm:p-6">
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between gap-3">
+              <Link href={`/classes-virtuelles/${params}/courses`} className="group">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="relative h-10 overflow-hidden rounded-xl border-slate-200/80 bg-white/90 px-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900"
+                >
+                  <ArrowLeft className="h-4 w-4 sm:mr-2 transition-transform duration-300 group-hover:-translate-x-1" />
+                  <span className="hidden text-xs font-semibold sm:inline">Retour aux Matières</span>
+                  <span className="text-xs font-semibold sm:hidden">Retour</span>
+                </Button>
+              </Link>
+
               <Button
                 variant="outline"
                 size="sm"
-                className="relative overflow-hidden bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl border border-gray-200/60 dark:border-zinc-700/60 shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 px-4 py-2 rounded-xl"
+                className="h-10 rounded-xl border-blue-200/70 bg-blue-50/80 px-3 text-blue-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <ArrowLeft className="h-4 w-4 sm:mr-2 relative z-10 group-hover:-translate-x-1 transition-transform duration-300" />
-                <span className="relative z-10 font-medium text-xs sm:text-sm hidden sm:inline">Retour aux Matières</span>
-                <span className="relative z-10 font-medium text-xs sm:hidden">Retour</span>
+                <HelpCircle className="mr-2 h-4 w-4" />
+                <span className="text-xs font-semibold">Aide</span>
               </Button>
-            </Link>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              className="relative overflow-hidden bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl border border-gray-200/60 dark:border-zinc-700/60 shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 px-4 py-2 rounded-xl group"
-            >
-              <div className="absolute inset-0 bg-blue-50/50 dark:bg-blue-950/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <HelpCircle className="h-4 w-4 sm:mr-2 relative z-10 text-blue-600 dark:text-blue-400 group-hover:rotate-12 transition-transform duration-300" />
-              <span className="relative z-10 font-medium text-xs sm:text-sm text-blue-700 dark:text-blue-300 hidden sm:inline">Aide</span>
-              <span className="relative z-10 font-medium text-xs text-blue-700 dark:text-blue-300 sm:hidden">Aide</span>
-            </Button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+              <div className="space-y-3">
+                <Badge className="w-fit rounded-xl border border-blue-200/70 bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                  <BookOpen className="mr-2 h-3.5 w-3.5" />
+                  Parcours en cours
+                </Badge>
+
+                <div>
+                  <h1 className="text-2xl font-black leading-tight text-slate-900 dark:text-white sm:text-3xl">
+                    {course.title}
+                  </h1>
+                  {plainDesc && (
+                    <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {plainDesc.slice(0, 170)}{plainDesc.length > 170 ? "..." : ""}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 to-white px-4 py-3 shadow-sm dark:border-emerald-900/50 dark:from-emerald-950/40 dark:to-zinc-900">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80">
+                      Progression
+                    </p>
+                    <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+                      {progressPercent}%
+                    </p>
+                  </div>
+                  <div className="w-24">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950/60">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-right text-[11px] font-semibold text-emerald-700/80 dark:text-emerald-300/80">
+                      {Object.values(progressObj).filter(Boolean).length}/{course.chapters.length}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Colonne principale */}
           <div className="lg:col-span-2 space-y-6">
-            <Card className="relative overflow-hidden shadow-lg bg-white dark:bg-zinc-900 border-none rounded-2xl">
-              {/* Gradient accent bar */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-800 to-green-500" />
-              
-              <CardHeader className="pb-4 pt-6">
-                <div className="flex items-center justify-between gap-4 mb-2">
-                  <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-gradient-to-br from-blue-50 to-green-50 dark:from-blue-950/40 dark:to-green-950/40">
-                      <BookOpen className="h-4 w-4 text-blue-700 dark:text-blue-400" />
-                    </div>
-                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Cours
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-bold">
-                    <span className="text-blue-700 dark:text-blue-400">{progressPercent}%</span>
-                    <div className="h-1 w-16 rounded-full bg-gray-200 dark:bg-zinc-800 overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-blue-600 to-green-500 transition-all duration-500"
-                        style={{ width: `${progressPercent}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  {course.title}
-                </CardTitle>
-                
-                {plainDesc && (
-                  <CardDescription className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                    <span className="line-clamp-2">{plainDesc.slice(0, 120)}{plainDesc.length > 120 ? "..." : ""}</span>
-                  </CardDescription>
-                )}
-              </CardHeader>
-            </Card>
-
-            <Card className="relative overflow-hidden shadow-2xl bg-white dark:bg-zinc-900 border-none rounded-2xl">
-              {/* Gradient accent bar */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-800 via-blue-600 to-green-500" />
+            <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg dark:border-zinc-800/80 dark:bg-zinc-900">
               
               <CardHeader className="pb-3 pt-5 px-4 sm:px-6">
                 <div className="flex items-center justify-between gap-3 mb-3">
-                  <CardTitle className="text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-800 to-green-600 bg-clip-text text-transparent">
+                  <CardTitle className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                     Programme du Cours
                   </CardTitle>
                   
-                  {/* Stats compacts */}
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 font-bold">
-                      {course.chapters.length} Leçons
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-green-100 dark:bg-green-950/40 text-green-800 dark:text-green-300 font-bold flex items-center gap-1">
-                      <CheckCircle className="w-3 h-3" />
-                      {Object.values(progressObj).filter(Boolean).length}
-                    </span>
-                  </div>
+                  <span className="rounded-full border border-emerald-200 bg-emerald-100/70 px-3 py-1 text-xs font-bold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    {course.chapters.length} Leçons
+                  </span>
                 </div>
-                <CardDescription className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                <CardDescription className="text-sm text-slate-500 dark:text-slate-400">
                   Progressez à votre rythme à travers chaque leçon
                 </CardDescription>
               </CardHeader>
@@ -186,7 +198,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
               <CardContent className="pt-0 px-0 pb-4">
                 {/* Message d'alerte pour chapitre verrouillé */}
                 {lockedMessage && (
-                  <div className="mx-4 sm:mx-6 mb-4 p-3 rounded-xl bg-gradient-to-br from-red-50 to-rose-50 dark:from-red-950/30 dark:to-rose-950/30 border border-red-200 dark:border-red-800/50 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className={`mx-4 sm:mx-6 mb-4 p-3 rounded-xl bg-gradient-to-br from-red-50 to-rose-50 dark:from-red-950/30 dark:to-rose-950/30 border border-red-200 dark:border-red-800/50 flex items-start gap-3 transition-all duration-300 ${isLockedMessageClosing ? "opacity-0 -translate-y-1" : "opacity-100 translate-y-0"}`}>
                     <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
                       <Lock className="h-4 w-4 text-white" />
                     </div>
@@ -199,7 +211,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                       </p>
                     </div>
                     <button
-                      onClick={() => setLockedMessage(null)}
+                      onClick={closeLockedMessage}
                       className="flex-shrink-0 p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40 transition-all duration-200"
                       aria-label="Fermer"
                     >
@@ -214,7 +226,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                     chapters={course.chapters}
                     progressObj={progressObj}
                     chapterUnlockStatus={chapterUnlockStatus}
-                    onLockedMessage={setLockedMessage}
+                    onLockedMessage={showLockedMessage}
                     onOpenChapter={(chapter, isCompleted, nextChapterId) => {
                       setSelectedChapter(chapter);
                       setSelectedIsCompleted(isCompleted);
@@ -241,33 +253,30 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
           </div>
 
           {/* Colonne latérale */}
-          <div className="space-y-8">
-            <Card
-              className="shadow-xl bg-white/70 dark:bg-background/70 border-none rounded-2xl backdrop-blur-md ring-1 ring-primary/10 dark:ring-secondary/20"
-              style={{ boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.10)" }}
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-bold text-primary dark:text-white">Ressources du Cours</CardTitle>
-                <CardDescription className="text-base text-muted-foreground dark:text-gray-300">
+          <div className="space-y-4">
+            <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-lg dark:border-zinc-800/80 dark:bg-zinc-900">
+              <CardHeader className="pb-2 pt-4 px-4">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-white">Ressources du Cours</CardTitle>
+                <CardDescription className="text-sm text-slate-500 dark:text-slate-400">
                   Matériel supplémentaire pour ce cours
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
+              <CardContent className="px-4 pb-4 pt-1">
+                <div className="space-y-2.5">
                   {resources.length === 0 && (
-                    <div className="text-muted-foreground text-center">
+                    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3 text-center text-sm text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-slate-400">
                       Aucune ressource disponible.
                     </div>
                   )}
                   {resources.map((resource: any) => (
                     <div
                       key={resource.id}
-                      className="flex items-center gap-2 p-3 bg-muted/60 dark:bg-zinc-900/60 rounded-lg shadow-sm"
+                      className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-white p-2.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/80"
                     >
-                      <Download className="h-5 w-5 text-primary" />
+                      <Download className="h-4 w-4 text-blue-700 dark:text-blue-300" />
                       <div className="flex-grow">
                         <p className="text-sm font-medium">{resource.name}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {resource.type} - {resource.size || ""}
                         </p>
                       </div>
@@ -276,7 +285,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                         variant="ghost"
                         size="icon"
                         title="Télécharger"
-                        className="hover:bg-primary/10 dark:hover:bg-secondary/20"
+                        className="h-8 w-8 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40"
                       >
                         <a
                           href={resource.url}
@@ -298,19 +307,16 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
               openSignal={flashcardsOpenSignal}
             />
 
-            <Card
-              className="shadow-xl bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 border-none rounded-2xl backdrop-blur-md ring-1 ring-primary/10 dark:ring-secondary/20"
-              style={{ boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.10)" }}
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-bold text-primary dark:text-white">Mentor IA</CardTitle>
-                <CardDescription className="text-base text-muted-foreground dark:text-gray-300">
+            <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-lg dark:border-zinc-800/80 dark:bg-zinc-900">
+              <CardHeader className="pb-2 pt-4 px-4">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-white">Mentor IA</CardTitle>
+                <CardDescription className="text-sm text-slate-500 dark:text-slate-400">
                   Besoin d'aide avec ce cours ?
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-4 pb-4 pt-1">
                 <Button
-                  className="w-full bg-gradient-to-r from-primary/90 to-green-800 text-white font-bold shadow-md hover:from-primary hover:to-secondary hover:scale-105 hover:shadow-xl transition-all duration-200"
+                  className="h-10 w-full rounded-xl bg-gradient-to-r from-blue-700 to-emerald-600 text-white text-sm font-bold shadow-sm transition-all duration-200 hover:from-blue-800 hover:to-emerald-700"
                   asChild
                 >
                   <Link href={`/classes-virtuelles/${params?.id}/mentor`}>
@@ -333,6 +339,12 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
             nextChapterId={selectedNextChapterId}
             isCompleted={selectedIsCompleted}
             onCompleted={handleChapterCompleted}
+            onGoToQuiz={() => {
+              setOpenModal(false);
+              setSelectedQuizChapter(selectedChapter);
+              setQuizKey((prev) => prev + 1);
+              setOpenQuizModal(true);
+            }}
             courseTitle={course.title}
           />
         )}

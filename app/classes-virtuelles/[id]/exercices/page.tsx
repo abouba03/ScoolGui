@@ -2,13 +2,12 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, BookOpen, Star, CalendarDays, Search, TrendingUp, CheckCircle } from "lucide-react";
+import { ArrowLeft, Pencil, BookOpen, Star, CalendarDays, Search, Layers3 } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { ClassroomExerciseFilter } from "@/components/classroom-exercise-filter";
 
 export default async function ExercicesPage({ params, searchParams }: { params: { id: string }; searchParams?: { course?: string; q?: string } }) {
-  // Next.js App Router sometimes provides params as a thenable — await it before accessing properties
   const { id } = (await params) as { id: string };
-
   const { course = "", q = "" } = searchParams || {};
 
   const courses = await prisma.virtualCourse.findMany({
@@ -21,7 +20,14 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
     where: {
       classroomId: id,
       ...(course ? { courseId: course } : {}),
-      ...(q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : {}),
+      ...(q
+        ? {
+            OR: [
+              { title: { contains: q, mode: "insensitive" } },
+              { description: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
     },
     orderBy: { createdAt: "desc" },
     select: {
@@ -35,200 +41,128 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
   });
 
   const courseMap = Object.fromEntries(courses.map((c) => [c.id, c.title]));
+  const totalPoints = exercices.reduce((acc, exo) => acc + (exo.points || 0), 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/6 dark:from-primary/20 dark:via-secondary/20 dark:to-background/8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        
-        {/* Hero Section */}
-        <div className="mb-8">
-          <Card className="relative overflow-hidden p-6 bg-gradient-to-br from-primary/6 to-secondary/4 ring-1 ring-primary/10">
-            <div className="absolute -left-20 -top-20 w-56 h-56 rounded-full opacity-20 bg-primary/20 blur-3xl" />
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div className="flex-1">
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Exercices</h1>
-                <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
-                  Parcourez et pratiquez avec les exercices de la classe — Améliorez vos compétences à votre rythme.
-                </p>
-                <div className="mt-4 flex items-center gap-3">
-                  <Badge className="bg-primary/10 text-primary border-primary/20">
-                    {exercices.length} exercice{exercices.length > 1 ? 's' : ''} disponible{exercices.length > 1 ? 's' : ''}
-                  </Badge>
-                </div>
-              </div>
-              <div className="hidden md:flex items-center gap-4">
-                <Pencil className="h-10 w-10 text-primary" />
-              </div>
-            </div>
-          </Card>
-        </div>
+    <div className="relative min-h-screen overflow-x-hidden">
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="h-full w-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
+      </div>
 
-        {/* Info Banner - Nouveaux exercices (plus compact) */}
-        <div className="mb-6">
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl p-4 shadow-lg">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
-                <TrendingUp className="h-4 w-4 text-white" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium">
-                  <span className="font-bold">Nouveaux exercices chaque semaine !</span> Entraîne-toi régulièrement pour maximiser ta réussite aux examens. 🎯
+      <div className="relative z-10 mx-auto max-w-7xl p-4 sm:p-8">
+        <header className="mb-8 rounded-3xl border border-white/60 bg-white/75 p-4 shadow-xl backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-900/70 sm:p-6">
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between gap-3">
+              <Link href={`/classes-virtuelles/${id}`} className="group">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="relative h-10 overflow-hidden rounded-xl border-slate-200/80 bg-white/90 px-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900"
+                >
+                  <ArrowLeft className="h-4 w-4 sm:mr-2 transition-transform duration-300 group-hover:-translate-x-1" />
+                  <span className="hidden text-xs font-semibold sm:inline">Retour à la classe</span>
+                  <span className="text-xs font-semibold sm:hidden">Retour</span>
+                </Button>
+              </Link>
+
+              <Badge className="rounded-xl border border-blue-200/70 bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                <Layers3 className="mr-2 h-3.5 w-3.5" />
+                Pratique
+              </Badge>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <h1 className="text-2xl font-black leading-tight text-slate-900 dark:text-white sm:text-3xl">Exercices</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  Entraine-toi avec des exercices ciblés et progresse régulièrement sur chaque matière.
                 </p>
               </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+                  <Star className="mr-1.5 h-3.5 w-3.5" />
+                  {totalPoints} points
+                </Badge>
+                <Badge className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                  {exercices.length} exercice{exercices.length > 1 ? "s" : ""}
+                </Badge>
+              </div>
+
+              <form method="GET" className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-1 lg:grid-cols-[1fr,280px,110px] lg:items-center">
+                <div className="flex h-10 items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-3 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/85">
+                  <Search className="h-4 w-4 text-slate-500" />
+                  <input
+                    name="q"
+                    defaultValue={q}
+                    placeholder="Rechercher un exercice..."
+                    className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200"
+                  />
+                </div>
+
+                <ClassroomExerciseFilter courses={courses} currentCourse={course} />
+
+                <Button type="submit" size="sm" className="h-10 rounded-xl bg-slate-900 text-white shadow-sm hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 lg:w-full">
+                  Filtrer
+                </Button>
+              </form>
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Stats */}
-        <div className="mb-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Pencil className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{exercices.length}</div>
-                    <div className="text-xs text-muted-foreground">Total</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">0</div>
-                    <div className="text-xs text-muted-foreground">Complétés</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                    <Star className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">0</div>
-                    <div className="text-xs text-muted-foreground">Points</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                    <BookOpen className="h-5 w-5 text-purple-600" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{courses.length}</div>
-                    <div className="text-xs text-muted-foreground">Matières</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* Filtres et Recherche */}
-        <Card className="mb-6 p-4">
-          <form method="GET" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr,220px,120px] gap-3">
-            <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
-              <Search className="w-4 h-4 text-muted-foreground" />
-              <input 
-                name="q" 
-                defaultValue={q} 
-                placeholder="Rechercher un exercice..." 
-                className="bg-transparent text-sm outline-none placeholder:text-muted-foreground w-full" 
-              />
-            </div>
-
-            <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
-              <BookOpen className="w-4 h-4 text-muted-foreground" />
-              <select 
-                id="course" 
-                name="course" 
-                className="bg-transparent border-0 text-sm outline-none p-1 pr-6 w-full" 
-                defaultValue={course}
-              >
-                <option value="">Toutes les matières</option>
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
-                ))}
-              </select>
-            </div>
-
-            <Button type="submit" size="sm" className="w-full">Appliquer</Button>
-          </form>
-        </Card>
-
-        {/* Liste des exercices */}
         {exercices.length === 0 ? (
-          <Card className="max-w-2xl mx-auto">
+          <Card className="w-full rounded-2xl border border-slate-200/80 bg-white shadow-lg dark:border-zinc-800/80 dark:bg-zinc-900">
             <CardContent className="p-8 text-center">
-              <Pencil className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-              <h3 className="text-xl font-bold mb-2">Aucun exercice trouvé</h3>
-              <p className="text-sm text-muted-foreground">
-                Essayez d'élargir vos filtres ou revenez plus tard pour voir les nouveaux exercices.
+              <Pencil className="mx-auto mb-4 h-12 w-12 text-slate-400" />
+              <h3 className="mb-2 text-xl font-bold text-slate-900 dark:text-white">Aucun exercice trouvé</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Ajustez vos filtres ou revenez plus tard pour les prochains exercices.
               </p>
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {exercices.map((exo) => (
-              <Card 
-                key={exo.id} 
-                className="group relative overflow-hidden hover:shadow-lg transition-all"
+              <Card
+                key={exo.id}
+                className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl dark:border-zinc-800/80 dark:bg-zinc-900"
               >
-                <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-secondary" />
-                
-                <CardContent className="p-5 pl-6">
-                  <div className="flex items-start gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <Pencil className="w-5 h-5 text-primary" />
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-700 via-emerald-600 to-blue-700" />
+
+                <CardContent className="p-5">
+                  <div className="mb-4 flex items-start gap-3">
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                      <Pencil className="h-5 w-5" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-base line-clamp-2 text-slate-900 dark:text-white mb-2">
-                        {exo.title}
-                      </h3>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="mb-2 line-clamp-2 text-base font-bold text-slate-900 dark:text-white">{exo.title}</h3>
                       {exo.courseId && (
-                        <Badge variant="secondary" className="text-xs">
+                        <Badge className="border border-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
                           {courseMap[exo.courseId]}
                         </Badge>
                       )}
                     </div>
                   </div>
 
-                  <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
-                    {exo.description ? exo.description.replace(/<[^>]+>/g, "").slice(0, 160) : 'Aucune description'}
+                  <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    {exo.description ? exo.description.replace(/<[^>]+>/g, "").slice(0, 170) : "Aucune description"}
                   </p>
 
-                  <div className="flex items-center justify-between pt-4 border-t">
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center justify-between border-t border-slate-200/80 pt-4 dark:border-zinc-700/80">
+                    <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-amber-500" />
-                        <span className="font-medium">{exo.points ?? '-'} pts</span>
+                        <Star className="h-4 w-4 text-amber-500" />
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">{exo.points ?? "-"} pts</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <CalendarDays className="w-4 h-4" />
-                        <span>{new Date(exo.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>
+                        <CalendarDays className="h-4 w-4" />
+                        <span>{new Date(exo.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>
                       </div>
                     </div>
 
-                    <Button asChild size="sm" variant="default">
-                      <Link href={`/classes-virtuelles/${id}/exercices/${exo.id}`}>
-                        Commencer
-                      </Link>
+                    <Button asChild size="sm" className="rounded-lg bg-blue-700 text-white hover:bg-blue-800">
+                      <Link href={`/classes-virtuelles/${id}/exercices/${exo.id}`}>Commencer</Link>
                     </Button>
                   </div>
                 </CardContent>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Layers3, Sparkles, ChevronRight, RotateCcw, Star, StarOff, ThumbsUp, ThumbsDown } from "lucide-react";
+import { Layers3, ChevronRight, RotateCcw, Star, StarOff, Check, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useRouter } from "next/navigation";
 
 interface Flashcard {
   id: string;
@@ -30,6 +31,7 @@ interface FlashcardsPanelProps {
 }
 
 export function FlashcardsPanel({ chapter, courseTitle, openSignal }: FlashcardsPanelProps) {
+  const router = useRouter();
   const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -172,28 +174,41 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
     }
   };
 
+  const handleDialogOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+
+    if (!nextOpen) {
+      setIsFlipped(false);
+      setCurrentIndex(0);
+      router.refresh();
+      if (typeof window !== "undefined") {
+        window.location.reload();
+      }
+    }
+  };
+
   if (!chapter) return null;
 
   return (
-    <Card className="shadow-xl bg-gradient-to-br from-emerald-50 via-white to-green-100 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-green-950/20 border-none rounded-2xl backdrop-blur-md ring-1 ring-emerald-200/70 dark:ring-emerald-800/40">
-      <CardHeader>
-        <CardTitle className="text-lg font-bold text-primary dark:text-white">Flashcards</CardTitle>
-        <CardDescription className="text-base text-muted-foreground dark:text-gray-300">
+    <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-lg dark:border-zinc-800/80 dark:bg-zinc-900">
+      <CardHeader className="pb-2 pt-4 px-4">
+        <CardTitle className="text-base font-bold text-slate-900 dark:text-white">Flashcards</CardTitle>
+        <CardDescription className="text-sm text-slate-500 dark:text-slate-400">
           Révisez les notions clés de cette leçon
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-1">
-        <div className="rounded-xl border border-emerald-200/70 bg-white/80 p-3 shadow-sm">
-          <p className="text-sm text-muted-foreground">
+      <CardContent className="space-y-2 px-4 pb-4 pt-1">
+        <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             {flashcards.length > 0
               ? `${flashcards.length} flashcard${flashcards.length > 1 ? "s" : ""} disponible${flashcards.length > 1 ? "s" : ""} pour ce cours.`
               : "Aucune flashcard n’est encore associée à ce cours."}
           </p>
         </div>
 
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={handleDialogOpenChange}>
           <DialogTrigger asChild>
-            <Button className="w-full bg-gradient-to-r from-emerald-700 via-emerald-600 to-green-700 text-white font-bold shadow-md hover:from-emerald-800 hover:to-green-800 hover:scale-[1.01] hover:shadow-xl transition-all duration-200">
+            <Button className="h-10 w-full rounded-xl bg-gradient-to-r from-blue-700 to-emerald-600 text-white text-sm font-bold shadow-sm transition-all duration-200 hover:from-blue-800 hover:to-emerald-700">
               <Layers3 className="mr-2 h-4 w-4" />
               Ouvrir les flashcards
             </Button>
@@ -201,8 +216,7 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
           <DialogContent className="max-w-2xl max-h-[85vh] overflow-hidden">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-700" />
-                Flashcards — {chapter.title}
+                Flashcard
               </DialogTitle>
               <DialogDescription>
                 Révisez {courseTitle} avec les cartes disponibles pour cette leçon.
@@ -247,7 +261,7 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
                                 event.stopPropagation();
                                 toggleFavorite();
                               }}
-                              className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${isFavorite ? 'border-yellow-300 bg-yellow-100 text-yellow-600 shadow-sm' : 'border-white/30 bg-white/10 text-white hover:bg-white/20'}`}
+                              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${isFavorite ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-white/30 bg-white/10 text-white hover:bg-white/20'}`}
                               aria-label="Ajouter aux favoris"
                               title={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
                             >
@@ -259,10 +273,7 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
                           <p className="text-sm font-semibold text-emerald-100">À retenir</p>
                           <p className="mt-3 text-lg font-medium leading-relaxed">{currentFlashcard.front}</p>
                         </div>
-                        <div className="flex items-center justify-between text-sm text-emerald-50/95">
-                          <span>Cliquer pour voir la réponse</span>
-                          <BookOpen className="h-4 w-4" />
-                        </div>
+                        <div className="text-sm text-emerald-50/95">Cliquer pour voir la réponse</div>
                       </div>
 
                       <div className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50 to-white p-6 shadow-xl text-emerald-900 [backface-visibility:hidden] [transform:rotateY(180deg)]">
@@ -279,7 +290,7 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
                                 event.stopPropagation();
                                 toggleFavorite();
                               }}
-                              className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${isFavorite ? 'border-yellow-300 bg-yellow-100 text-yellow-600 shadow-sm' : 'border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-100'}`}
+                              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${isFavorite ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}
                               aria-label="Ajouter aux favoris"
                               title={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
                             >
@@ -292,11 +303,11 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
                                 event.stopPropagation();
                                 handleReview('remembered');
                               }}
-                              className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-200 bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700"
+                              className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-slate-700 transition hover:bg-slate-50"
                               aria-label="Je savais"
                               title="Je savais"
                             >
-                              <ThumbsUp className="h-4 w-4" />
+                              <Check className="h-4 w-4" />
                             </button>
 
                             <button
@@ -305,11 +316,11 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
                                 event.stopPropagation();
                                 handleReview('forgot');
                               }}
-                              className="flex h-10 w-10 items-center justify-center rounded-full border border-rose-200 bg-rose-500 text-white shadow-sm transition hover:bg-rose-600"
+                              className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-slate-700 transition hover:bg-slate-50"
                               aria-label="A revoir"
                               title="À revoir"
                             >
-                              <ThumbsDown className="h-4 w-4" />
+                              <Clock3 className="h-4 w-4" />
                             </button>
                           </div>
                         </div>
@@ -317,10 +328,7 @@ export function FlashcardsPanel({ chapter, courseTitle, openSignal }: Flashcards
                           <p className="text-sm font-semibold text-emerald-700">Réponse</p>
                           <p className="mt-3 text-lg font-medium leading-relaxed">{currentFlashcard.back}</p>
                         </div>
-                        <div className="flex items-center justify-between text-sm text-emerald-700/85">
-                          <span>Cliquer pour revenir</span>
-                          <RotateCcw className="h-4 w-4" />
-                        </div>
+                        <div className="text-sm text-emerald-700/85">Cliquer pour revenir</div>
                       </div>
                     </div>
                   </div>

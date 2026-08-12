@@ -16,17 +16,22 @@ import {
   AlertCircle, 
   ArrowRight, 
   CheckCircle, 
-  XCircle, 
-  Filter,
-  Calendar,
-  TrendingUp,
+  XCircle,
+  Search,
   Award,
   Info
 } from "lucide-react";
 import clsx from "clsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import RedirectPayment from "../../_components/redirect-payement";
 import { getActualStatus } from "@/lib/utils/enrollment-status";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const FILTERS = [
   { label: "Tous", value: "all" },
@@ -36,36 +41,56 @@ const FILTERS = [
   { label: "Noté", value: "graded" },
 ];
 
-function AssignmentFilterBar({ filter, setFilter }: { filter: string, setFilter: (f: string) => void }) {
+function AssignmentFilterBar({
+  filter,
+  setFilter,
+  searchTerm,
+  setSearchTerm,
+}: {
+  filter: string;
+  setFilter: (f: string) => void;
+  searchTerm: string;
+  setSearchTerm: (value: string) => void;
+}) {
   return (
-    <div className="mb-6">
-      <div className="flex items-center gap-2 mb-3 text-sm text-muted-foreground">
-        <Filter className="w-4 h-4" />
-        <span>Filtrer</span>
+    <div className="mb-6 grid gap-3 lg:grid-cols-[1fr,220px] lg:items-center">
+      <div className="flex h-11 items-center gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-3 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/85">
+        <Search className="h-4 w-4 text-slate-500" />
+        <input
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Rechercher un devoir..."
+          className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200"
+        />
       </div>
-      <div className="flex gap-2 flex-wrap">
-        {FILTERS.map(f => (
-          <button
-            key={f.value}
-            className={clsx(
-              "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-              filter === f.value
-                ? "bg-primary text-white shadow-sm"
-                : "bg-muted/50 text-muted-foreground hover:bg-muted"
-            )}
-            onClick={() => setFilter(f.value)}
-            type="button"
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+
+      <Select value={filter} onValueChange={setFilter}>
+        <SelectTrigger className="h-11 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+          <SelectValue placeholder="Tous" />
+        </SelectTrigger>
+        <SelectContent className="max-h-[300px] overflow-y-auto">
+          {FILTERS.map((f) => (
+            <SelectItem key={f.value} value={f.value}>
+              {f.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
 
 export default function DetailsPage({ assignments, enrollment }: { assignments: any[], enrollment: any }) {
   const [filter, setFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showInfoToast, setShowInfoToast] = useState(false);
+
+  useEffect(() => {
+    if (!showInfoToast) return;
+
+    const timer = setTimeout(() => setShowInfoToast(false), 5000);
+    return () => clearTimeout(timer);
+  }, [showInfoToast]);
 
   // ✅ Vérification d'abonnement comme dans le dashboard
   if (!enrollment) {
@@ -84,6 +109,12 @@ export default function DetailsPage({ assignments, enrollment }: { assignments: 
     const isLate = new Date(assignment.dueDate) < new Date() && !isSubmitted;
     const isGraded = assignment.AssignmentSubmission[0]?.grade !== undefined && assignment.AssignmentSubmission[0]?.grade !== null;
 
+    const matchesSearch = !searchTerm
+      ? true
+      : assignment.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (assignment.description || "").replace(/<[^>]+>/g, "").toLowerCase().includes(searchTerm.toLowerCase());
+
+    if (!matchesSearch) return false;
     if (filter === "all") return true;
     if (filter === "pending") return !isSubmitted && !isLate;
     if (filter === "submitted") return isSubmitted;
@@ -103,125 +134,79 @@ export default function DetailsPage({ assignments, enrollment }: { assignments: 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
         {/* Hero Section */}
-        <div className="mb-8">
+        <div className="relative mb-8">
           <Card className="relative overflow-hidden p-6 bg-gradient-to-br from-primary/6 to-secondary/4 ring-1 ring-primary/10">
             <div className="absolute -left-20 -top-20 w-56 h-56 rounded-full opacity-20 bg-primary/20 blur-3xl" />
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div className="flex-1">
                 <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Mes Devoirs</h1>
-                <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
+                <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
                   Gère tes devoirs, envoie tes soumissions et consulte tes notes pour la classe{" "}
                   <span className="font-semibold text-primary">{enrollment.VirtualClassroom.name}</span>.
                 </p>
-                <div className="mt-4 flex items-center gap-3">
-                  <Badge className="bg-primary/10 text-primary border-primary/20">
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Badge className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-200">
+                    {totalAssignments} devoir{totalAssignments > 1 ? "s" : ""}
+                  </Badge>
+                  <Badge className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+                    {pendingCount} à rendre
+                  </Badge>
+                  <Badge className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    {submittedCount} soumis
+                  </Badge>
+                  <Badge className="rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
                     Niveau: {enrollment.VirtualClassroom.level ?? '—'}
                   </Badge>
                 </div>
               </div>
-              <div className="hidden md:flex items-center gap-4">
-                <FileText className="h-10 w-10 text-primary" />
+
+              <div className="flex items-center justify-end gap-2">
+                <div className="hidden md:flex items-center gap-4">
+                  <FileText className="h-10 w-10 text-primary" />
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Afficher l'information sur les devoirs"
+                  onClick={() => setShowInfoToast(true)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-primary shadow-sm transition hover:bg-primary/10"
+                >
+                  <Info className="h-4 w-4" />
+                </button>
               </div>
             </div>
           </Card>
-        </div>
 
-        {/* Info Banner - Nouveaux exercices hebdomadaires */}
-        <div className="mb-8">
-          <Card className="bg-gradient-to-r from-blue-600 to-purple-600 text-white border-none">
-            <CardContent className="p-6">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-5 w-5 text-white" />
+          {showInfoToast && (
+            <div className="pointer-events-none absolute right-0 top-full z-20 mt-3 w-[min(90vw,320px)] rounded-xl border border-blue-200 bg-white/95 p-3 text-sm text-slate-700 shadow-xl backdrop-blur-sm dark:border-blue-900/60 dark:bg-zinc-900/95 dark:text-slate-200">
+              <div className="flex items-start gap-2">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  <Info className="h-3.5 w-3.5" />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Calendar className="h-4 w-4" />
-                    <span className="text-sm font-medium text-blue-100">Mise à jour hebdomadaire</span>
-                  </div>
-                  <h3 className="text-lg font-bold mb-1">Nouveaux exercices chaque semaine !</h3>
-                  <p className="text-blue-100 text-sm">
-                    Chaque semaine, de nouveaux devoirs sont ajoutés pour t'aider à mieux te préparer aux examens. 
-                    Reste à jour et pratique régulièrement pour maximiser ta réussite ! 🎯
-                  </p>
-                </div>
+                <p className="leading-relaxed">
+                  Les devoirs sont envoyés de manière quotidienne.
+                </p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          )}
         </div>
 
-        {/* Stats horizontales */}
-        <div className="mb-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <FileText className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{totalAssignments}</div>
-                    <div className="text-xs text-muted-foreground">Total</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                    <Clock className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{pendingCount}</div>
-                    <div className="text-xs text-muted-foreground">À rendre</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{submittedCount}</div>
-                    <div className="text-xs text-muted-foreground">Soumis</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="p-4 hover:shadow-lg transition-shadow">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                    <Award className="h-5 w-5 text-purple-600" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">{gradedCount}</div>
-                    <div className="text-xs text-muted-foreground">Notés</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* Filtres */}
-        <AssignmentFilterBar filter={filter} setFilter={setFilter} />
+        <AssignmentFilterBar
+          filter={filter}
+          setFilter={setFilter}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+        />
 
         {/* Liste des devoirs */}
         {filteredAssignments.length === 0 ? (
-          <Card className="max-w-2xl mx-auto">
-            <CardContent className="p-8 text-center">
-              <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <CardTitle className="text-xl mb-2">Aucun devoir trouvé</CardTitle>
-              <CardDescription>
-                {filter === "all" 
+          <Card className="mx-auto w-full max-w-7xl">
+            <CardContent className="p-8 text-center sm:p-10">
+              <AlertCircle className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+              <CardTitle className="mb-2 text-xl">Aucun devoir trouvé</CardTitle>
+              <CardDescription className="text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                {filter === "all"
                   ? "Aucun devoir n'a encore été assigné dans cette classe. Reviens plus tard !"
                   : "Aucun devoir ne correspond à ce filtre. Essaie un autre filtre."
                 }
