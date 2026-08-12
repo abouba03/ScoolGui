@@ -11,7 +11,10 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import "./globals.css";
 import "./styles/quill-custom.css";
 import { ThemeProvider } from '@/components/theme-provider';
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from '@/components/ui/toaster';
+import { InstallPrompt } from "./install-prompt";
+import { PwaRegister } from "@/components/pwa-register";
+import { AppSplash } from "@/components/app-splash";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -21,8 +24,15 @@ export const metadata: Metadata = {
     default: "ScoolGui - Plateforme Intelligente",
     template: `%s | ScoolGui - Plateforme Intelligente`,
   },
-  description: "Une plateforme intelligente pour étudier...",
-  keywords: ["scoolgui", "ScoolGui", "education", "software"],
+  description: "Une plateforme intelligente pour étudier, s’exercer, et s’évaluer dans un univers moderne et interactif.",
+  keywords: ["scoolgui", "ScoolGui", "education", "software", "apprentissage", "classe virtuelle"],
+  manifest: "/manifest.webmanifest",
+  applicationName: "ScoolGui",
+  appleWebApp: {
+    capable: true,
+    title: "ScoolGui",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     url: "https://www.scoolgui.com",
     title: "ScoolGui - Plateforme Intelligente",
@@ -31,8 +41,18 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/favicon.png",
+    icon: "/icon-192.png",
+    shortcut: "/icon-192.png",
+    apple: "/icon-192.png",
   },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0f172a",
+  colorScheme: "light",
 };
 
 const AnalyticsID = process.env.GOOGLE_ANALYTICS_ID;
@@ -45,14 +65,22 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="fr">
+        <head>
+          <meta name="apple-mobile-web-app-capable" content="yes" />
+          <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+          <meta name="apple-mobile-web-app-title" content="ScoolGui" />
+        </head>
         <body className={inter.className}>
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
             enableSystem
           >
+            <AppSplash />
             {children}
             <Toaster />
+            <InstallPrompt />
+            <PwaRegister />
           </ThemeProvider>
         </body>
         <GoogleAnalytics gaId={`${AnalyticsID}`} />

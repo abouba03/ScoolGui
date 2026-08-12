@@ -75,25 +75,43 @@ export const ClasseSidebarItem = ({ iconName, href, label, mobile = false, onNav
             aria-current={isActive ? "page" : undefined}
             aria-label={label}
             className={cn(
-                "w-full text-left relative group",
-                // larger padding on mobile for better tap targets (extra left for accent)
-                mobile ? "flex items-center gap-x-4 pl-6 pr-5 py-3" : "flex items-center gap-x-3 pl-5 pr-4 py-2",
-                "transition-all duration-150 ease-in-out hover:bg-primary/6 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 active:scale-[0.997]",
-                isActive ? "bg-primary/10 text-primary" : "text-muted-foreground"
+                "group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border text-left transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 active:scale-[0.995]",
+                mobile ? "px-3 py-3.5" : "px-3 py-2.5",
+                isActive
+                    ? "border-sky-200/70 bg-gradient-to-r from-sky-500/10 via-violet-500/5 to-transparent text-slate-900 shadow-[0_10px_25px_rgba(59,130,246,0.08)] dark:border-violet-800/60 dark:text-white"
+                    : "border-transparent bg-transparent text-slate-600 hover:border-slate-200/80 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/70 dark:hover:text-white"
             )}
         >
-            {/* left accent bar */}
-            <span className={cn("absolute left-0 top-0 h-full rounded-r-md transition-all", isActive ? "w-1 bg-primary" : "w-0 bg-transparent")} />
+            <span
+                className={cn(
+                    "absolute inset-y-2 left-0 w-1 rounded-r-full transition-all duration-200",
+                    isActive ? "bg-gradient-to-b from-sky-500 to-violet-500 opacity-100" : "opacity-0"
+                )}
+            />
 
-            <div className={cn(mobile ? "w-10 h-10" : "w-8 h-8", "flex items-center justify-center rounded-md z-10", isActive ? "bg-primary/20 text-primary" : "text-slate-500 group-hover:text-primary")}> 
-                <Icon size={mobile ? 20 : 18} />
+            <div
+                className={cn(
+                    "relative z-10 flex shrink-0 items-center justify-center rounded-xl border transition-all duration-200",
+                    mobile ? "h-11 w-11" : "h-9 w-9",
+                    isActive
+                        ? "border-sky-200 bg-sky-100 text-sky-700 shadow-sm dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-300"
+                        : "border-slate-200/80 bg-slate-100/80 text-slate-600 group-hover:border-slate-300 group-hover:text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-300 dark:group-hover:border-zinc-600 dark:group-hover:text-white"
+                )}
+            >
+                <Icon size={mobile ? 19 : 17} />
             </div>
 
-            <div className={cn("truncate font-medium z-10 ml-3", mobile ? "text-base" : "text-sm")}>{label}</div>
+            <div className="relative z-10 min-w-0 flex-1">
+                <div className={cn("truncate font-medium", mobile ? "text-[0.96rem]" : "text-sm")}>{label}</div>
+            </div>
 
-            <div className="ml-auto z-10">
-                {/* subtle chevron or placeholder for future actions */}
-                <span className={cn("inline-block h-6 transition-opacity", isActive ? "opacity-100" : "opacity-0")} />
+            <div className="relative z-10 ml-auto">
+                <span
+                    className={cn(
+                        "inline-block h-2.5 w-2.5 rounded-full transition-all duration-200",
+                        isActive ? "bg-gradient-to-r from-sky-500 to-violet-500 opacity-100 shadow-[0_0_12px_rgba(59,130,246,0.6)]" : "bg-transparent opacity-0"
+                    )}
+                />
             </div>
         </Link>
     );

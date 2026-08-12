@@ -48,14 +48,15 @@ export default function VirtualClassroomsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const CACHE_KEY = "virtual-classrooms-cache";
+    const CACHE_TTL = 5 * 60 * 1000;
+
     async function fetchClassrooms() {
       try {
-        // Récupérer toutes les classes
-        const res = await fetch("/api/virtual-classrooms", { cache: "no-store" });
+        const res = await fetch("/api/virtual-classrooms", { cache: "force-cache" });
         const data = await res.json();
-        
-        // Récupérer l'inscription de l'utilisateur
-        const enrollmentRes = await fetch("/api/user-enrollment", { cache: "no-store" });
+
+        const enrollmentRes = await fetch("/api/user-enrollment", { cache: "force-cache" });
         let userEnrollment: EnrollmentApiResponse["enrollment"] = null;
         let hasAnyEnrollment = false;
 
@@ -65,31 +66,61 @@ export default function VirtualClassroomsPage() {
           hasAnyEnrollment = enrollmentData.hasAnyEnrollment;
           setHasNeverHadEnrollment(!hasAnyEnrollment);
         } else if (enrollmentRes.status === 404) {
-          // Compatibilité avec anciennes réponses API
           setHasNeverHadEnrollment(true);
         } else {
-          // fallback UI: ne pas bloquer l'affichage des CTA
           setHasNeverHadEnrollment(false);
         }
 
-        // Marquer la classe de l'utilisateur et la séparer
         let userClass = null;
         const otherClasses = data.map((classroom: VirtualClassroom) => {
           const isEnrolled = userEnrollment && userEnrollment.classroomId === classroom.id;
           if (isEnrolled) {
             userClass = { ...classroom, isUserEnrolled: true };
-            return null; // On va filtrer cette classe plus tard
+            return null;
           }
           return { ...classroom, isUserEnrolled: false };
-        }).filter(Boolean); // Filtrer les valeurs null
+        }).filter(Boolean);
 
         setUserEnrolledClassroom(userClass);
         setClassrooms(otherClasses);
+
+        const payload = {
+          userEnrolledClassroom: userClass,
+          classrooms: otherClasses,
+          hasNeverHadEnrollment,
+          savedAt: Date.now(),
+        };
+
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
       } catch (error) {
         console.error("Erreur lors du chargement des classes virtuelles:", error);
       } finally {
         setLoading(false);
       }
+    }
+
+    try {
+      const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw) as {
+          userEnrolledClassroom: VirtualClassroom | null;
+          classrooms: VirtualClassroom[];
+          hasNeverHadEnrollment: boolean;
+          savedAt: number;
+        };
+
+        const isFresh = Date.now() - cached.savedAt < CACHE_TTL;
+
+        if (isFresh) {
+          setUserEnrolledClassroom(cached.userEnrolledClassroom);
+          setClassrooms(cached.classrooms);
+          setHasNeverHadEnrollment(cached.hasNeverHadEnrollment);
+          setLoading(false);
+          return;
+        }
+      }
+    } catch (error) {
+      console.warn("Cache des classes virtuelles invalide, recharge depuis l’API.", error);
     }
 
     fetchClassrooms();

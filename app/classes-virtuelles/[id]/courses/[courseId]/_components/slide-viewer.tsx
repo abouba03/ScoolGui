@@ -79,53 +79,50 @@ export const SlideViewer = ({
   }
 
   return (
-    <div className="w-full h-full flex flex-col">
-      {/* Progress header - compact */}
-      <div className="flex-shrink-0 flex items-center justify-between gap-2 text-[10px] sm:text-xs px-1 mb-1.5">
-        <span className="text-muted-foreground font-medium">
+    <div className="flex h-full w-full flex-col">
+      <div className="mb-3 flex items-center justify-between gap-2 px-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
+        <span>
           Slide {currentIndex + 1} / {totalSteps}
         </span>
-        <span className="text-muted-foreground font-semibold">
+        <span className="rounded-full border border-slate-200 bg-white/80 px-2 py-1 font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-slate-200">
           {Math.round(((currentIndex + 1) / totalSteps) * 100)}%
         </span>
       </div>
 
-      {/* Progress bar - thin */}
-      <div className="flex-shrink-0 h-1 rounded-full bg-muted overflow-hidden mb-2">
+      <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-200/80 dark:bg-zinc-800">
         <div
-          className="h-full rounded-full bg-primary transition-all duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-sky-500 via-violet-500 to-emerald-500 transition-all duration-300"
           style={{ width: `${((currentIndex + 1) / totalSteps) * 100}%` }}
         />
       </div>
 
-      {/* Slide content - fills remaining space */}
-      <div className="flex-1 min-h-0 h-full flex flex-col rounded-xl border bg-background/90 shadow-sm overflow-hidden">
-        <div ref={scrollRef} className="flex-1 overflow-auto px-2 sm:px-3 py-2 sm:py-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/70">
+        <div ref={scrollRef} className="flex-1 overflow-auto px-3 py-3 sm:px-4 sm:py-4">
           {isIntroStep ? (
             <div className="flex min-h-full items-center justify-center px-2 py-6 text-center sm:px-6">
               <div className="max-w-3xl space-y-5">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">
-                  Lecon · Slides
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-700 dark:text-sky-300">
+                  Leçon · Slides
                 </p>
                 <h2 className="text-2xl font-black leading-tight text-slate-900 dark:text-white sm:text-4xl">
                   {chapterTitle || "Introduction"}
                 </h2>
-                <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-2xl">
-                  {cleanChapterDescription || "Découvre les points clés de cette leçon, puis passe au test pour valider tes acquis."}
+                <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl">
+                  {cleanChapterDescription || "Découvre les points clés de cette leçon, puis passe au quiz pour valider tes acquis."}
                 </p>
               </div>
             </div>
           ) : isOutroStep ? (
             <div className="flex min-h-full items-center justify-center px-2 py-6 text-center sm:px-6">
               <div className="max-w-2xl space-y-4">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-green-700 shadow-lg shadow-emerald-500/30">
-                  <CheckCircle2 className="h-7 w-7 text-white" />
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-green-700 shadow-lg shadow-emerald-500/25">
+                  <CheckCircle2 className="h-8 w-8 text-white" />
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white sm:text-4xl">
                   Vous avez terminé cette leçon
                 </h3>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-                  Passez au test pour valider vos acquis et débloquer la leçon suivante.
+                  Passez au quiz pour valider vos acquis et débloquer la suite du parcours.
                 </p>
                 <Button
                   onClick={completeLesson}
@@ -136,43 +133,39 @@ export const SlideViewer = ({
               </div>
             </div>
           ) : (
-            <QuillViewer
-              html={slides[currentSlideIndex]?.content || "<p>Slide vide</p>"}
-              className="prose prose-sm dark:text-slate-950 rounded-lg bg-white p-2 sm:p-3"
-            />
+            <div className="rounded-[18px] border border-slate-200 bg-slate-50/60 p-2 shadow-inner dark:border-zinc-800 dark:bg-zinc-950/40 sm:p-3">
+              <QuillViewer
+                html={slides[currentSlideIndex]?.content || "<p>Slide vide</p>"}
+                className="prose prose-sm max-w-none rounded-xl bg-white p-3 text-slate-800 shadow-sm dark:bg-zinc-900 dark:text-slate-100 sm:p-4"
+              />
+            </div>
           )}
         </div>
 
-        {/* Navigation footer - compact */}
-        <div className="flex-shrink-0 border-t border-border/50 bg-muted/30 px-3 py-2 sm:py-2.5">
+        <div className="flex-shrink-0 border-t border-slate-200 bg-slate-50/80 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/70 sm:px-4">
           <div className="flex items-center justify-between">
             <Button
               variant="ghost"
               onClick={onPrevious}
               disabled={currentIndex === 0}
               size="icon"
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border-2 border-border/60 bg-background hover:bg-primary/10 hover:border-primary/50 hover:scale-105 transition-all duration-200 shadow-sm disabled:opacity-30 disabled:hover:scale-100 disabled:hover:bg-background"
+              className="h-9 w-9 rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:bg-sky-950/30"
               aria-label="Slide précédente"
             >
-              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              <ArrowLeft className="h-4 w-4" />
             </Button>
 
-            <Button 
-              onClick={onNext} 
+            <Button
+              onClick={onNext}
               size="icon"
-              className={`
-                h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-110
-                ${isOutroStep
-                  ? "bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600 hover:from-emerald-600 hover:via-green-600 hover:to-teal-700 text-white ring-2 ring-emerald-400/30" 
-                  : "bg-gradient-to-br from-primary via-primary/90 to-primary/80 hover:from-primary/90 hover:to-primary text-primary-foreground ring-2 ring-primary/20"
-                }
-              `}
+              className={`h-9 w-9 rounded-full transition-all duration-200 shadow-lg hover:shadow-xl ${
+                isOutroStep
+                  ? "bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600 text-white hover:from-emerald-600 hover:via-green-600 hover:to-teal-700"
+                  : "bg-gradient-to-br from-sky-500 via-violet-500 to-indigo-600 text-white hover:from-sky-600 hover:via-violet-600 hover:to-indigo-700"
+              }`}
               aria-label={isOutroStep ? "Terminer" : "Slide suivante"}
             >
-              {isOutroStep
-                ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /> 
-                : <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              }
+              {isOutroStep ? <CheckCircle2 className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
             </Button>
           </div>
         </div>

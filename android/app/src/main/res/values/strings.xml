@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ScoolGui</string>
+    <string name="title_activity_main">ScoolGui</string>
+    <string name="package_name">com.scoolgui.app</string>
+    <string name="custom_url_scheme">com.scoolgui.app</string>
+</resources>

@@ -4,7 +4,7 @@ import axios from "axios";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2, Lock, PlayCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useConfettiStore } from "@/hooks/use-confetti-store";
@@ -39,24 +39,33 @@ export const VideoPlayer = ({
   };
 
   return (
-    <div className="relative aspect-video bg-black">
+    <div className="relative overflow-hidden rounded-[22px] border border-slate-200 bg-slate-950 shadow-2xl shadow-slate-950/20 dark:border-zinc-800">
       {!isReady && !isLocked && (
-        <div className="absolute inset-0 flex items-center justify-center bg-primary/10">
-          <Loader2 className="h-8 w-8 animate-spin text-primary/10" />
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.25),_rgba(15,23,42,0.9))]">
+          <div className="flex flex-col items-center gap-3 text-sky-200">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm">
+              <PlayCircle className="h-7 w-7" />
+            </div>
+            <Loader2 className="h-8 w-8 animate-spin text-sky-300" />
+          </div>
         </div>
       )}
+
       {isLocked && (
-        <div className="absolute inset-0 flex items-center justify-center bg-primary/10 flex-col gap-y-2 text-primary/10 z-10">
-          <Lock className="h-8 w-8" />
-          <p className="text-sm">Ce chapitre est verrouillé</p>
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-900/85 text-slate-100">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10">
+            <Lock className="h-7 w-7" />
+          </div>
+          <p className="text-sm font-medium">Ce chapitre est verrouillé.</p>
         </div>
       )}
+
       {!isLocked && (
         <video
           ref={videoRef}
-          className={cn("w-full h-full object-cover rounded-md", !isReady && "hidden")}
+          className={cn("h-full w-full object-cover", !isReady && "opacity-0")}
           controls
-          controlsList="nodownload" // ✅ empêche le bouton de téléchargement
+          controlsList="nodownload"
           autoPlay
           onCanPlay={() => setIsReady(true)}
           onEnded={onEnd}
@@ -64,7 +73,6 @@ export const VideoPlayer = ({
           <source src={videoUrl} type="video/mp4" />
           Votre navigateur ne supporte pas la lecture de vidéo.
         </video>
-
       )}
     </div>
   );

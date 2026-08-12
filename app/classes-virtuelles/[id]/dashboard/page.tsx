@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
-  BookOpen, FileText, MessageSquare, HelpCircle, Clock, Calendar, GraduationCap, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, UserCheck, UserX, Users, CreditCard, Eye, TrendingUp
+  BookOpen, FileText, MessageSquare, HelpCircle, Clock, Calendar, GraduationCap, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, UserCheck, UserX, Users, CreditCard, Eye, TrendingUp, Pencil
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getUserEnrollment } from "@/lib/actions/virtual-classroom";
@@ -239,6 +239,27 @@ export default async function UserDashboardPage({ params }: { params: { id: stri
             </div>
           </div>
         </Card>
+
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: "Cours", href: `/classes-virtuelles/${params.id}/courses`, tone: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300", icon: <BookOpen className="h-4 w-4" /> },
+            { label: "Exercices", href: `/classes-virtuelles/${params.id}/exercices`, tone: "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300", icon: <Pencil className="h-4 w-4" /> },
+            { label: "Devoirs", href: `/classes-virtuelles/${params.id}/assignments`, tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300", icon: <FileText className="h-4 w-4" /> },
+            { label: "Chat", href: `/classes-virtuelles/${params.id}/chat`, tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", icon: <MessageSquare className="h-4 w-4" /> },
+          ].map((action) => (
+            <Link
+              key={action.label}
+              href={action.href}
+              className={`group flex items-center justify-between rounded-2xl border border-slate-200/80 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-zinc-800 ${action.tone}`}
+            >
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/80 shadow-sm dark:bg-zinc-900/80">{action.icon}</div>
+                <span className="text-sm font-semibold">{action.label}</span>
+              </div>
+              <ChevronUp className="h-4 w-4 rotate-90 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
 
         {/* Stats Grid - Creative Modern Design */}
         <div className="mb-6 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">

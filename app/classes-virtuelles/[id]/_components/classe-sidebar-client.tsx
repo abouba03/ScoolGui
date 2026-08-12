@@ -27,33 +27,35 @@ export function VirtualClassSidebarClient({
   ];
 
   return (
-    <aside className="h-full dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col px-0 shadow-lg">
-      <div className="flex flex-col h-full">
-        {/* Header: logo and optional close control (visible in mobile sheet) */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
-          <div className="flex items-center gap-3">
-            <div>
-              <div className="text-sm font-semibold">{classroomName}</div>
-              <div className="text-xs text-muted-foreground">Navigation</div>
+    <aside className="flex h-full flex-col border-r border-slate-200/80 bg-white/80 shadow-[12px_0_35px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/80">
+      <div className="flex h-full flex-col">
+        <div className="border-b border-slate-200/80 px-4 py-4 dark:border-zinc-800/80">
+          <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50 via-white to-sky-50/70 p-3 shadow-sm dark:border-zinc-700 dark:from-zinc-900 dark:via-zinc-900 dark:to-sky-950/30">
+            <div className="mb-2 flex items-center gap-2">
+              <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.8)]" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Classe</span>
             </div>
+            <div className="text-base font-semibold text-slate-900 dark:text-white">{classroomName}</div>
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">Navigation active</div>
           </div>
         </div>
 
-        <nav className="flex flex-col border gap-0 overflow-y-auto">
+        <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-3">
           {sidebarItems.map((item) => (
-            <ClasseSidebarItem 
-              key={item.href} 
-              label={item.label} 
-              href={item.href} 
-              iconName={item.icon} 
+            <ClasseSidebarItem
+              key={item.href}
+              label={item.label}
+              href={item.href}
+              iconName={item.icon}
               mobile={mobile}
               onNavigate={onNavigate}
             />
           ))}
         </nav>
-      </div>
-      <div className="mt-auto">
-        <ClasseSidebarFooter />
+
+        <div className="border-t border-slate-200/80 px-3 py-3 dark:border-zinc-800/80">
+          <ClasseSidebarFooter />
+        </div>
       </div>
     </aside>
   );
