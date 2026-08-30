@@ -1,12 +1,12 @@
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Star, CalendarDays } from "lucide-react";
 import PdfModal from "@/components/PdfModal";
 import QuillViewer from "@/components/QuillViewer";
-import ResultModal from "./_components/ResultModal";
+import SolutionReveal from "./_components/SolutionReveal";
 
 export default async function ExerciceDetailPage({ params }: { params: { id: string; exerciseId: string } }) {
   const exercice = await prisma.virtualClassroomExercise.findUnique({
@@ -17,83 +17,87 @@ export default async function ExerciceDetailPage({ params }: { params: { id: str
   if (!exercice) return notFound();
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
-      <div className="mb-6">
-        <div className="flex items-start gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/30 to-secondary/8 flex items-center justify-center ring-1 ring-primary/10 shadow-sm">
-            <BookOpen className="w-7 h-7 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{exercice.title}</h1>
-            <p className="text-sm text-muted-foreground mt-1">{exercice.VirtualCourse?.title ?? 'Exercice'} • {new Date(exercice.createdAt).toLocaleDateString('fr-FR')}</p>
-          </div>
-        </div>
+    <div className="relative min-h-screen overflow-x-hidden">
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="h-full w-full bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 dark:from-primary/20 dark:via-secondary/30 dark:to-background/10" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent dark:from-secondary/20 opacity-60" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[1fr,320px] gap-6">
-        <main>
-          <Card className="shadow-lg border-primary/20">
-            <CardContent className="space-y-6 p-6">
-              {exercice.description && (
-                <section>
-                  <h2 className="font-semibold mb-2 text-lg">Énoncé</h2>
-                  <div className="bg-white/60 dark:bg-zinc-900/60 rounded-lg p-4 prose max-w-none text-muted-foreground">
-                    <QuillViewer html={exercice.description || ''} className="prose max-w-none text-muted-foreground" />
-                  </div>
-                </section>
+      <div className="relative z-10 mx-auto max-w-6xl p-4 sm:p-8">
+        <header className="mb-6 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/80 p-4 shadow-[0_20px_45px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/70 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <Link href={`/classes-virtuelles/${params.id}/exercices`} className="group">
+              <Button
+                variant="outline"
+                size="sm"
+                className="relative h-10 overflow-hidden rounded-xl border-slate-200/80 bg-white/90 px-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900"
+              >
+                <span className="text-xs font-semibold">Retour aux exercices</span>
+              </Button>
+            </Link>
+
+            <Badge className="rounded-xl border border-blue-200/70 bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+              Exercice
+            </Badge>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-black leading-tight text-slate-900 dark:text-white sm:text-2xl">{exercice.title}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {exercice.VirtualCourse?.title && (
+                <Badge className="border border-violet-200 bg-violet-50 text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-700 dark:border-violet-900/60 dark:bg-violet-950/40 dark:text-violet-300">
+                  {exercice.VirtualCourse.title}
+                </Badge>
               )}
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {new Date(exercice.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+              </span>
+            </div>
+          </div>
+        </header>
 
-              {exercice.instructions && (
-                <section>
-                  <h3 className="font-semibold mb-2 text-lg">Instructions</h3>
-                  <div className="whitespace-pre-line text-muted-foreground bg-muted/40 rounded p-4">{exercice.instructions}</div>
-                </section>
-              )}
-            </CardContent>
-          </Card>
-        </main>
+        <div className="space-y-6">
+          {exercice.description && (
+            <Card className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white/90 shadow-[0_12px_30px_rgba(15,23,42,0.06)] dark:border-zinc-800/80 dark:bg-zinc-900/85">
+              <CardContent className="p-5 sm:p-6">
+                <h2 className="mb-4 text-base font-bold text-slate-900 dark:text-white">Énoncé</h2>
+                <QuillViewer html={exercice.description || ""} className="prose max-w-none prose-sm text-slate-600 dark:text-slate-300" />
+              </CardContent>
+            </Card>
+          )}
 
-        <aside className="sticky top-24">
-          <Card className="shadow-md">
-            <CardContent className="p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-sm text-muted-foreground">Points</div>
-                  <div className="text-lg font-semibold">{typeof exercice.points === 'number' ? `${exercice.points} pts` : '-'}</div>
-                </div>
-                <div>
-                  {exercice.VirtualCourse?.title && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary/10 text-primary text-xs font-semibold">
-                      <BookOpen className="w-4 h-4" />
-                      {exercice.VirtualCourse.title}
-                    </span>
-                  )}
-                </div>
-              </div>
+          {exercice.instructions && (
+            <Card className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white/90 shadow-[0_12px_30px_rgba(15,23,42,0.06)] dark:border-zinc-800/80 dark:bg-zinc-900/85">
+              <CardContent className="p-5 sm:p-6">
+                <h2 className="mb-4 text-base font-bold text-slate-900 dark:text-white">Instructions</h2>
+                <QuillViewer html={exercice.instructions || ""} className="prose max-w-none prose-sm text-slate-600 dark:text-slate-300" />
+              </CardContent>
+            </Card>
+          )}
 
-              <div className="space-y-2">
-                <Button asChild className="w-full">
-                  <Link href={`/classes-virtuelles/${params.id}/exercices`}>
-                    Retour aux exercices
-                  </Link>
-                </Button>
+          {exercice.answer && <SolutionReveal html={exercice.answer} />}
 
-                <div className="flex flex-col gap-2">
-                  <PdfModal
-                    fileUrl={exercice.correctionFiles ?? ''}
-                    triggerLabel="Voir la correction (PDF)"
-                    triggerVariant="ghost"
-                    triggerClassName=""
-                  />
-                </div>
-              </div>
+          {exercice.correctionFiles && (
+            <Card className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white/90 shadow-[0_12px_30px_rgba(15,23,42,0.06)] dark:border-zinc-800/80 dark:bg-zinc-900/85">
+              <CardContent className="p-4">
+                <PdfModal
+                  fileUrl={exercice.correctionFiles ?? ""}
+                  triggerLabel="Voir la correction (PDF)"
+                  triggerVariant="outline"
+                  triggerClassName="rounded-xl border-slate-200/80 dark:border-zinc-700/80"
+                />
+              </CardContent>
+            </Card>
+          )}
 
-              <div className="pt-3 border-t border-muted/10 text-sm text-muted-foreground">
-                Publié le {new Date(exercice.createdAt).toLocaleDateString('fr-FR')}
-              </div>
-            </CardContent>
-          </Card>
-        </aside>
+          {!exercice.correctionFiles && !exercice.answer && (
+            <Card className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white/90 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/85">
+              <CardContent className="p-4 text-xs text-slate-500 dark:text-slate-400">
+                Aucune correction disponible pour le moment.
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </div>
   );

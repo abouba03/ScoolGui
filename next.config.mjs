@@ -3,7 +3,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ["utfs.io", "res.cloudinary.com", "img.clerk.com"],
+    remotePatterns: [
+      { protocol: "https", hostname: "utfs.io" },
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "img.clerk.com" },
+    ],
   },
   eslint: {
     ignoreDuringBuilds: true

@@ -1,4 +1,4 @@
-const CACHE_NAME = "scoolgui-v1";
+const CACHE_NAME = "scoolgui-v2";
 const APP_SHELL = [
   "/",
   "/favicon.png",
@@ -33,6 +33,17 @@ self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
 
   if (requestUrl.origin !== self.location.origin) return;
+
+  // Never cache build assets/API/data routes: always hit the network so a new
+  // build's chunks can't get served stale and break webpack module resolution.
+  if (
+    requestUrl.pathname.startsWith("/_next/") ||
+    requestUrl.pathname.startsWith("/api/") ||
+    requestUrl.pathname.includes("__nextjs")
+  ) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
