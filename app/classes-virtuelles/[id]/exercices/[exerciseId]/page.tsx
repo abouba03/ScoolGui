@@ -7,6 +7,9 @@ import Link from "next/link";
 import PdfModal from "@/components/PdfModal";
 import QuillViewer from "@/components/QuillViewer";
 import SolutionReveal from "./_components/SolutionReveal";
+import { ExerciseStatusActions } from "./_components/ExerciseStatusActions";
+import { RandomExerciseButton } from "../_components/RandomExerciseButton";
+import { getCurrentUser } from "@/lib/utils/auth";
 
 export default async function ExerciceDetailPage({ params }: { params: { id: string; exerciseId: string } }) {
   const exercice = await prisma.virtualClassroomExercise.findUnique({
@@ -15,6 +18,13 @@ export default async function ExerciceDetailPage({ params }: { params: { id: str
   });
 
   if (!exercice) return notFound();
+
+  const user = await getCurrentUser();
+  const status = user
+    ? await prisma.exerciseStatus.findUnique({
+        where: { userId_exerciseId: { userId: user.id, exerciseId: exercice.id } },
+      })
+    : null;
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
@@ -36,9 +46,12 @@ export default async function ExerciceDetailPage({ params }: { params: { id: str
               </Button>
             </Link>
 
-            <Badge className="rounded-xl border border-blue-200/70 bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
-              Exercice
-            </Badge>
+            <div className="flex items-center gap-2">
+              <RandomExerciseButton classroomId={params.id} currentExerciseId={exercice.id} />
+              <Badge className="rounded-xl border border-blue-200/70 bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                Exercice
+              </Badge>
+            </div>
           </div>
 
           <div className="min-w-0 flex-1">
@@ -53,6 +66,17 @@ export default async function ExerciceDetailPage({ params }: { params: { id: str
                 {new Date(exercice.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
               </span>
             </div>
+
+            {user && (
+              <div className="mt-4">
+                <ExerciseStatusActions
+                  classroomId={params.id}
+                  exerciseId={exercice.id}
+                  initialFavorite={status?.favorite ?? false}
+                  initialResolved={status?.resolved ?? false}
+                />
+              </div>
+            )}
           </div>
         </header>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   Bell,
   BookOpenCheck,
@@ -28,6 +29,7 @@ export interface NotificationItem {
   time: string;
   read: boolean;
   kind: "info" | "success" | "warning";
+  link?: string;
 }
 
 const kindStyles = {
@@ -43,10 +45,13 @@ const kindIcons = {
 };
 
 export function VirtualClassNotificationCenter({
+  classroomId,
   notifications: initialNotifications = [],
 }: {
+  classroomId: string;
   notifications?: NotificationItem[];
 }) {
+  const router = useRouter();
   const [notifications, setNotifications] = React.useState<NotificationItem[]>(initialNotifications);
 
   React.useEffect(() => {
@@ -56,15 +61,35 @@ export function VirtualClassNotificationCenter({
   const unreadCount = notifications.filter((notification) => !notification.read).length;
 
   const markAsRead = (id: string) => {
+    // Once read, a notification stays read: no toggling back to unread
     setNotifications((current) =>
       current.map((notification) =>
         notification.id === id ? { ...notification, read: true } : notification
       )
     );
+
+    fetch(`/api/virtual-classrooms/${classroomId}/notifications`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ notificationId: id }),
+    }).catch(() => {});
+  };
+
+  const handleOpenNotification = (notification: NotificationItem) => {
+    markAsRead(notification.id);
+    if (notification.link) {
+      router.push(notification.link);
+    }
   };
 
   const markAllAsRead = () => {
     setNotifications((current) => current.map((notification) => ({ ...notification, read: true })));
+
+    fetch(`/api/virtual-classrooms/${classroomId}/notifications`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ all: true }),
+    }).catch(() => {});
 
     toast({
       title: "Notifications mises à jour",
@@ -118,7 +143,7 @@ export function VirtualClassNotificationCenter({
                 key={notification.id}
                 onSelect={(event) => {
                   event.preventDefault();
-                  markAsRead(notification.id);
+                  handleOpenNotification(notification);
                 }}
                 className="flex cursor-pointer flex-col items-start gap-2 rounded-xl px-3 py-3 text-left outline-none transition-colors focus:bg-slate-100 data-[state=open]:bg-slate-100 dark:focus:bg-zinc-800 dark:data-[state=open]:bg-zinc-800"
               >

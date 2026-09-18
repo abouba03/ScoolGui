@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from '@/lib/utils/auth';
 import { Role } from '@/lib/types';
 import { redirect } from 'next/navigation';
+import { createClassroomNotification } from '@/lib/actions/notifications';
 
 export async function createCourse(formData: FormData) {
   const user = await getCurrentUser();
@@ -38,6 +39,15 @@ export async function createCourse(formData: FormData) {
       isPublished,
       classroomId,
     },
+  });
+
+  await createClassroomNotification({
+    classroomId,
+    type: 'course',
+    title: 'Nouveau cours disponible',
+    description: `Le cours « ${title} » vient d'être ajouté à votre classe.`,
+    link: `/classes-virtuelles/${classroomId}/courses/${course.id}`,
+    entityId: course.id,
   });
 
   revalidatePath(`/scoolgui/admin/virtual-classrooms/${classroomId}`);

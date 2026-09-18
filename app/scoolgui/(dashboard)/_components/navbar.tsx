@@ -8,9 +8,10 @@ import { Logo } from "./logo";
 
 interface NavbarProps {
     userId?: string; // On utilise userId comme prop
+    hideSidebarToggle?: boolean;
 }
 
-export const Navbar = ({ userId }: NavbarProps) => {
+export const Navbar = ({ userId, hideSidebarToggle }: NavbarProps) => {
     return (
         <div className="fixed top-0 left-0 z-50 w-full h-16 px-4 border-b bg-background/80 backdrop-blur-2xl shadow-lg transition-all duration-300">
             {/* creative blur/gradient overlays */}
@@ -21,14 +22,16 @@ export const Navbar = ({ userId }: NavbarProps) => {
 
             {/* left: hamburger or placeholder to keep center aligned */}
             <div className="absolute left-4 top-0 h-16 flex items-center w-48">
-                <div className="md:hidden">
-                    <MobileSidebar />
-                </div>
+                {!hideSidebarToggle && (
+                    <div className="md:hidden">
+                        <MobileSidebar />
+                    </div>
+                )}
             </div>
 
             {/* center: logo + title */}
             <div className="absolute left-1/2 top-0 transform -translate-x-1/2 h-16 flex items-center gap-3">
-                <Link href="/scoolgui/accueil" className="flex items-center gap-3 group">
+                <Link href="/scoolgui" className="flex items-center gap-3 group">
                     <div className="transition-transform duration-300 group-hover:scale-105">
                         <Logo />
                     </div>

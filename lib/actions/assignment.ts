@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from '@/lib/utils/auth';
 import { Role } from '@/lib/types';
 import { redirect } from 'next/navigation';
+import { createClassroomNotification } from '@/lib/actions/notifications';
 
 // 📌 Création d'un devoir
 export async function createAssignment(formData: FormData) {
@@ -35,6 +36,14 @@ export async function createAssignment(formData: FormData) {
   },
 });
 
+  await createClassroomNotification({
+    classroomId,
+    type: 'assignment',
+    title: 'Nouveau devoir à rendre',
+    description: `Le devoir « ${title} » est à rendre avant le ${dueDate.toLocaleDateString('fr-FR')}.`,
+    link: `/classes-virtuelles/${classroomId}/assignments/${assignment.id}`,
+    entityId: assignment.id,
+  });
 
   revalidatePath('/scoolgui/admin/virtual-classrooms/assignments');
   redirect(`/scoolgui/admin/virtual-classrooms/${classroomId}/assignments/${assignment.id}`);

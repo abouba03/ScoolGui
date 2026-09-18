@@ -4,10 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/db";
 import { ClassroomExerciseFilter } from "@/components/classroom-exercise-filter";
+import { RandomExerciseButton } from "./_components/RandomExerciseButton";
+import { getCurrentUser } from "@/lib/utils/auth";
+import { Star, CheckCircle2 } from "lucide-react";
 
-export default async function ExercicesPage({ params, searchParams }: { params: { id: string }; searchParams?: { course?: string; q?: string } }) {
-  const { id } = (await params) as { id: string };
-  const { course = "", q = "" } = searchParams || {};
+export default async function ExercicesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<{ course?: string; q?: string; status?: string }> }) {
+  const { id } = await params;
+  const { course = "", q = "", status = "" } = (await searchParams) || {};
+
+  const user = await getCurrentUser();
 
   const courses = await prisma.virtualCourse.findMany({
     where: { classroomId: id },
@@ -15,7 +20,7 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
     orderBy: { title: "asc" },
   });
 
-  const exercices = await prisma.virtualClassroomExercise.findMany({
+  const allExercices = await prisma.virtualClassroomExercise.findMany({
     where: {
       classroomId: id,
       ...(course ? { courseId: course } : {}),
@@ -37,6 +42,29 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
       createdAt: true,
       courseId: true,
     },
+  });
+
+  const statuses = user
+    ? await prisma.exerciseStatus.findMany({
+        where: { userId: user.id, exerciseId: { in: allExercices.map((e) => e.id) } },
+      })
+    : [];
+  const statusMap = Object.fromEntries(statuses.map((s) => [s.exerciseId, s]));
+
+  let exercices = allExercices;
+  if (status === "favorites") {
+    exercices = exercices.filter((e) => statusMap[e.id]?.favorite);
+  } else if (status === "unresolved") {
+    exercices = exercices.filter((e) => !statusMap[e.id]?.resolved);
+  } else if (status === "resolved") {
+    exercices = exercices.filter((e) => statusMap[e.id]?.resolved);
+  }
+
+  // Unresolved exercises come first so you don't keep landing on ones you already finished
+  exercices = [...exercices].sort((a, b) => {
+    const aResolved = statusMap[a.id]?.resolved ? 1 : 0;
+    const bResolved = statusMap[b.id]?.resolved ? 1 : 0;
+    return aResolved - bResolved;
   });
 
   const courseMap = Object.fromEntries(courses.map((c) => [c.id, c.title]));
@@ -61,6 +89,42 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
                 exercice{exercices.length > 1 ? "s" : ""} disponible{exercices.length > 1 ? "s" : ""}
               </div>
             </div>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-1.5 overflow-x-auto">
+              {[
+                { key: "", label: "Tous" },
+                { key: "unresolved", label: "Non résolus" },
+                { key: "resolved", label: "Résolus" },
+                { key: "favorites", label: "Favoris" },
+              ].map((tab) => {
+                const params = new URLSearchParams();
+                if (course) params.set("course", course);
+                if (q) params.set("q", q);
+                if (tab.key) params.set("status", tab.key);
+                const href = `/classes-virtuelles/${id}/exercices${params.toString() ? `?${params.toString()}` : ""}`;
+                const isActive = status === tab.key || (!status && tab.key === "");
+                return (
+                  <Link
+                    key={tab.key || "all"}
+                    href={href}
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      isActive
+                        ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-slate-300 dark:hover:bg-zinc-700"
+                    }`}
+                  >
+                    {tab.label}
+                  </Link>
+                );
+              })}
+            </div>
+            {user && (
+              <div className="sm:shrink-0">
+                <RandomExerciseButton classroomId={id} />
+              </div>
+            )}
           </div>
 
           <form method="GET" className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-[1fr,220px,110px]">
@@ -95,11 +159,23 @@ export default async function ExercicesPage({ params, searchParams }: { params: 
               >
                 <CardContent className="p-4 sm:p-5">
                   <div className="mb-4 min-w-0">
-                    {exo.courseId && (
-                      <Badge className="mb-3 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-300">
-                        {courseMap[exo.courseId]}
-                      </Badge>
-                    )}
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      {exo.courseId ? (
+                        <Badge className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-300">
+                          {courseMap[exo.courseId]}
+                        </Badge>
+                      ) : (
+                        <span />
+                      )}
+                      <div className="flex items-center gap-1.5">
+                        {statusMap[exo.id]?.favorite && (
+                          <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                        )}
+                        {statusMap[exo.id]?.resolved && (
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        )}
+                      </div>
+                    </div>
                     <h3 className="line-clamp-2 text-base font-bold text-slate-950 dark:text-white">{exo.title}</h3>
                   </div>
 

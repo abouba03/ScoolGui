@@ -5,14 +5,15 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "ScoolGui",
     short_name: "ScoolGui",
     description: "Plateforme d’apprentissage intelligente et mobile-first.",
-    start_url: "/",
+    start_url: "/scoolgui",
     scope: "/",
     display: "standalone",
+    display_override: ["standalone", "minimal-ui"],
     background_color: "#f8fafc",
-    theme_color: "#0f172a",
+    theme_color: "#0B4C77",
     orientation: "portrait-primary",
     categories: ["education", "productivity"],
-    id: "/",
+    id: "/scoolgui",
     lang: "fr",
     icons: [
       {
@@ -20,6 +21,12 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
+      },
+      {
+        src: "/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
       },
       {
         src: "/icon-256.png",
@@ -37,8 +44,29 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/icon-512.png",
         sizes: "512x512",
         type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
         purpose: "maskable",
+      },
+    ],
+    shortcuts: [
+      {
+        name: "Mes classes virtuelles",
+        short_name: "Classes",
+        url: "/scoolgui/classes-virtuelles",
+        icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+      },
+      {
+        name: "Mentor IA",
+        short_name: "Mentor",
+        url: "/scoolgui/chat",
+        icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
       },
     ],
   };
 }
+

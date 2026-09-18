@@ -49,15 +49,15 @@ export const ClasseNavbar = ({ userId, classroomId, classroomName, notifications
         </div>
 
         <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3">
-          <Link href="/scoolgui/accueil" className="flex items-center rounded-full border border-slate-200/80 bg-white/80 p-1 shadow-sm transition hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900/80">
-            <div className="scale-[0.6]">
+          <Link href={`/classes-virtuelles/${classroomId}/dashboard`} className="flex items-center gap-3 group">
+            <div className="transition-transform duration-300 group-hover:scale-105">
               <Logo />
             </div>
           </Link>
         </div>
 
         <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
-          <VirtualClassNotificationCenter notifications={notifications} />
+          <VirtualClassNotificationCenter classroomId={classroomId} notifications={notifications} />
           <div className="rounded-xl border border-slate-200/80 bg-white/80 p-1 shadow-sm dark:border-zinc-700 dark:bg-zinc-900/80">
             <NavbarRoutes userId={userId} />
           </div>

@@ -24,6 +24,13 @@ const config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        // ScoolGui brand palette (from logo)
+        scoolgui: {
+          navy: "#0B4C77",
+          "navy-dark": "#083A5C",
+          green: "#18A974",
+          "green-dark": "#12875C",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -77,6 +84,15 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        blob: {
+          "0%, 100%": { transform: "translate(0px, 0px) scale(1)" },
+          "33%": { transform: "translate(30px, -40px) scale(1.12)" },
+          "66%": { transform: "translate(-20px, 20px) scale(0.94)" },
+        },
+        floatSlow: {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-10px)" },
+        },
       },
 
       animation: {
@@ -84,6 +100,8 @@ const config = {
         "pulse-slow": "pulse 4s infinite",
         "accordion-down": "accordionDown 0.2s ease-out",
         "accordion-up": "accordionUp 0.2s ease-out",
+        blob: "blob 12s infinite ease-in-out",
+        "float-slow": "floatSlow 5s ease-in-out infinite",
       },
     },
   },

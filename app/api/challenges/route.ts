@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getChallengesForClass } from "@/lib/actions/challenge";
+import { createClassroomNotification } from "@/lib/actions/notifications";
 
 export async function POST(req: Request) {
   const { title, description, reward, classroomId, expiresAt, questions } = await req.json();
@@ -22,6 +23,15 @@ export async function POST(req: Request) {
         })),
       },
     },
+  });
+
+  await createClassroomNotification({
+    classroomId,
+    type: "challenge",
+    title: "Nouveau défi disponible",
+    description: `Le défi « ${title} » est maintenant actif dans votre classe.`,
+    link: `/classes-virtuelles/${classroomId}/challenges/${challenge.id}`,
+    entityId: challenge.id,
   });
 
   return NextResponse.json(challenge);

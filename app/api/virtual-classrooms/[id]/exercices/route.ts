@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/utils/auth";
 import { Role } from "@/lib/types";
+import { createClassroomNotification } from "@/lib/actions/notifications";
 
 // GET: Liste des exercices d'une classe virtuelle
 export async function GET(
@@ -67,6 +68,15 @@ export async function POST(
         classroomId: params.id,
         courseId: courseId || null, // <-- Ajoute ici
       },
+    });
+
+    await createClassroomNotification({
+      classroomId: params.id,
+      type: "exercise",
+      title: "Nouvel exercice disponible",
+      description: `L'exercice « ${title} » vient d'être ajouté à votre classe.`,
+      link: `/classes-virtuelles/${params.id}/exercices/${exercise.id}`,
+      entityId: exercise.id,
     });
 
     return NextResponse.json(exercise, { status: 201 });

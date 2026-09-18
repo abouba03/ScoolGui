@@ -147,21 +147,35 @@ export default function ChallengeSolvePage({ params }: PageProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
-    const formData = new FormData();
-    formData.append("challengeId", challengeId);
-    formData.append("classroomId", classroomId);
-    Object.entries(answers).forEach(([qid, value]) => {
-      formData.append(`question_${qid}`, value);
-    });
-    const res = await fetch(
-      `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}/submit`,
-      { method: "POST", body: formData }
-    );
-    if (res.redirected) {
-      router.push(res.url);
-    } else {
+    try {
+      const formData = new FormData();
+      formData.append("challengeId", challengeId);
+      formData.append("classroomId", classroomId);
+      Object.entries(answers).forEach(([qid, value]) => {
+        formData.append(`question_${qid}`, value);
+      });
+      const res = await fetch(
+        `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}/submit`,
+        { method: "POST", body: formData }
+      );
+      const data = await res.json().catch(() => null);
+
+      if (res.ok && data?.redirectTo) {
+        router.push(data.redirectTo);
+        return;
+      }
+
+      if (res.status === 409) {
+        router.push(`/classes-virtuelles/${classroomId}/challenges/${challengeId}/resultat`);
+        return;
+      }
+
+      alert(data?.error || "Erreur lors de la soumission.");
+    } catch (error) {
+      console.error("Erreur lors de la soumission du challenge:", error);
+      alert("Erreur réseau lors de la soumission.");
+    } finally {
       setSubmitting(false);
-      alert("Erreur lors de la soumission.");
     }
   }
 

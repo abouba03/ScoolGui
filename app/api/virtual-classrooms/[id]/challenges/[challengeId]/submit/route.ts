@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/utils/auth";
+import { gradeTextAnswer } from "@/lib/actions/grade-text-answer";
 
 export async function POST(req: Request, { params }: { params: { id: string; challengeId: string } }) {
   const classroomId = params.id;
   const challengeId = params.challengeId;
   const user = await getCurrentUser();
   if (!user) {
-    // Remplace "/login" par une URL absolue si besoin
-    return NextResponse.redirect(new URL("/login", req.url));
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
   const formData = await req.formData();
@@ -30,13 +30,31 @@ export async function POST(req: Request, { params }: { params: { id: string; cha
     return NextResponse.json({ error: "Challenge introuvable" }, { status: 404 });
   }
 
+  const existingAttempt = await prisma.challengeAttempt.findFirst({
+    where: { challengeId, userId: user.id },
+    select: { id: true },
+  });
+
+  if (existingAttempt) {
+    return NextResponse.json({ error: "Vous avez déjà tenté ce défi." }, { status: 409 });
+  }
+
+  // Every question must be answered before a submission is accepted
+  const unanswered = challenge.questions.filter((q) => !answers[q.id]?.trim());
+  if (unanswered.length > 0) {
+    return NextResponse.json(
+      { error: "Merci de répondre à toutes les questions avant de valider." },
+      { status: 400 }
+    );
+  }
+
   let score = 0;
   const answerRecords = [];
   for (const q of challenge.questions) {
     const userAnswer = answers[q.id];
     let correct = false;
     if (q.type === "texte") {
-      correct = userAnswer?.trim().toLowerCase() === q.answer?.trim().toLowerCase();
+      correct = await gradeTextAnswer(q.text, q.answer, userAnswer);
     } else {
       correct = userAnswer === q.answer;
     }
@@ -44,6 +62,7 @@ export async function POST(req: Request, { params }: { params: { id: string; cha
     answerRecords.push({
       questionId: q.id,
       answer: userAnswer ?? "",
+      isCorrect: correct,
     });
   }
 
@@ -58,10 +77,8 @@ export async function POST(req: Request, { params }: { params: { id: string; cha
     },
   });
 
-  // Correction ici : URL absolue
-  const resultUrl = new URL(
-    `/classes-virtuelles/${classroomId}/challenges/${challengeId}/resultat`,
-    req.url
-  );
-  return NextResponse.redirect(resultUrl);
+  return NextResponse.json({
+    success: true,
+    redirectTo: `/classes-virtuelles/${classroomId}/challenges/${challengeId}/resultat`,
+  });
 }

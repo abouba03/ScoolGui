@@ -6,7 +6,6 @@ const config: CapacitorConfig = {
   appId: 'com.scoolgui.app',
   appName: 'ScoolGui',
   webDir: 'public',
-  bundledWebRuntime: false,
   server: {
     url: appWebUrl,
     cleartext: false,

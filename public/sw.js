@@ -1,6 +1,6 @@
-const CACHE_NAME = "scoolgui-v2";
+const CACHE_NAME = "scoolgui-v3";
 const APP_SHELL = [
-  "/",
+  "/scoolgui",
   "/favicon.png",
   "/logo.png",
   "/logo.svg",
@@ -61,7 +61,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => {
           if (event.request.mode === "navigate") {
-            return caches.match("/");
+            return caches.match("/scoolgui").then((cached) => cached || caches.match("/"));
           }
           return caches.match("/favicon.png");
         });

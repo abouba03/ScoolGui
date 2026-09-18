@@ -1,13 +1,8 @@
 import { Metadata } from "next";
 import { Faq } from "./_components/Faq";
 import { Footer } from "./_components/Footer";
-import { Hero } from "./_components/Hero";
+import { LandingExperience } from "./_components/LandingExperience";
 import { Navbar } from "./_components/Navbar";
-import { Pricing } from "./_components/Pricing";
-import { StatsAndCommunity } from "./_components/StatsAndPartners";
-import { Testimonials } from "./_components/Testimonials";
-import { VirtualClassFeatures } from "./_components/VirtualClassFeatures";
-import { WhyChooseUs } from "./_components/WhyChooseUs";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.scoolgui.com"),
@@ -78,12 +73,7 @@ export default function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Navbar />
-      <Hero />
-      <VirtualClassFeatures />
-      <WhyChooseUs />
-      <StatsAndCommunity />
-      <Testimonials />
-      <Pricing />
+      <LandingExperience />
       <Faq />
       <Footer />
     </>

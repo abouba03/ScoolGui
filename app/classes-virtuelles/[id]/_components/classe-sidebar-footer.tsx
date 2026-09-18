@@ -17,7 +17,7 @@ export default function ClasseSidebarFooter() {
 
   const onConfirmQuit = () => {
     setOpen(false);
-    router.push('/scoolgui/accueil');
+    router.push('/scoolgui');
   }
 
   return (

@@ -43,15 +43,20 @@ export const metadata: Metadata = {
   icons: {
     icon: "/icon-192.png",
     shortcut: "/icon-192.png",
-    apple: "/icon-192.png",
+    apple: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
   },
 };
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
-  themeColor: "#0f172a",
+  themeColor: "#0B4C77",
   colorScheme: "light",
 };
 
@@ -67,8 +72,11 @@ export default function RootLayout({
       <html lang="fr">
         <head>
           <meta name="apple-mobile-web-app-capable" content="yes" />
-          <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+          <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
           <meta name="apple-mobile-web-app-title" content="ScoolGui" />
+          <meta name="mobile-web-app-capable" content="yes" />
+          <link rel="apple-touch-icon" href="/icon-192.png" />
+          <link rel="apple-touch-startup-image" href="/icon-512.png" />
         </head>
         <body className={inter.className}>
           <ThemeProvider
