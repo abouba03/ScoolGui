@@ -29,7 +29,12 @@ model User {
   BotPayment_BotPayment_userIdToUser      BotPayment[]                @relation("BotPayment_userIdToUser")
   BotPayment_BotPayment_validatedByToUser BotPayment[]                @relation("BotPayment_validatedByToUser")
   ChallengeAttempt                        ChallengeAttempt[]
+  ChallengeSession                        ChallengeSession[]
   comments                                Comment[]
+  exerciseComments                       ExerciseComment[]
+  exerciseCommentLikes                   ExerciseCommentLike[]
+  studyPlans                             StudyPlan[]
+  mentorReminders                        MentorReminder[]
   courses                                 Course[]
   CourseProgress                          CourseProgress[]
   reponses                                EvaluationReponse[]
@@ -398,14 +403,16 @@ model EvaluationReponse {
 }
 
 model ChatConversation {
-  id        String        @id @default(uuid())
-  clerkId   String
-  title     String
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-  messages  ChatMessage[]
+  id                 String            @id @default(uuid())
+  clerkId            String
+  title              String
+  virtualClassroomId String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  messages           ChatMessage[]
+  VirtualClassroom   VirtualClassroom? @relation(fields: [virtualClassroomId], references: [id], onDelete: Cascade)
 
-  @@index([clerkId])
+  @@index([clerkId, virtualClassroomId, updatedAt])
 }
 
 model ChatMessage {
@@ -413,10 +420,72 @@ model ChatMessage {
   conversationId     String
   role               String
   content            String
+  metadata           Json?
   createdAt          DateTime          @default(now())
   virtualClassroomId String?
   conversation       ChatConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   VirtualClassroom   VirtualClassroom? @relation(fields: [virtualClassroomId], references: [id])
+}
+
+model StudyPlan {
+  id                 String          @id @default(uuid())
+  userId             String
+  classroomId        String
+  title              String
+  summary            String          @db.Text
+  weeklyReport       String?         @db.Text
+  startDate          DateTime        @default(now())
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classroom          VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  tasks              StudyPlanTask[]
+
+  @@index([userId, classroomId, createdAt])
+}
+
+model StudyPlanTask {
+  id            String    @id @default(uuid())
+  planId        String
+  dayOffset     Int
+  position      Int
+  type          String
+  title         String
+  instructions  String    @db.Text
+  minutes       Int       @default(25)
+  resourceId    String?
+  resourceTitle String?
+  resourceHref  String?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  plan          StudyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  reminders     MentorReminder[]
+
+  @@unique([planId, dayOffset, position])
+  @@index([planId, dayOffset])
+}
+
+model MentorReminder {
+  id                 String            @id @default(uuid())
+  userId             String
+  classroomId        String
+  studyPlanTaskId    String?
+  title              String
+  description        String?
+  remindAt           DateTime
+  link               String
+  seenAt             DateTime?
+  deliveredAt        DateTime?
+  completedAt        DateTime?
+  dismissedAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classroom          VirtualClassroom  @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  task               StudyPlanTask?    @relation(fields: [studyPlanTaskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, classroomId, remindAt])
+  @@index([userId, remindAt, deliveredAt])
 }
 
 model Announcement {
@@ -509,6 +578,9 @@ model VirtualClassroom {
   BotPayment                 BotPayment[]
   ChatMessage                ChatMessage[]
   VirtualChatMessage         VirtualChatMessage[]
+  ChatConversation           ChatConversation[]
+  StudyPlans                 StudyPlan[]
+  MentorReminders             MentorReminder[]
   User                       User?                        @relation(fields: [adminId], references: [id])
   VirtualClassroomEnrollment VirtualClassroomEnrollment[]
   VirtualClassroomExercise   VirtualClassroomExercise[]
@@ -604,6 +676,7 @@ model VirtualClassroomExercise {
   VirtualClassroom VirtualClassroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   VirtualCourse    VirtualCourse?   @relation(fields: [courseId], references: [id])
   ExerciseStatus   ExerciseStatus[]
+  comments         ExerciseComment[]
 }
 
 model ExerciseStatus {
@@ -619,6 +692,36 @@ model ExerciseStatus {
 
   @@unique([userId, exerciseId])
   @@index([userId])
+}
+
+model ExerciseComment {
+  id         String                @id @default(cuid())
+  content    String
+  userId     String
+  exerciseId String
+  parentId   String?
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise   VirtualClassroomExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  parent     ExerciseComment?      @relation("ExerciseCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    ExerciseComment[]     @relation("ExerciseCommentReplies")
+  likes      ExerciseCommentLike[]
+
+  @@index([exerciseId, createdAt])
+  @@index([parentId])
+}
+
+model ExerciseCommentLike {
+  id        String          @id @default(cuid())
+  userId    String
+  commentId String
+  createdAt DateTime        @default(now())
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   ExerciseComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId])
+  @@index([commentId])
 }
 
 model VirtualCourseChapter {
@@ -692,6 +795,7 @@ model Challenge {
   updatedAt   DateTime            @updatedAt
   expiresAt   DateTime?
   attempts    ChallengeAttempt[]  @relation("ChallengeAttempts")
+  sessions    ChallengeSession[]
   questions   ChallengeQuestion[]
 }
 
@@ -717,14 +821,29 @@ model ChallengeUserProgress {
 }
 
 model ChallengeAttempt {
-  id          String            @id @default(uuid())
+  id            String            @id @default(uuid())
+  userId        String
+  challengeId   String
+  score         Int
+  points        Int               @default(0)
+  accuracyBonus Int               @default(0)
+  timeBonus     Int               @default(0)
+  createdAt     DateTime          @default(now())
+  answers       ChallengeAnswer[]
+  challenge     Challenge         @relation("ChallengeAttempts", fields: [challengeId], references: [id])
+  user          User              @relation(fields: [userId], references: [id])
+}
+
+model ChallengeSession {
+  id          String    @id @default(uuid())
   userId      String
   challengeId String
-  score       Int
-  createdAt   DateTime          @default(now())
-  answers     ChallengeAnswer[]
-  challenge   Challenge         @relation("ChallengeAttempts", fields: [challengeId], references: [id])
-  user        User              @relation(fields: [userId], references: [id])
+  startedAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, challengeId])
+  @@index([challengeId])
 }
 
 model ChallengeAnswer {

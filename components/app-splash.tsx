@@ -3,13 +3,12 @@
 import * as React from "react";
 
 export function AppSplash() {
-  // rendered only after mount to avoid hydration mismatches from browser extensions
   const [mounted, setMounted] = React.useState(false);
   const [isVisible, setIsVisible] = React.useState(true);
 
   React.useEffect(() => {
     setMounted(true);
-    const timer = window.setTimeout(() => setIsVisible(false), 1000);
+    const timer = window.setTimeout(() => setIsVisible(false), 1500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -17,16 +16,22 @@ export function AppSplash() {
 
   return (
     <div className="app-splash" aria-live="polite" aria-label="Chargement de ScoolGui" suppressHydrationWarning>
-      <div className="app-splash__center">
-        <div className="app-splash__logo-ring">
-          <img
-            src="/icon-512.png"
-            alt="ScoolGui"
-            className="app-splash__logo"
-          />
+      <div className="app-splash__content">
+        <div className="app-splash__logo-wrap" aria-label="ScoolGui">
+          <img src="/favicon.png" alt="ScoolGui" className="app-splash__logo" />
         </div>
+
         <div className="app-splash__brand" aria-label="ScoolGui">
-          ScoolGui
+          <span>Scool</span>
+          <span className="app-splash__brand-accent">Gui</span>
+        </div>
+
+        <p className="app-splash__subtitle">Votre espace d’apprentissage</p>
+
+        <div className="app-splash__loader" aria-hidden="true">
+          <span />
+          <span />
+          <span />
         </div>
       </div>
     </div>

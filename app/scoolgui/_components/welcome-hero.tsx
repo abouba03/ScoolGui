@@ -46,7 +46,7 @@ export const WelcomeHero = ({ firstName, lastName, imageUrl, email }: WelcomeHer
             variant="outline"
             className="mt-3 gap-1.5 border-scoolgui-navy/20 bg-scoolgui-navy/5 text-scoolgui-navy"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            {/* <Sparkles className="h-3.5 w-3.5" /> */}
             Espace élève
           </Badge>
 
@@ -74,7 +74,6 @@ export const WelcomeHero = ({ firstName, lastName, imageUrl, email }: WelcomeHer
                 size="lg"
                 className="w-full rounded-full bg-gradient-to-r from-scoolgui-navy to-scoolgui-green px-8 shadow-lg shadow-scoolgui-navy/25 transition-transform hover:scale-[1.02] hover:from-scoolgui-navy-dark hover:to-scoolgui-green-dark sm:w-auto"
               >
-                <Trophy className="mr-2 h-4 w-4" />
                 Commencer à explorer les cours
               </Button>
             </Link>

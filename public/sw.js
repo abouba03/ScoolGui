@@ -1,10 +1,15 @@
-const CACHE_NAME = "scoolgui-v3";
+const CACHE_NAME = "scoolgui-v4";
 const APP_SHELL = [
+  "/",
   "/scoolgui",
   "/favicon.png",
   "/logo.png",
   "/logo.svg",
   "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-256.png",
+  "/icon-384.png",
+  "/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -61,9 +66,22 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => {
           if (event.request.mode === "navigate") {
-            return caches.match("/scoolgui").then((cached) => cached || caches.match("/"));
+            const fallbackUrl = requestUrl.pathname.startsWith("/scoolgui") ? "/scoolgui" : "/";
+            return caches.match(fallbackUrl).then((cached) => cached || caches.match("/scoolgui") || caches.match("/"));
           }
           return caches.match("/favicon.png");
+        });
+
+        self.addEventListener("notificationclick", (event) => {
+          event.notification.close();
+          const targetUrl = new URL(event.notification.data?.url || "/", self.location.origin).href;
+          event.waitUntil(
+            self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+              const existingClient = clients.find((client) => client.url === targetUrl);
+              if (existingClient) return existingClient.focus();
+              return self.clients.openWindow(targetUrl);
+            })
+          );
         });
     })
   );

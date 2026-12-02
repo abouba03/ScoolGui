@@ -108,7 +108,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
     },
     select: {
       challengeId: true,
-      score: true,
+      points: true,
     },
   });
 
@@ -138,7 +138,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
   const studentStats = students.map((student) => {
     const userAttempts = allAttempts.filter(a => a.userId === student.studentId);
-    const score = userAttempts.reduce((sum, a) => sum + a.score, 0);
+    const score = userAttempts.reduce((sum, a) => sum + a.points, 0);
     const progress = challenges.length > 0 ? Math.round((userAttempts.length / challenges.length) * 100) : 0;
     const challengesCompleted = userAttempts.length;
     return {
@@ -199,7 +199,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                 Position actuelle : {myPosition > 0 ? `${myPosition}${myPosition === 1 ? "er" : "ème"}` : "Non classé"}
               </Badge>
               <Badge className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
-                Score total : {myStats ? myStats.score * 3 : 0} pts
+                Score total : {myStats?.score ?? 0} pts
               </Badge>
               <Badge className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
                 Challenges faits : {myStats?.challengesCompleted ?? 0}
@@ -330,7 +330,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                       <CardContent className="mt-auto flex flex-col gap-3 pb-5">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge className="border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-                            Score : {(userAttempt?.score ? userAttempt.score * 3 : 0)} pts
+                            Score : {userAttempt?.points ?? 0} pts
                           </Badge>
                           <Badge className="border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-200">
                             Récompense : {challenge.reward ?? "?"}
@@ -441,7 +441,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
                     <div className="ml-auto min-w-[66px] shrink-0 text-right">
                       <div className="text-[8px] font-bold uppercase tracking-[0.18em] text-slate-500">Pts</div>
-                      <div className="text-lg font-black leading-none text-slate-800">{student.score * 3}</div>
+                      <div className="text-lg font-black leading-none text-slate-800">{student.score}</div>
                     </div>
                   </div>
                 );
@@ -459,7 +459,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                     </div>
                     <div className="ml-auto min-w-[60px] text-right">
                       <div className="text-[8px] font-bold uppercase tracking-[0.18em] text-slate-500">Pts</div>
-                      <div className="text-base font-black leading-none text-slate-800">{myStats ? myStats.score * 3 : 0}</div>
+                      <div className="text-base font-black leading-none text-slate-800">{myStats?.score ?? 0}</div>
                     </div>
                   </div>
                 </div>

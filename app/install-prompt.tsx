@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Download, X } from "lucide-react";
+import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +18,17 @@ export function InstallPrompt() {
     const isStandalone =
       window.matchMedia?.("(display-mode: standalone)").matches ||
       (window.navigator as any).standalone === true;
-    if (isStandalone) return;
+
+    if (isStandalone) {
+      setIsVisible(false);
+      setDeferredPrompt(null);
+      return;
+    }
+
+    const handleAppInstalled = () => {
+      setIsVisible(false);
+      setDeferredPrompt(null);
+    };
 
     const handler = (event: Event) => {
       event.preventDefault();
@@ -27,9 +37,11 @@ export function InstallPrompt() {
     };
 
     window.addEventListener("beforeinstallprompt", handler);
+    window.addEventListener("appinstalled", handleAppInstalled);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", handleAppInstalled);
     };
   }, []);
 
@@ -59,15 +71,6 @@ export function InstallPrompt() {
       <div className="flex items-center gap-2">
         <Button size="sm" onClick={handleInstall} className="rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
           Installer
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setIsVisible(false)}
-          className="h-9 w-9 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-zinc-800"
-          aria-label="Fermer le message d’installation"
-        >
-          <X className="h-4 w-4" />
         </Button>
       </div>
     </div>

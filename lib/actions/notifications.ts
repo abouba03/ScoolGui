@@ -48,16 +48,36 @@ export async function getClassroomNotificationsForUser(
   userId: string,
   limit = 15
 ): Promise<NotificationItem[]> {
-  const notifications = await prisma.notification.findMany({
-    where: { classroomId },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    include: {
-      reads: { where: { userId }, select: { id: true } },
-    },
-  });
+  const [notifications, reminders] = await Promise.all([
+    prisma.notification.findMany({
+      where: { classroomId },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      include: {
+        reads: { where: { userId }, select: { id: true } },
+      },
+    }),
+    prisma.mentorReminder.findMany({
+      where: {
+        classroomId,
+        userId,
+        completedAt: null,
+        dismissedAt: null,
+      },
+      orderBy: [{ seenAt: "asc" }, { remindAt: "asc" }],
+      take: 10,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        remindAt: true,
+        link: true,
+        seenAt: true,
+      },
+    }),
+  ]);
 
-  return notifications.map((notification) => ({
+  const classroomItems = notifications.map((notification) => ({
     id: notification.id,
     title: notification.title,
     description: notification.description,
@@ -66,6 +86,35 @@ export async function getClassroomNotificationsForUser(
     kind: kindByType[notification.type] ?? "info",
     link: notification.link,
   }));
+
+  const reminderItems: NotificationItem[] = reminders.map((reminder) => {
+    const differenceMinutes = Math.round((reminder.remindAt.getTime() - Date.now()) / 60000);
+    const time = differenceMinutes < 0
+      ? "À faire maintenant"
+      : differenceMinutes < 60
+        ? `Dans ${Math.max(1, differenceMinutes)} min`
+        : differenceMinutes < 24 * 60
+          ? `Dans ${Math.floor(differenceMinutes / 60)} h`
+          : reminder.remindAt.toLocaleDateString("fr-FR", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+
+    return {
+      id: `mentor-reminder-${reminder.id}`,
+      reminderId: reminder.id,
+      title: reminder.title,
+      description: reminder.description ?? "Rappel de votre plan d’étude.",
+      time,
+      read: Boolean(reminder.seenAt),
+      kind: "warning",
+      link: reminder.link,
+    };
+  });
+
+  return [...reminderItems, ...classroomItems].slice(0, limit + reminderItems.length);
 }
 
 export async function markNotificationAsRead(notificationId: string, userId: string) {
@@ -91,4 +140,9 @@ export async function markAllNotificationsAsRead(classroomId: string, userId: st
       })
     )
   );
+
+  await prisma.mentorReminder.updateMany({
+    where: { classroomId, userId, seenAt: null },
+    data: { seenAt: new Date() },
+  });
 }

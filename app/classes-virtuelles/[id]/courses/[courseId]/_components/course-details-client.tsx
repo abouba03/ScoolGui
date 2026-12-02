@@ -61,12 +61,8 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
 
   const progressObj = courseProgress?.progress ?? {};
 
-  // Uniquement le quiz réussi du chapitre précédent déverrouille le suivant
-  const chapterUnlockStatus = course.chapters.map((chapter: any, idx: number) => {
-    if (idx === 0) return true;
-    const prevChapter = course.chapters[idx - 1];
-    return !!progressObj[prevChapter.id];
-  });
+  // Les lecons sont accessibles librement; seuls les quiz valides comptent dans la progression.
+  const chapterUnlockStatus = course.chapters.map(() => true);
 
   // Ne marque plus le chapitre comme complété ici (regarder vidéo/slides ne débloque rien)
   const handleChapterCompleted = () => {
@@ -74,7 +70,7 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
     router.refresh();
   };
 
-  // Quand le quiz est réussi, on marque le chapitre comme complété (déverrouille le suivant)
+  // Un quiz réussi valide uniquement le chapitre concerné et sa progression.
   async function handleQuizSuccess(chapterId: string) {
     await fetch(`/api/virtual-progress/chapter/${chapterId}`, {
       method: "PUT",
@@ -149,6 +145,9 @@ export default function CourseDetailsClient({ course, resources, courseProgress,
                       {plainDesc.slice(0, 170)}{plainDesc.length > 170 ? "..." : ""}
                     </p>
                   )}
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Toutes les leçons sont accessibles. Un quiz réussi valide chaque chapitre.
+                  </p>
                 </div>
 
                 <div className="rounded-[22px] border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-white p-3 shadow-sm dark:border-emerald-900/50 dark:from-emerald-950/40 dark:via-zinc-900 dark:to-zinc-900">

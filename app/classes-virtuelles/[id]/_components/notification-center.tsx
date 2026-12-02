@@ -30,6 +30,7 @@ export interface NotificationItem {
   read: boolean;
   kind: "info" | "success" | "warning";
   link?: string;
+  reminderId?: string;
 }
 
 const kindStyles = {
@@ -60,7 +61,7 @@ export function VirtualClassNotificationCenter({
 
   const unreadCount = notifications.filter((notification) => !notification.read).length;
 
-  const markAsRead = (id: string) => {
+  const markAsRead = (id: string, reminderId?: string) => {
     // Once read, a notification stays read: no toggling back to unread
     setNotifications((current) =>
       current.map((notification) =>
@@ -68,15 +69,35 @@ export function VirtualClassNotificationCenter({
       )
     );
 
-    fetch(`/api/virtual-classrooms/${classroomId}/notifications`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ notificationId: id }),
-    }).catch(() => {});
+    const request = reminderId
+      ? fetch(`/api/virtual-classrooms/${classroomId}/mentor/reminders/${reminderId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "seen" }),
+        })
+      : fetch(`/api/virtual-classrooms/${classroomId}/notifications`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ notificationId: id }),
+        });
+
+    void request.then((response) => {
+      if (!response.ok) throw new Error("La notification n’a pas pu être mise à jour.");
+    }).catch(() => {
+      setNotifications((current) =>
+        current.map((notification) =>
+          notification.id === id ? { ...notification, read: false } : notification
+        )
+      );
+      toast({
+        title: "Mise à jour impossible",
+        description: "La notification n’a pas pu être marquée comme lue.",
+      });
+    });
   };
 
   const handleOpenNotification = (notification: NotificationItem) => {
-    markAsRead(notification.id);
+    markAsRead(notification.id, notification.reminderId);
     if (notification.link) {
       router.push(notification.link);
     }
@@ -85,11 +106,18 @@ export function VirtualClassNotificationCenter({
   const markAllAsRead = () => {
     setNotifications((current) => current.map((notification) => ({ ...notification, read: true })));
 
-    fetch(`/api/virtual-classrooms/${classroomId}/notifications`, {
+    void fetch(`/api/virtual-classrooms/${classroomId}/notifications`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ all: true }),
-    }).catch(() => {});
+    }).then((response) => {
+      if (!response.ok) throw new Error("Les notifications n’ont pas pu être mises à jour.");
+    }).catch(() => {
+      toast({
+        title: "Mise à jour impossible",
+        description: "Les notifications n’ont pas pu être marquées comme lues.",
+      });
+    });
 
     toast({
       title: "Notifications mises à jour",
@@ -98,6 +126,51 @@ export function VirtualClassNotificationCenter({
       icon: <CheckCheck className="h-4 w-4" />,
     });
   };
+
+  React.useEffect(() => {
+    const refreshMentorReminders = async () => {
+      try {
+        const response = await fetch(`/api/virtual-classrooms/${classroomId}/mentor/reminders`);
+        if (!response.ok) return;
+        const data = await response.json();
+        const reminderNotifications: NotificationItem[] = data.reminders.map((reminder: {
+          id: string;
+          title: string;
+          description: string | null;
+          remindAt: string;
+          link: string;
+          seenAt: string | null;
+        }) => ({
+          id: `mentor-reminder-${reminder.id}`,
+          reminderId: reminder.id,
+          title: reminder.title,
+          description: reminder.description || "Rappel de votre plan d’étude.",
+          time: new Date(reminder.remindAt).toLocaleString("fr-FR", {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          read: Boolean(reminder.seenAt),
+          kind: "warning",
+          link: reminder.link,
+        }));
+        setNotifications((current) => [
+          ...reminderNotifications,
+          ...current.filter((notification) => !notification.reminderId),
+        ]);
+      } catch {
+        toast({
+          title: "Rappels indisponibles",
+          description: "Impossible de rafraîchir les rappels pour le moment.",
+        });
+      }
+    };
+
+    void refreshMentorReminders();
+    const intervalId = window.setInterval(() => void refreshMentorReminders(), 60_000);
+    return () => window.clearInterval(intervalId);
+  }, [classroomId]);
 
   return (
     <DropdownMenu>

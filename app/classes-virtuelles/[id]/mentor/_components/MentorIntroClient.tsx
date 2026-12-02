@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import MentorChatModal from './MentorChatModal';
-import { BookOpen, Clock, Zap, Users } from 'lucide-react';
+import { BookOpen, Clock, Loader2, Plus, Zap } from 'lucide-react';
 
 type UserProfile = {
   id: string;
@@ -15,13 +16,30 @@ type UserProfile = {
 };
 
 export default function MentorIntroClient({ user, classroomId }: { user: UserProfile | null, classroomId?: string }) {
-  const [open, setOpen] = useState(false);
+  const [creatingConversation, setCreatingConversation] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null)
   const [loadingProgress, setLoadingProgress] = useState(false)
   const [classroomName, setClassroomName] = useState<string | null>(null)
   const [loadingClassroomName, setLoadingClassroomName] = useState(false)
+  const router = useRouter();
 
   const name = user?.firstName ? `${user.firstName}${user?.lastName ? ' ' + user.lastName : ''}` : (user?.email ?? 'Étudiant');
+
+  const startConversation = async () => {
+    if (!classroomId || creatingConversation) return;
+    setCreatingConversation(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/virtual-classrooms/${classroomId}/mentor/conversations`, { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Impossible de créer une discussion.');
+      router.push(`/classes-virtuelles/${classroomId}/mentor/discussions/${data.conversation.id}`);
+    } catch (conversationError) {
+      setError(conversationError instanceof Error ? conversationError.message : 'Impossible de créer une discussion.');
+      setCreatingConversation(false);
+    }
+  };
 
   // fetch progression from the insights API
   React.useEffect(() => {
@@ -74,17 +92,22 @@ export default function MentorIntroClient({ user, classroomId }: { user: UserPro
   }, [classroomId])
 
   return (
-    <div>
+    <div data-mentor-landing>
       <div className="grid gap-8 lg:grid-cols-12 items-center">
         <div className="lg:col-span-7">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight">Mentor IA — Ton assistant de révision intelligent</h1>
           <p className="mt-4 text-sm sm:text-base text-muted-foreground max-w-2xl">Bonjour <span className="font-semibold text-primary">{name}</span> — le Mentor IA t'aide à progresser sur ScoolGui avec un plan personnalisé, des quiz ciblés et des explications pas-à-pas. Rapide, fiable et adapté à ton rythme.</p>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button size="lg" onClick={() => setOpen(true)} className="inline-flex items-center gap-3 bg-primary text-white">Ouvrir le chat Mentor IA</Button>
+            <Button size="lg" onClick={() => void startConversation()} disabled={creatingConversation} className="inline-flex items-center gap-3 bg-primary text-white">
+              {creatingConversation ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {creatingConversation ? 'Ouverture…' : 'Ouvrir le chat Mentor IA'}
+            </Button>
             <a href="#how-it-works" className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm bg-white/90 border border-primary/10 text-primary">Découvrir comment il aide</a>
             <a href="#features" className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm bg-transparent border border-muted/10 text-muted-foreground">Voir les fonctionnalités</a>
           </div>
+
+          {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
 
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <StatCard icon={<BookOpen className="w-5 h-5" />} title="Plan personnalisé" desc="Séances courtes & quiz" />
@@ -122,8 +145,12 @@ export default function MentorIntroClient({ user, classroomId }: { user: UserPro
               <div className="w-full mt-4 text-sm text-muted-foreground">Demande au Mentor un plan personnalisé, des quiz ciblés ou une explication détaillée d'un concept.</div>
 
               <div className="w-full mt-4 flex gap-3">
-                <Button onClick={() => setOpen(true)} className="flex-1 bg-primary text-white">Discuter maintenant</Button>
-                <button className="px-3 py-2 rounded-md border border-primary/10 text-sm text-primary bg-white/90">Télécharger plan</button>
+                <Button onClick={() => void startConversation()} disabled={creatingConversation} className="flex-1 bg-primary text-white">
+                  {creatingConversation ? 'Ouverture…' : 'Discuter maintenant'}
+                </Button>
+                <Button asChild variant="outline" className="px-3">
+                  <Link href={`/classes-virtuelles/${classroomId}/mentor/plan`}>Mon plan</Link>
+                </Button>
               </div>
             </div>
           </Card>
@@ -136,12 +163,6 @@ export default function MentorIntroClient({ user, classroomId }: { user: UserPro
         </div>
       </div>
 
-      <MentorChatModal
-        open={open}
-        onOpenChange={setOpen}
-        user={user ? { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email } : null}
-        classId={classroomId}
-      />
     </div>
   )
 }

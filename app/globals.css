@@ -76,6 +76,18 @@ body {
   height: 100%;
 }
 
+main:has([data-mentor-landing]) > div {
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+}
+
+@media (min-width: 768px) {
+  main:has([data-mentor-landing]) {
+    padding-bottom: 0;
+  }
+}
+
 body {
   background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
 }
@@ -86,50 +98,120 @@ body {
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8fbff 0%, #edf7ff 100%);
   transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 
-.app-splash__center {
+.app-splash::before,
+.app-splash::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(12px);
+  opacity: 0.8;
+}
+
+.app-splash::before {
+  width: 420px;
+  height: 420px;
+  right: -110px;
+  top: -80px;
+  background: rgba(28, 197, 165, 0.16);
+}
+
+.app-splash::after {
+  width: 500px;
+  height: 500px;
+  left: -160px;
+  bottom: -180px;
+  background: rgba(10, 74, 123, 0.12);
+}
+
+.app-splash__content {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
-  animation: splash-appear 0.55s ease-out;
+  text-align: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem;
+  animation: splash-appear 800ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.app-splash__logo-ring {
+.app-splash__logo-wrap {
   display: grid;
   place-items: center;
-  width: 110px;
-  height: 110px;
-  border-radius: 28px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.06), rgba(59, 130, 246, 0.12));
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+  width: min(30vw, 220px);
+  min-width: 150px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .app-splash__logo {
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
-  object-fit: cover;
+  width: 100%;
+  max-width: 250px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 30px rgba(10, 74, 123, 0.12));
+  animation: logo-float 2200ms ease-in-out infinite;
 }
 
 .app-splash__brand {
-  color: #0f172a;
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  opacity: 0.86;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.06em;
+  font-weight: 900;
+  letter-spacing: -0.07em;
+  line-height: 0.9;
+  font-size: clamp(3.3rem, 8vw, 8rem);
+  color: #0a4a7b;
+  text-shadow: 0 10px 20px rgba(10, 74, 123, 0.08);
+  animation: brand-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+.app-splash__brand-accent {
+  color: #1cc5a5;
+}
+
+.app-splash__subtitle {
+  margin: 0;
+  font-size: clamp(1.1rem, 2vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: #0f172a;
+  opacity: 0.9;
+  animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.app-splash__loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 0.5rem;
+  animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.app-splash__loader span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0a4a7b, #1cc5a5);
+  box-shadow: 0 8px 18px rgba(10, 74, 123, 0.16);
+  animation: pulse-dot 1200ms ease-in-out infinite;
+}
+
+.app-splash__loader span:nth-child(2) { animation-delay: 0.16s; }
+.app-splash__loader span:nth-child(3) { animation-delay: 0.32s; }
 
 @keyframes splash-appear {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(18px) scale(0.98);
   }
   100% {
     opacity: 1;
@@ -137,21 +219,60 @@ body {
   }
 }
 
+@keyframes brand-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes logo-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 80%, 100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
 @media (max-width: 640px) {
-  .app-splash__logo-ring {
-    width: 94px;
-    height: 94px;
-    border-radius: 24px;
+  .app-splash__content {
+    gap: 0.8rem;
+    padding: 1.5rem 1rem;
   }
 
-  .app-splash__logo {
-    width: 68px;
-    height: 68px;
+  .app-splash__logo-wrap {
+    width: min(42vw, 180px);
   }
 
   .app-splash__brand {
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
+    letter-spacing: -0.05em;
+  }
+
+  .app-splash__subtitle {
+    max-width: 320px;
   }
 }
 

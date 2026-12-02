@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { auth } from '@clerk/nextjs/server'
+import { generateAndStoreChapterQuiz } from '@/lib/virtual-quiz-generator'
 
 // POST /api/virtual-quiz/start - Démarrer un nouveau quiz (sélectionner 10 questions aléatoires)
 export async function POST(req: Request) {
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
       where: { id: chapterId },
       include: {
         VirtualCourse: {
-          select: { title: true }
+          select: { title: true, description: true, content: true }
         }
       }
     })
@@ -40,8 +41,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Chapitre introuvable' }, { status: 404 })
     }
 
-    // Obtenir toutes les questions actives du chapitre
-    const allQuestions = await prisma.virtualCourseQuestion.findMany({
+    // Reuse existing questions; generate and persist a quiz when none exists.
+    let allQuestions = await prisma.virtualCourseQuestion.findMany({
       where: { 
         chapterId, 
         isActive: true 
@@ -57,9 +58,35 @@ export async function POST(req: Request) {
     })
 
     if (allQuestions.length === 0) {
-      return NextResponse.json({ 
-        error: 'Aucune question disponible pour ce chapitre' 
-      }, { status: 400 })
+      try {
+        await generateAndStoreChapterQuiz(prisma, chapterId, {
+          courseTitle: chapter.VirtualCourse.title,
+          courseDescription: chapter.VirtualCourse.description,
+          courseContent: chapter.VirtualCourse.content,
+          chapterTitle: chapter.title,
+          chapterDescription: chapter.description,
+          slideContent: chapter.slideContent,
+        })
+
+        allQuestions = await prisma.virtualCourseQuestion.findMany({
+          where: { chapterId, isActive: true },
+          select: {
+            id: true,
+            type: true,
+            question: true,
+            options: true,
+            points: true,
+            position: true
+          }
+        })
+      } catch (generationError) {
+        console.error('Quiz generation failed:', generationError)
+        return NextResponse.json({
+          error: generationError instanceof Error
+            ? generationError.message
+            : 'Impossible de générer un quiz fiable pour ce chapitre.'
+        }, { status: 422 })
+      }
     }
 
     // Mélanger les questions et en sélectionner le nombre demandé

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle, AlertDialogDescription } from "@/components/ui/alert-dialog";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 
 export default function ClasseSidebarFooter() {
   const { user } = useUser();
@@ -21,25 +22,32 @@ export default function ClasseSidebarFooter() {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-violet-50/60 p-3 shadow-sm dark:border-zinc-700 dark:from-zinc-900 dark:via-zinc-900 dark:to-violet-950/20">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-violet-600 text-sm font-bold text-white shadow-lg shadow-sky-500/20">
+    <div className="space-y-1.5">
+      <div className="rounded-lg border border-slate-200/80 bg-slate-100 p-2 dark:border-zinc-700 dark:bg-zinc-900">
+      <div className="flex items-center gap-2">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-scoolgui-navy text-xs font-bold text-white shadow-sm dark:bg-scoolgui-green dark:text-scoolgui-navy-dark">
           {initials}
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{firstName}</div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+          <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             En ligne
           </div>
         </div>
       </div>
 
-      <div className="mt-3">
+      </div>
+
+      <div className="rounded-lg border border-slate-200/80 bg-slate-200 p-1.5 dark:border-zinc-700 dark:bg-zinc-800">
+        <PwaInstallButton />
+      </div>
+
+      <div>
         <AlertDialog open={open} onOpenChange={setOpen}>
           <AlertDialogTrigger asChild>
-            <Button variant="outline" size="sm" className="w-full justify-center rounded-xl border-slate-200 bg-white/80 text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-700">
+            <Button variant="outline" size="sm" className="h-8 w-full justify-center rounded-lg border-slate-200 bg-slate-100 text-xs text-slate-700 hover:bg-slate-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-700">
               Quitter
             </Button>
           </AlertDialogTrigger>

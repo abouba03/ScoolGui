@@ -444,7 +444,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
                             </p>
                           </div>
                           <Badge className="bg-orange-500 text-white">
-                            {attempt.score} pts
+                            {attempt.points} pts
                           </Badge>
                         </div>
                       ))}

@@ -19,8 +19,8 @@ export const Footer = () => {
           <h3 className="text-base font-semibold mb-3">Liens rapides</h3>
           <ul className="space-y-2">
             <li><a href="#home" className="hover:underline text-muted-foreground hover:text-primary">Accueil</a></li>
-            <li><a href="#features" className="hover:underline text-muted-foreground hover:text-primary">Fonctionnalités</a></li>
-            <li><a href="#tarifs" className="hover:underline text-muted-foreground hover:text-primary">Tarifs</a></li>
+            <li><a href="#fonctionnalites" className="hover:underline text-muted-foreground hover:text-primary">Fonctionnalités</a></li>
+            <li><a href="#suivi" className="hover:underline text-muted-foreground hover:text-primary">Suivi & progression</a></li>
             <li><a href="#faq" className="hover:underline text-muted-foreground hover:text-primary">FAQ</a></li>
           </ul>
         </div>

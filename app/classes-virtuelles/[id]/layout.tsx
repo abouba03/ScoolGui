@@ -5,6 +5,7 @@ import { VirtualClassSidebar } from "./_components/classe-sidebar";
 import { MobileClassroomAppShell } from "./_components/mobile-app-shell";
 import { getClassroomNotificationsForUser } from "@/lib/actions/notifications";
 import prisma from "@/lib/prisma";
+import { MentorReminderMonitor } from "./_components/MentorReminderMonitor";
 
 const ClasseLayout = async ({
   children,
@@ -41,12 +42,13 @@ const ClasseLayout = async ({
       <div className="fixed inset-x-0 top-0 z-40 w-full h-16">
         <ClasseNavbar classroomId={resolvedParams.id} classroomName={classroomName} notifications={notifications} />
       </div>
+      <MentorReminderMonitor classroomId={resolvedParams.id} />
 
       <div className="fixed inset-y-0 left-0 z-50 hidden h-full w-[17rem] md:flex">
         <VirtualClassSidebar classroomId={resolvedParams.id} mobile={false} />
       </div>
 
-      <main className="pb-[calc(6rem+env(safe-area-inset-bottom))] pt-16 md:ml-[13.5rem] md:pb-6">
+      <main className="pb-[calc(6rem+env(safe-area-inset-bottom))] pt-16 md:ml-[17rem] md:pb-6">
         <div className="w-full px-3 pb-6 pt-2 sm:px-0 lg:px-5">{children}</div>
       </main>
 

@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -292,9 +293,10 @@ export default function MentorChatModal({
                         : 'rounded-bl-md border border-slate-200/80 bg-white text-slate-900 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-100'
                     }`}
                   >
-                    <div className="prose prose-sm max-w-none dark:prose-invert">
+                    <div className="prose prose-sm max-w-none overflow-hidden dark:prose-invert">
                       {message.type === 'mentor' ? (
                         <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
                           components={{
                             h1: ({ node, ...props }) => <h1 className="text-xl font-bold mt-4 mb-2 text-slate-900 dark:text-white" {...props} />,
                             h2: ({ node, ...props }) => <h2 className="text-lg font-bold mt-3 mb-2 text-slate-900 dark:text-white" {...props} />,
@@ -325,6 +327,14 @@ export default function MentorChatModal({
                               />
                             ),
                             a: ({ node, ...props }) => <a className="text-blue-700 hover:underline dark:text-blue-300" {...props} />,
+                            table: ({ node, ...props }) => (
+                              <div className="my-3 w-full overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-700">
+                                <table className="w-full min-w-[420px] border-collapse text-left text-xs sm:text-sm" {...props} />
+                              </div>
+                            ),
+                            thead: ({ node, ...props }) => <thead className="bg-slate-100 dark:bg-zinc-700" {...props} />,
+                            th: ({ node, ...props }) => <th className="border-b border-r border-slate-200 px-3 py-2 font-semibold last:border-r-0 dark:border-zinc-600" {...props} />,
+                            td: ({ node, ...props }) => <td className="border-b border-r border-slate-200 px-3 py-2 align-top last:border-r-0 dark:border-zinc-600 [&_tr:last-child_&]:border-b-0" {...props} />,
                           }}
                         >
                           {message.content}

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { ShareResult } from "@/components/share-result";
 import { ChevronLeft, ChevronRight, ChevronDown, Check, Loader2, RotateCcw, Target, Clock, Sparkles, BookOpen, PenLine, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -417,12 +418,14 @@ function GradingOverlay() {
 function ResultsScreen({
   score,
   results,
+  chapterTitle,
   onRetry,
   onClose,
   isRetrying
 }: {
   score: number;
   results: GradingResult[];
+  chapterTitle: string;
   onRetry: () => void;
   onClose: () => void;
   isRetrying: boolean;
@@ -632,7 +635,7 @@ function ResultsScreen({
         )}
 
         {/* Actions */}
-        <div className="flex gap-3 pt-4">
+        <div className={cn("grid gap-2 pt-4", isPassed ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto")}>
           {isPassed ? (
             <>
               <Button
@@ -641,6 +644,7 @@ function ResultsScreen({
               >
                 Continuer
               </Button>
+              <ShareResult compact title={`quiz « ${chapterTitle} »`} score={Math.round(score)} />
               <Button
                 onClick={onRetry}
                 disabled={isRetrying}
@@ -651,23 +655,26 @@ function ResultsScreen({
               </Button>
             </>
           ) : (
-            <Button
-              onClick={onRetry}
-              disabled={isRetrying}
-              className="flex-1 py-6 rounded-2xl bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white font-semibold shadow-lg shadow-violet-500/30"
-            >
-              {isRetrying ? (
-                <>
-                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Chargement...
-                </>
-              ) : (
-                <>
-                  <RotateCcw className="w-5 h-5 mr-2" />
-                  Réessayer
-                </>
-              )}
-            </Button>
+            <>
+              <Button
+                onClick={onRetry}
+                disabled={isRetrying}
+                className="min-w-0 py-6 rounded-2xl bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white font-semibold shadow-lg shadow-violet-500/30"
+              >
+                {isRetrying ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Chargement...
+                  </>
+                ) : (
+                  <>
+                    <RotateCcw className="w-5 h-5 mr-2" />
+                    Réessayer
+                  </>
+                )}
+              </Button>
+              <ShareResult compact title={`quiz « ${chapterTitle} »`} score={Math.round(score)} />
+            </>
           )}
         </div>
       </div>
@@ -885,6 +892,7 @@ export function QuizModal({
             <ResultsScreen
               score={score}
               results={gradingResults}
+              chapterTitle={chapter.title}
               onRetry={handleRetry}
               onClose={() => onOpenChange(false)}
               isRetrying={loadingQuiz}

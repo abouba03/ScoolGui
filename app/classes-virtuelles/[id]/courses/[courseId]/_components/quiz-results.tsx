@@ -4,6 +4,7 @@ import React from "react";
 import QuillViewer from "@/components/QuillViewer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle, RotateCcw } from "lucide-react";
+import { ShareResult } from "@/components/share-result";
 
 export default function QuizResults({
   score,
@@ -189,21 +190,22 @@ export default function QuizResults({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-3 pt-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
         {isPassed ? (
           <>
             <Button
               onClick={() => onOpenChange(false)}
               disabled={gradingLoading}
-              className="flex-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 disabled:opacity-50"
+              className="min-w-0 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 disabled:opacity-50"
             >
               Continuer
             </Button>
+            {score !== null && <ShareResult compact title="quiz de chapitre" score={Math.round(percent)} />}
             <Button
               onClick={handleRetry}
               disabled={gradingLoading}
               variant="ghost"
-              className="px-4 rounded-full border border-gray-300 hover:bg-white/50 transition-all"
+              className="col-span-2 w-full rounded-full border border-gray-300 hover:bg-white/50 transition-all sm:col-span-1 sm:w-auto"
             >
               <RotateCcw className="w-4 h-4 mr-1" />
               Refaire
@@ -214,16 +216,17 @@ export default function QuizResults({
             <Button
               onClick={handleRetry}
               disabled={gradingLoading}
-              className="flex-1 rounded-full bg-gradient-to-r from-gray-900 to-gray-700 text-white font-semibold shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 disabled:opacity-50"
+              className="min-w-0 rounded-full bg-gradient-to-r from-gray-900 to-gray-700 text-white font-semibold shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 disabled:opacity-50"
             >
               <RotateCcw className="w-4 h-4 mr-1" />
               Réessayer
             </Button>
+            {score !== null && <ShareResult compact title="quiz de chapitre" score={Math.round(percent)} />}
             <Button
               onClick={() => onOpenChange(false)}
               disabled={gradingLoading}
               variant="ghost"
-              className="px-4 rounded-full border border-gray-300 hover:bg-white/50 transition-all"
+              className="col-span-2 w-full rounded-full border border-gray-300 hover:bg-white/50 transition-all sm:col-span-1 sm:w-auto"
             >
               Fermer
             </Button>

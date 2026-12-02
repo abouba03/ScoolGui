@@ -1,18 +1,13 @@
-export default async function sitemap() {
+import type { MetadataRoute } from "next";
+
+export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.scoolgui.com";
 
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/#features`,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/#about`,
-      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 1,
     },
   ];
 }

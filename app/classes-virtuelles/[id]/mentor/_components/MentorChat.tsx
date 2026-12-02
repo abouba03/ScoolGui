@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Send, Copy } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,16 +56,24 @@ export default function MentorChat({
                   <AvatarFallback className="text-[10px] sm:text-xs bg-primary/10">M</AvatarFallback>
                 </Avatar>
                 <div className="relative group min-w-0">
-                  <div className="bg-muted px-3 py-2 sm:px-4 sm:py-3 rounded-2xl rounded-tl-md text-xs sm:text-sm leading-relaxed break-words">
+                  <div className="min-w-0 max-w-full bg-muted px-3 py-2 sm:px-4 sm:py-3 rounded-2xl rounded-tl-md text-xs sm:text-sm leading-relaxed break-words">
                     <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
                       components={{
                         ul: ({ node, ...props }) => <ul className="list-disc ml-3 sm:ml-4 my-1" {...props} />,
                         ol: ({ node, ...props }) => <ol className="list-decimal ml-3 sm:ml-4 my-1" {...props} />,
                         code: ({ node, ...props }) => <code className="bg-background px-1 py-0.5 rounded text-[10px] sm:text-xs font-mono" {...props} />,
                         pre: ({ node, ...props }) => <pre className="bg-background p-2 sm:p-3 rounded-lg my-2 overflow-x-auto text-[10px] sm:text-xs" {...props} />,
                         p: ({ node, ...props }) => <p className="mb-1.5 sm:mb-2 last:mb-0" {...props} />,
+                        table: ({ node, ...props }) => (
+                          <div className="my-3 w-full overflow-x-auto rounded-lg border border-border">
+                            <table className="w-full min-w-[420px] border-collapse text-left text-xs sm:text-sm" {...props} />
+                          </div>
+                        ),
+                        thead: ({ node, ...props }) => <thead className="bg-background/80" {...props} />,
+                        th: ({ node, ...props }) => <th className="border-b border-r border-border px-3 py-2 font-semibold last:border-r-0" {...props} />,
+                        td: ({ node, ...props }) => <td className="border-b border-r border-border px-3 py-2 align-top last:border-r-0 [&_tr:last-child_&]:border-b-0" {...props} />,
                       }}
-                      skipHtml={false}
                     >
                       {msg.text}
                     </ReactMarkdown>

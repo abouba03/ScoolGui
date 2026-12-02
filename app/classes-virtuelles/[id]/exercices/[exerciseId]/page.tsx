@@ -10,6 +10,7 @@ import SolutionReveal from "./_components/SolutionReveal";
 import { ExerciseStatusActions } from "./_components/ExerciseStatusActions";
 import { RandomExerciseButton } from "../_components/RandomExerciseButton";
 import { getCurrentUser } from "@/lib/utils/auth";
+import ExerciseDiscussion from "./_components/ExerciseDiscussion";
 
 export default async function ExerciceDetailPage({ params }: { params: { id: string; exerciseId: string } }) {
   const exercice = await prisma.virtualClassroomExercise.findUnique({
@@ -122,6 +123,11 @@ export default async function ExerciceDetailPage({ params }: { params: { id: str
             </Card>
           )}
         </div>
+        <ExerciseDiscussion
+          classroomId={params.id}
+          exerciseId={exercice.id}
+          signedIn={Boolean(user)}
+        />
       </div>
     </div>
   );

@@ -2,6 +2,12 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/utils/auth";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ShareResult } from "@/components/share-result";
+import {
+  CHALLENGE_POINTS_PER_CORRECT_ANSWER,
+  CHALLENGE_PERFECT_SCORE_BONUS,
+  CHALLENGE_MAX_TIME_BONUS_RATE,
+} from "@/lib/challenge-scoring";
 
 interface PageProps {
   params: { id: string; challengeId: string };
@@ -46,6 +52,9 @@ export default async function ChallengeResultPage({ params }: PageProps) {
   const wrongCount = Math.max(totalQuestions - correctCount, 0);
   const percent = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const status = getResultStatus(correctCount, totalQuestions);
+  const basePoints = correctCount * CHALLENGE_POINTS_PER_CORRECT_ANSWER;
+  const accuracyBonus = attempt.accuracyBonus;
+  const timeBonus = attempt.timeBonus;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-6 sm:py-10">
@@ -87,14 +96,52 @@ export default async function ChallengeResultPage({ params }: PageProps) {
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href={`/classes-virtuelles/${classroomId}/challenges`}>
             <Button variant="outline" className="w-full sm:w-auto">
               Retour aux challenges
             </Button>
           </Link>
+          <ShareResult compact title={`défi « ${challenge.title} »`} score={percent} />
         </div>
       </div>
+
+      <section
+        aria-labelledby="challenge-points-title"
+        className="mt-6 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-8"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">Votre score</p>
+            <h2 id="challenge-points-title" className="text-3xl font-black text-primary sm:text-4xl">
+              {attempt.points} points
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {CHALLENGE_POINTS_PER_CORRECT_ANSWER} points par bonne réponse
+            {" · "}bonus de rapidité jusqu’à {Math.round(CHALLENGE_MAX_TIME_BONUS_RATE * 100)} %
+          </p>
+        </div>
+
+        <dl className="mt-5 grid gap-3 border-t border-primary/10 pt-5 sm:grid-cols-3">
+          <div className="rounded-xl bg-background/80 p-4">
+            <dt className="text-sm text-muted-foreground">
+              Réponses correctes ({correctCount} × {CHALLENGE_POINTS_PER_CORRECT_ANSWER})
+            </dt>
+            <dd className="mt-1 text-xl font-bold text-foreground">{basePoints} pts</dd>
+          </div>
+          <div className="rounded-xl bg-background/80 p-4">
+            <dt className="text-sm text-muted-foreground">
+              Bonus sans faute ({CHALLENGE_PERFECT_SCORE_BONUS} pts si tout est correct)
+            </dt>
+            <dd className="mt-1 text-xl font-bold text-foreground">+{accuracyBonus} pts</dd>
+          </div>
+          <div className="rounded-xl bg-background/80 p-4">
+            <dt className="text-sm text-muted-foreground">Bonus de rapidité</dt>
+            <dd className="mt-1 text-xl font-bold text-foreground">+{timeBonus} pts</dd>
+          </div>
+        </dl>
+      </section>
 
       {/* Detailed correction */}
       <div className="mt-6 rounded-2xl border border-border bg-card p-5 sm:p-8">

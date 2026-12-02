@@ -2,6 +2,7 @@ import { getUserFullContext } from "@/lib/user-context";
 import { NextRequest, NextResponse } from "next/server";
 import callDeepSeek from '@/lib/deepseek-api'
 import fs from 'fs'
+import { getMentorAccess, mentorAccessError } from "@/lib/mentor-access";
 
 // Heuristics: treat very short or single-word answers as ambiguous and ask for clarification
 function isAmbiguousMessage(text: string) {
@@ -66,14 +67,22 @@ function normalizeMathAndChemistry(reply: string) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { message, history, userId, classId } = await req.json();
+    const { message, history, classId } = await req.json();
 
     if (!message || typeof message !== "string" || !message.trim()) {
       return NextResponse.json({ error: "Message invalide" }, { status: 400 });
     }
+    if (typeof classId !== "string" || !classId) {
+      return NextResponse.json({ error: "Classe virtuelle requise." }, { status: 400 });
+    }
 
-    // Charger le contexte complet de l'élève (doit être scoped à la classe)
-    const userContext = await getUserFullContext(userId, classId);
+    const access = await getMentorAccess(classId);
+    if (!access.authorized) {
+      const result = mentorAccessError(access.user, access.classroom);
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+
+    const userContext = await getUserFullContext(access.user!.id, classId);
 
     // Ensure the userContext actually matches the requested classId
     if (classId && userContext?.virtualClassroom && String(userContext.virtualClassroom.id) !== String(classId)) {

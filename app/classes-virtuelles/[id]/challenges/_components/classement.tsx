@@ -66,7 +66,7 @@ export default function Classement({ rankings }: ClassementProps) {
                   </div>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-xs text-primary font-semibold" aria-hidden>
-                      {student.score * 3} pts
+                      {student.score} pts
                     </span>
                     <span className="sr-only">points</span>
                     <span className="text-xs text-muted-foreground">|</span>

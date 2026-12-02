@@ -1,0 +1,26 @@
+# ScoolGui
+
+> ScoolGui est une plateforme éducative en français destinée aux élèves en Guinée. Elle réunit des cours, des exercices, des quiz, un suivi de progression et un Mentor IA.
+
+## Informations vérifiables
+
+- Le site présente un programme scolaire guinéen couvrant la 10ème à la Terminale.
+- Les fonctionnalités décrites comprennent des cours structurés, des quiz, des exercices corrigés, un suivi de progression et un Mentor IA.
+- La plateforme est conçue pour les téléphones et présente un accès aux cours hors ligne.
+- La FAQ du site indique qu'un accès de base est gratuit et que certains contenus et fonctionnalités nécessitent un abonnement.
+- La langue principale du site est le français.
+
+## Pages publiques
+
+- [Accueil](https://www.scoolgui.com/): présentation de ScoolGui, de ses fonctionnalités, du suivi de progression, du Mentor IA et réponses aux questions fréquentes.
+- [Fonctionnalités](https://www.scoolgui.com/#fonctionnalites): cours, quiz, challenges, accès mobile et apprentissage à connexion limitée.
+- [Suivi et progression](https://www.scoolgui.com/#suivi): aperçu des outils de suivi des apprentissages.
+- [Mentor IA](https://www.scoolgui.com/#mentor): présentation de l'assistant de révision.
+- [FAQ](https://www.scoolgui.com/#faq): réponses sur l'accès, les contenus et les abonnements.
+
+## Découverte technique
+
+- [Sitemap](https://www.scoolgui.com/sitemap.xml)
+- [Robots](https://www.scoolgui.com/robots.txt)
+
+Les espaces élèves, enseignants et administrateurs nécessitent une authentification et ne sont pas des pages publiques de découverte.

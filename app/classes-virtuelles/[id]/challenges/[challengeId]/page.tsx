@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { Loader2, ChevronRight, CheckCircle2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Loader2, ChevronRight, CheckCircle2, Clock3 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import RedirectPayment from "../../_components/redirect-payement";
 
@@ -19,8 +19,22 @@ interface Challenge {
   questions: Question[];
 }
 
+interface ChallengeSession {
+  startedAt: string;
+  durationSeconds: number;
+}
+
 interface PageProps {
   params: { id: string; challengeId: string };
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((answer) => typeof answer === "string")
+  );
 }
 
 export default function ChallengeSolvePage({ params }: PageProps) {
@@ -35,6 +49,11 @@ export default function ChallengeSolvePage({ params }: PageProps) {
   const [answers, setAnswers] = useState<{ [questionId: string]: string }>({});
   const [submitting, setSubmitting] = useState(false);
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+  const [deadlineAt, setDeadlineAt] = useState<number | null>(null);
+  const [clockOffset, setClockOffset] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const timeoutSubmitted = useRef(false);
+  const answersStorageKey = `challenge-answers:${classroomId}:${challengeId}`;
 
   useEffect(() => {
     async function fetchData() {
@@ -72,6 +91,7 @@ export default function ChallengeSolvePage({ params }: PageProps) {
         );
         if (attemptRes.ok) {
           setAttempted(true);
+          localStorage.removeItem(answersStorageKey);
           setLoading(false);
           return;
         }
@@ -80,8 +100,36 @@ export default function ChallengeSolvePage({ params }: PageProps) {
           `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}`
         );
         if (challengeRes.ok) {
-          const challengeData = await challengeRes.json();
+          const challengeData: {
+            challenge: Challenge;
+            session: ChallengeSession;
+            serverNow: number;
+          } = await challengeRes.json();
           setChallenge(challengeData.challenge);
+
+          const serverOffset = challengeData.serverNow - Date.now();
+          const deadline =
+            new Date(challengeData.session.startedAt).getTime() +
+            challengeData.session.durationSeconds * 1000;
+          setClockOffset(serverOffset);
+          setDeadlineAt(deadline);
+          setRemainingSeconds(
+            Math.max(0, Math.ceil((deadline - (Date.now() + serverOffset)) / 1000))
+          );
+
+          const savedAnswers = localStorage.getItem(answersStorageKey);
+          if (savedAnswers) {
+            try {
+              const parsedAnswers: unknown = JSON.parse(savedAnswers);
+              if (isStringRecord(parsedAnswers)) {
+                setAnswers(parsedAnswers);
+              } else {
+                localStorage.removeItem(answersStorageKey);
+              }
+            } catch {
+              localStorage.removeItem(answersStorageKey);
+            }
+          }
         }
         setLoading(false);
       } catch (error) {
@@ -91,7 +139,71 @@ export default function ChallengeSolvePage({ params }: PageProps) {
       }
     }
     fetchData();
-  }, [classroomId, challengeId]);
+  }, [answersStorageKey, classroomId, challengeId]);
+
+  useEffect(() => {
+    if (deadlineAt === null) return;
+
+    const updateRemainingTime = () => {
+      setRemainingSeconds(
+        Math.max(0, Math.ceil((deadlineAt - (Date.now() + clockOffset)) / 1000))
+      );
+    };
+
+    updateRemainingTime();
+    const intervalId = window.setInterval(updateRemainingTime, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [clockOffset, deadlineAt]);
+
+  const submitAnswers = useCallback(async (timedOut = false) => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const formData = new FormData();
+      formData.append("challengeId", challengeId);
+      formData.append("classroomId", classroomId);
+      formData.append("timedOut", String(timedOut));
+      Object.entries(answers).forEach(([qid, value]) => {
+        formData.append(`question_${qid}`, value);
+      });
+      const res = await fetch(
+        `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}/submit`,
+        { method: "POST", body: formData }
+      );
+      const data = await res.json().catch(() => null);
+
+      if (res.ok && data?.redirectTo) {
+        localStorage.removeItem(answersStorageKey);
+        router.push(data.redirectTo);
+        return;
+      }
+
+      if (res.status === 409) {
+        localStorage.removeItem(answersStorageKey);
+        router.push(`/classes-virtuelles/${classroomId}/challenges/${challengeId}/resultat`);
+        return;
+      }
+
+      if (res.status === 425 && timedOut) {
+        timeoutSubmitted.current = false;
+        setRemainingSeconds(1);
+        return;
+      }
+
+      alert(data?.error || "Erreur lors de la soumission.");
+    } catch (error) {
+      console.error("Erreur lors de la soumission du challenge:", error);
+      alert("Erreur réseau lors de la soumission.");
+    } finally {
+      setSubmitting(false);
+    }
+  }, [answers, answersStorageKey, challengeId, classroomId, router, submitting]);
+
+  useEffect(() => {
+    if (remainingSeconds !== 0 || !challenge || timeoutSubmitted.current) return;
+    timeoutSubmitted.current = true;
+    void submitAnswers(true);
+  }, [challenge, remainingSeconds, submitAnswers]);
 
   if (loading) {
     return (
@@ -137,46 +249,18 @@ export default function ChallengeSolvePage({ params }: PageProps) {
   }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setAnswers({ ...answers, [q.id]: e.target.value });
+    const updatedAnswers = { ...answers, [q.id]: e.target.value };
+    setAnswers(updatedAnswers);
+    localStorage.setItem(answersStorageKey, JSON.stringify(updatedAnswers));
   }
 
   function canGoNext() {
     return !!answers[q.id];
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
-    try {
-      const formData = new FormData();
-      formData.append("challengeId", challengeId);
-      formData.append("classroomId", classroomId);
-      Object.entries(answers).forEach(([qid, value]) => {
-        formData.append(`question_${qid}`, value);
-      });
-      const res = await fetch(
-        `/api/virtual-classrooms/${classroomId}/challenges/${challengeId}/submit`,
-        { method: "POST", body: formData }
-      );
-      const data = await res.json().catch(() => null);
-
-      if (res.ok && data?.redirectTo) {
-        router.push(data.redirectTo);
-        return;
-      }
-
-      if (res.status === 409) {
-        router.push(`/classes-virtuelles/${classroomId}/challenges/${challengeId}/resultat`);
-        return;
-      }
-
-      alert(data?.error || "Erreur lors de la soumission.");
-    } catch (error) {
-      console.error("Erreur lors de la soumission du challenge:", error);
-      alert("Erreur réseau lors de la soumission.");
-    } finally {
-      setSubmitting(false);
-    }
+    void submitAnswers();
   }
 
   return (
@@ -190,8 +274,30 @@ export default function ChallengeSolvePage({ params }: PageProps) {
                 <p className="mt-1 text-xs sm:text-sm text-muted-foreground line-clamp-2">{challenge.description}</p>
               ) : null}
             </div>
-            <div className="shrink-0 rounded-full border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
-              {current + 1}/{questions.length}
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              <div className="rounded-full border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
+                {current + 1}/{questions.length}
+              </div>
+              {remainingSeconds !== null && (
+                <div
+                  role="timer"
+                  aria-label={`Temps restant : ${Math.floor(remainingSeconds / 60)} minutes et ${remainingSeconds % 60} secondes`}
+                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tabular-nums ${
+                    remainingSeconds <= 60
+                      ? "border-destructive/40 bg-destructive/10 text-destructive"
+                      : "bg-background text-muted-foreground"
+                  }`}
+                >
+                  <Clock3 className="h-3.5 w-3.5" />
+                  {String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:
+                  {String(remainingSeconds % 60).padStart(2, "0")}
+                </div>
+              )}
+              {remainingSeconds === 0 && (
+                <p className="text-xs text-destructive" role="status" aria-live="polite">
+                  {submitting ? "Temps écoulé, envoi des réponses..." : "Temps écoulé"}
+                </p>
+              )}
             </div>
           </div>
 
@@ -241,6 +347,7 @@ export default function ChallengeSolvePage({ params }: PageProps) {
                     value={opt}
                     checked={answers[q.id] === opt}
                     onChange={handleChange}
+                    disabled={submitting || remainingSeconds === 0}
                     className="accent-primary h-4 w-4"
                   />
                   <span className="text-sm sm:text-base leading-relaxed">{opt}</span>
@@ -267,6 +374,7 @@ export default function ChallengeSolvePage({ params }: PageProps) {
                     value={opt}
                     checked={answers[q.id] === opt}
                     onChange={handleChange}
+                    disabled={submitting || remainingSeconds === 0}
                     className="accent-primary h-4 w-4"
                   />
                   <span className="text-sm sm:text-base capitalize font-medium">{opt}</span>
@@ -281,6 +389,7 @@ export default function ChallengeSolvePage({ params }: PageProps) {
               name={`question_${q.id}`}
               value={answers[q.id] || ""}
               onChange={handleChange}
+              disabled={submitting || remainingSeconds === 0}
               className="w-full rounded-xl border px-4 py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder="Votre réponse"
               autoComplete="off"
@@ -292,7 +401,7 @@ export default function ChallengeSolvePage({ params }: PageProps) {
               <Button
                 type="button"
                 onClick={() => setCurrent((c) => c + 1)}
-                disabled={!canGoNext()}
+                disabled={!canGoNext() || submitting || remainingSeconds === 0}
                 className="gap-2 h-10 w-full sm:w-auto"
               >
                 Suivant
@@ -301,7 +410,7 @@ export default function ChallengeSolvePage({ params }: PageProps) {
             ) : (
               <Button
                 type="submit"
-                disabled={!canGoNext() || submitting}
+                disabled={!canGoNext() || submitting || remainingSeconds === 0}
                 className="gap-2 h-10 w-full sm:w-auto"
               >
                 {submitting ? (

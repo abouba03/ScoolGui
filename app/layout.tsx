@@ -21,13 +21,16 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.scoolgui.com"),
   title: {
-    default: "ScoolGui - Plateforme Intelligente",
-    template: `%s | ScoolGui - Plateforme Intelligente`,
+    default: "ScoolGui | Plateforme éducative en Guinée",
+    template: `%s | ScoolGui`,
   },
-  description: "Une plateforme intelligente pour étudier, s’exercer, et s’évaluer dans un univers moderne et interactif.",
-  keywords: ["scoolgui", "ScoolGui", "education", "software", "apprentissage", "classe virtuelle"],
+  description: "ScoolGui accompagne les élèves en Guinée avec des cours interactifs, des quiz, des exercices et des classes virtuelles.",
+  keywords: ["ScoolGui", "éducation en Guinée", "cours en ligne", "classe virtuelle", "quiz éducatifs", "apprentissage en ligne"],
   manifest: "/manifest.webmanifest",
   applicationName: "ScoolGui",
+  authors: [{ name: "ScoolGui" }],
+  creator: "ScoolGui",
+  publisher: "ScoolGui",
   appleWebApp: {
     capable: true,
     title: "ScoolGui",
@@ -35,14 +38,27 @@ export const metadata: Metadata = {
   },
   openGraph: {
     url: "https://www.scoolgui.com",
-    title: "ScoolGui - Plateforme Intelligente",
-    description: "Une plateforme intelligente pour étudier, s’exercer, et s’évaluer dans un univers moderne et interactif.",
-    images: ["https://www.scoolgui.com/assets/logo.png"],
+    siteName: "ScoolGui",
+    title: "ScoolGui | Plateforme éducative en Guinée",
+    description: "Cours interactifs, quiz, exercices et classes virtuelles pour apprendre et progresser.",
+    locale: "fr_FR",
+    images: [
+      {
+        url: "/logo-officiel.png",
+        alt: "Logo ScoolGui",
+      },
+    ],
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "ScoolGui | Plateforme éducative en Guinée",
+    description: "Cours interactifs, quiz, exercices et classes virtuelles pour apprendre et progresser.",
+    images: ["/logo-officiel.png"],
+  },
   icons: {
-    icon: "/icon-192.png",
-    shortcut: "/icon-192.png",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
     apple: [
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
@@ -53,8 +69,6 @@ export const metadata: Metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#0B4C77",
   colorScheme: "light",
